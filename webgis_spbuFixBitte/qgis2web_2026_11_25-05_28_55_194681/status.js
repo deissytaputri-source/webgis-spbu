@@ -19,6 +19,11 @@ var WARNA = {
   "Tidak ada data": "#6b7280"
 };
 
+var WARNA_IKON = {
+  "Buka": "#1e3a8a",
+  "Tutup": "#991b1b"
+};
+
 // warna badge pastel di panel
 var BADGE = {
   "Buka": { bg: "#DCFCE7", fg: "#15803D" },
@@ -458,7 +463,7 @@ function mulai() {
   }
 
   function setIkon(t) {
-    var warna = WARNA[t.status];
+    var warna = WARNA_IKON[t.status] || WARNA[t.status];
     if (t.layer.setIcon) {
       t.layer.setIcon(buatIkon(t.jenis, warna));
     } else if (t.layer.setStyle) {
@@ -948,7 +953,6 @@ function mulai() {
         '<div class="leg-row"><span class="dot" style="background:' + WARNA["Buka"] + '"></span>Buka</div>' +
         '<div class="leg-row"><span class="dot" style="background:' + WARNA["Segera tutup"] + '"></span>Segera tutup</div>' +
         '<div class="leg-row"><span class="dot" style="background:' + WARNA["Tutup"] + '"></span>Tutup</div>' +
-        '<div class="leg-row"><span class="dot" style="background:' + WARNA["Tidak ada data"] + '"></span>Tidak ada data</div>' +
       '</div>';
     L.DomEvent.disableClickPropagation(d);
     d.querySelector(".leg-head").addEventListener("click", function () {
