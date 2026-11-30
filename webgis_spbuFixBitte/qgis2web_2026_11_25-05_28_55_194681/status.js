@@ -950,9 +950,9 @@ function mulai() {
         '<div class="leg-row"><span class="pin pompa" style="background:#94a3b8"></span>SPBU</div>' +
         '<div class="leg-row"><span class="pin pompa kecil" style="background:#94a3b8"></span>Pertashop</div>' +
         '<div class="leg-sep"></div>' +
-        '<div class="leg-row"><span class="dot" style="background:' + WARNA["Buka"] + '"></span>Buka</div>' +
+        '<div class="leg-row"><span class="dot" style="background:' + WARNA_IKON["Buka"] + '"></span>Buka</div>' +
         '<div class="leg-row"><span class="dot" style="background:' + WARNA["Segera tutup"] + '"></span>Segera tutup</div>' +
-        '<div class="leg-row"><span class="dot" style="background:' + WARNA["Tutup"] + '"></span>Tutup</div>' +
+        '<div class="leg-row"><span class="dot" style="background:' + WARNA_IKON["Tutup"] + '"></span>Tutup</div>' +
       '</div>';
     L.DomEvent.disableClickPropagation(d);
     d.querySelector(".leg-head").addEventListener("click", function () {
