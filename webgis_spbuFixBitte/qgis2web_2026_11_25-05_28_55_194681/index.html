@@ -18,6 +18,10 @@
             width: 667px;
             height: 512px;
         }
+        .facility-marker,
+        .leaflet-control-layers img[src*="SPBUdanPertashop_6_"] {
+            filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 1px 2px rgba(15,41,46,.65));
+        }
         </style>
         <title></title>
     </head>
@@ -654,7 +658,7 @@
                 lineJoin: 'miter',
                 weight: 8.0, 
                 fill: true,
-                fillOpacity: 1,
+                fillOpacity: 0.7,
                 fillColor: 'rgba(101,255,222,1.0)',
                 interactive: true,
             }
@@ -772,8 +776,10 @@
         rotationAngle: 0.0,
         rotationOrigin: 'center center',
         icon: L.icon({
-            iconUrl: 'markers/SPBUdanPertashop_6.svg',
-            iconSize: [22.799999999999997, 22.799999999999997]
+            iconUrl: 'legend/SPBUdanPertashop_6_Pertashop0.png',
+            iconSize: [18, 18],
+            iconAnchor: [9, 9],
+            className: 'facility-marker'
         }),
                 interactive: true,
             }
@@ -784,8 +790,10 @@
         rotationAngle: -0.0174533,
         rotationOrigin: 'center center',
         icon: L.icon({
-            iconUrl: 'markers/SPBUdanPertashop_6.svg',
-            iconSize: [22.799999999999997, 22.799999999999997]
+            iconUrl: 'legend/SPBUdanPertashop_6_SPBU1.png',
+            iconSize: [22.799999999999997, 22.799999999999997],
+            iconAnchor: [11.4, 11.4],
+            className: 'facility-marker'
         }),
                 interactive: true,
             }

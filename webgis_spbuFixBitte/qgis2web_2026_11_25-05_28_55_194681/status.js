@@ -177,6 +177,11 @@ function mulai() {
   .pin { display: block; width: 9px; height: 9px; border: 2px solid #fff; box-shadow: 0 0 3px rgba(0,0,0,.7); }
   .pin.bulat { border-radius: 50%; }
   .pin.belah { transform: rotate(45deg); border-radius: 2px; }
+  .pin.pompa { width: 22px; height: 22px; border: 0; box-shadow: none;
+    filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 1px 2px rgba(15,41,46,.65));
+    -webkit-mask: url("markers/SPBUdanPertashop_6.svg") center / contain no-repeat;
+    mask: url("markers/SPBUdanPertashop_6.svg") center / contain no-repeat; }
+  .pin.pompa.kecil { width: 13px; height: 13px; }
   .klaster-wrap { background: none; border: none; overflow: visible; }
   .klaster { position: relative; width: 100%; height: 100%; }
   .klaster .ring { position: absolute; top: -7px; left: -7px; right: -7px; bottom: -7px; border-radius: 50%;
@@ -443,11 +448,12 @@ function mulai() {
 
   // ---------- 7. IKON, POPUP, KARTU ----------
   function buatIkon(jenis, warna) {
-    var bentuk = jenis.toLowerCase().indexOf("pertashop") !== -1 ? "belah" : "bulat";
+    var pertashop = jenis.toLowerCase().indexOf("pertashop") !== -1;
+    var ukuran = pertashop ? 13 : 24;
     return L.divIcon({
       className: "pin-wrap",
-      html: '<span class="pin ' + bentuk + '" style="background:' + warna + '"></span>',
-      iconSize: [13, 13], iconAnchor: [6, 6], popupAnchor: [0, -7]
+      html: '<span class="pin pompa' + (pertashop ? ' kecil' : '') + '" style="background:' + warna + '"></span>',
+      iconSize: [ukuran, ukuran], iconAnchor: [ukuran / 2, ukuran / 2], popupAnchor: [0, -ukuran / 2]
     });
   }
 
@@ -936,8 +942,8 @@ function mulai() {
     d.innerHTML =
       '<div class="leg-head"><span>Keterangan</span>' + ikon(ICON.chev, 14) + '</div>' +
       '<div class="leg-body">' +
-        '<div class="leg-row"><span class="pin bulat" style="background:#94a3b8"></span>SPBU</div>' +
-        '<div class="leg-row"><span class="pin belah" style="background:#94a3b8"></span>Pertashop</div>' +
+        '<div class="leg-row"><span class="pin pompa" style="background:#94a3b8"></span>SPBU</div>' +
+        '<div class="leg-row"><span class="pin pompa kecil" style="background:#94a3b8"></span>Pertashop</div>' +
         '<div class="leg-sep"></div>' +
         '<div class="leg-row"><span class="dot" style="background:' + WARNA["Buka"] + '"></span>Buka</div>' +
         '<div class="leg-row"><span class="dot" style="background:' + WARNA["Segera tutup"] + '"></span>Segera tutup</div>' +
