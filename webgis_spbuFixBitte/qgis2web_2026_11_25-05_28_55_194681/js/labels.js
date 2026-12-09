@@ -12,15 +12,68 @@ var id = 0;
 var labels = [];
 var totalMarkers = 0;
 
+function sembunyikanTooltip(layer) {
+    if (layer.closeTooltip) layer.closeTooltip();
+    var tooltip = layer.getTooltip && layer.getTooltip();
+    var element = tooltip && tooltip.getElement();
+    if (element) {
+        element.style.opacity = "0";
+        element.style.display = "none";
+    }
+}
+
 function resetLabels(markers) {
     labelEngine.reset();
     var i = 0;
+    var analysisLabels = [];
+    var isAnalysisMode = map.getContainer().classList.contains("map-mode-keterjangkauan");
+    var analysisLayer = null;
+    if (map.hasLayer(layer_Persenluarjangkauanperkecamatan_0)) {
+        analysisLayer = layer_Persenluarjangkauanperkecamatan_0;
+    } else if (map.hasLayer(layer_Persenluarjangkauanperdaerah_1)) {
+        analysisLayer = layer_Persenluarjangkauanperdaerah_1;
+    }
+
     for (var j = 0; j < markers.length; j++) {
-        markers[j].eachLayer(function(label){
+        var marker = markers[j];
+        var isAnalysisLayer = marker === layer_Persenluarjangkauanperkecamatan_0 ||
+            marker === layer_Persenluarjangkauanperdaerah_1;
+        if (isAnalysisLayer) {
+            marker.eachLayer(function (label) {
+                if (marker === analysisLayer && label.labelPoint && label.getTooltip && label.getTooltip()) {
+                    analysisLabels.push(label);
+                } else {
+                    sembunyikanTooltip(label);
+                }
+            });
+            continue;
+        }
+        if (!map.hasLayer(marker)) continue;
+        marker.eachLayer(function (label) {
+            if (isAnalysisMode && marker === layer_Bataswilayah_2) {
+                sembunyikanTooltip(label);
+                return;
+            }
             addLabel(label, ++i);
         });
     }
-  labelEngine.update();
+    layoutAnalysisLabels(analysisLabels);
+    labelEngine.update();
+}
+
+function layoutAnalysisLabels(layers) {
+    layers.forEach(function (layer) {
+        var tooltip = layer.getTooltip();
+        if (!layer.labelPoint || !tooltip) return;
+        layer.openTooltip(layer.labelPoint);
+        var element = tooltip.getElement();
+        if (!element) return;
+        element.style.opacity = "1";
+        element.style.display = "";
+        element.style.removeProperty("transition");
+        element.style.removeProperty("margin-left");
+        element.style.removeProperty("margin-top");
+    });
 }
 
 function addLabel(layer, id) {
@@ -38,6 +91,8 @@ function addLabel(layer, id) {
 
   if (label) {
 
+        label.style.opacity = "1";
+        label.style.display = "";
         // We need the bounding rectangle of the label itself
         var rect = label.getBoundingClientRect();
 
@@ -50,10 +105,13 @@ function addLabel(layer, id) {
         };
 
         // Ingest the label into labelgun itself
+        var weight = parseInt(Math.random() * (5 - 1) + 1);
+        if (label.classList.contains('css_Persenluarjangkauanperkecamatan_0')) weight = 5;
+        else if (label.classList.contains('css_Persenluarjangkauanperdaerah_1')) weight = 4;
         labelEngine.ingestLabel(
           boundingBox,
           id,
-          parseInt(Math.random() * (5 - 1) + 1), // Weight
+          weight,
           label,
           "Test " + id,
           false

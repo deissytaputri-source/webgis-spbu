@@ -28,12 +28,10 @@
     <body>
         <div id="map">
         </div>
-        <script src="js/qgis2web_expressions.js"></script>
         <script src="js/leaflet.js"></script>
         <script src="js/L.Control.Layers.Tree.min.js"></script>
         <script src="js/L.Control.Locate.min.js"></script>
         <script src="js/leaflet.rotatedMarker.js"></script>
-        <script src="js/leaflet.pattern.js"></script>
         <script src="js/leaflet-hash.js"></script>
         <script src="js/Autolinker.min.js"></script>
         <script src="js/rbush.min.js"></script>
@@ -183,20 +181,21 @@
                         <td colspan="2">' + (feature.properties['HASC_2'] !== null ? autolinker.link(String(feature.properties['HASC_2']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['luas_km2'] !== null ? autolinker.link(String(feature.properties['luas_km2']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <td colspan="2">' + (feature.properties['Luas_km2'] !== null ? autolinker.link(String(feature.properties['Luas_km2']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['dalam_km2'] !== null ? autolinker.link(String(feature.properties['dalam_km2']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <td colspan="2">' + (feature.properties['Dalam_km2'] !== null ? autolinker.link(String(feature.properties['Dalam_km2']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['luar_km2'] !== null ? autolinker.link(String(feature.properties['luar_km2']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <td colspan="2">' + (feature.properties['Luar_km2'] !== null ? autolinker.link(String(feature.properties['Luar_km2']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <th scope="row">pers_luar</th>\
-                        <td class="visible-with-data" id="pers_luar">' + (feature.properties['pers_luar'] !== null ? autolinker.link(String(feature.properties['pers_luar']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <th scope="row">Persentase wilayah di luar jangkauan (%)</th>\
+                        <td class="visible-with-data" id="Persen_Luar">' + (feature.properties['Persen_Luar'] !== null ? autolinker.link(String(feature.properties['Persen_Luar']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['label'] !== null ? autolinker.link(String(feature.properties['label']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <th scope="row">Persentase wilayah dalam jangkauan (%)</th>\
+                        <td class="visible-with-data" id="Persen_Dalam">' + (feature.properties['Persen_Dalam'] !== null ? autolinker.link(String(feature.properties['Persen_Dalam']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                 </table>';
             var content = removeEmptyRowsFromPopupContent(popupContent, feature);
@@ -207,7 +206,7 @@
         }
 
         function style_Persenluarjangkauanperkecamatan_0_0(feature) {
-            if (feature.properties['pers_luar'] >= 0.000000 && feature.properties['pers_luar'] <= 20.000000 ) {
+            if (feature.properties['Persen_Luar'] >= 0.000000 && feature.properties['Persen_Luar'] <= 20.000000 ) {
                 return {
                 pane: 'pane_Persenluarjangkauanperkecamatan_0',
                 stroke: false, 
@@ -217,7 +216,7 @@
                 interactive: true,
             }
             }
-            if (feature.properties['pers_luar'] >= 20.000000 && feature.properties['pers_luar'] <= 40.000000 ) {
+            if (feature.properties['Persen_Luar'] >= 20.000000 && feature.properties['Persen_Luar'] <= 40.000000 ) {
                 return {
                 pane: 'pane_Persenluarjangkauanperkecamatan_0',
                 stroke: false, 
@@ -227,7 +226,7 @@
                 interactive: true,
             }
             }
-            if (feature.properties['pers_luar'] >= 40.000000 && feature.properties['pers_luar'] <= 60.000000 ) {
+            if (feature.properties['Persen_Luar'] >= 40.000000 && feature.properties['Persen_Luar'] <= 60.000000 ) {
                 return {
                 pane: 'pane_Persenluarjangkauanperkecamatan_0',
                 stroke: false, 
@@ -237,7 +236,7 @@
                 interactive: true,
             }
             }
-            if (feature.properties['pers_luar'] >= 60.000000 && feature.properties['pers_luar'] <= 80.000000 ) {
+            if (feature.properties['Persen_Luar'] >= 60.000000 && feature.properties['Persen_Luar'] <= 80.000000 ) {
                 return {
                 pane: 'pane_Persenluarjangkauanperkecamatan_0',
                 stroke: false, 
@@ -247,7 +246,7 @@
                 interactive: true,
             }
             }
-            if (feature.properties['pers_luar'] >= 80.000000 && feature.properties['pers_luar'] <= 100.000000 ) {
+            if (feature.properties['Persen_Luar'] >= 80.000000 && feature.properties['Persen_Luar'] <= 100.000000 ) {
                 return {
                 pane: 'pane_Persenluarjangkauanperkecamatan_0',
                 stroke: false, 
@@ -327,14 +326,18 @@
                         <td colspan="2">' + (feature.properties['Luas_km2'] !== null ? autolinker.link(String(feature.properties['Luas_km2']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['dalam_km2'] !== null ? autolinker.link(String(feature.properties['dalam_km2']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <td colspan="2">' + (feature.properties['Dalam_km2'] !== null ? autolinker.link(String(feature.properties['Dalam_km2']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['luar_km2'] !== null ? autolinker.link(String(feature.properties['luar_km2']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <td colspan="2">' + (feature.properties['Luar_km2'] !== null ? autolinker.link(String(feature.properties['Luar_km2']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <th scope="row">Pers_Luar</th>\
-                        <td class="visible-with-data" id="Pers_Luar">' + (feature.properties['Pers_Luar'] !== null ? autolinker.link(String(feature.properties['Pers_Luar']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <th scope="row">Persentase wilayah di luar jangkauan (%)</th>\
+                        <td class="visible-with-data" id="Persen_Luar">' + (feature.properties['Persen_Luar'] !== null ? autolinker.link(String(feature.properties['Persen_Luar']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Persentase wilayah dalam jangkauan (%)</th>\
+                        <td class="visible-with-data" id="Persen_Dalam">' + (feature.properties['Persen_Dalam'] !== null ? autolinker.link(String(feature.properties['Persen_Dalam']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                 </table>';
             var content = removeEmptyRowsFromPopupContent(popupContent, feature);
@@ -345,7 +348,7 @@
         }
 
         function style_Persenluarjangkauanperdaerah_1_0(feature) {
-            if (feature.properties['Pers_Luar'] >= 0.000000 && feature.properties['Pers_Luar'] <= 20.000000 ) {
+            if (feature.properties['Persen_Luar'] >= 0.000000 && feature.properties['Persen_Luar'] <= 20.000000 ) {
                 return {
                 pane: 'pane_Persenluarjangkauanperdaerah_1',
                 stroke: false, 
@@ -355,7 +358,7 @@
                 interactive: true,
             }
             }
-            if (feature.properties['Pers_Luar'] >= 20.000000 && feature.properties['Pers_Luar'] <= 40.000000 ) {
+            if (feature.properties['Persen_Luar'] >= 20.000000 && feature.properties['Persen_Luar'] <= 40.000000 ) {
                 return {
                 pane: 'pane_Persenluarjangkauanperdaerah_1',
                 stroke: false, 
@@ -365,7 +368,7 @@
                 interactive: true,
             }
             }
-            if (feature.properties['Pers_Luar'] >= 40.000000 && feature.properties['Pers_Luar'] <= 60.000000 ) {
+            if (feature.properties['Persen_Luar'] >= 40.000000 && feature.properties['Persen_Luar'] <= 60.000000 ) {
                 return {
                 pane: 'pane_Persenluarjangkauanperdaerah_1',
                 stroke: false, 
@@ -375,7 +378,7 @@
                 interactive: true,
             }
             }
-            if (feature.properties['Pers_Luar'] >= 60.000000 && feature.properties['Pers_Luar'] <= 80.000000 ) {
+            if (feature.properties['Persen_Luar'] >= 60.000000 && feature.properties['Persen_Luar'] <= 80.000000 ) {
                 return {
                 pane: 'pane_Persenluarjangkauanperdaerah_1',
                 stroke: false, 
@@ -385,7 +388,7 @@
                 interactive: true,
             }
             }
-            if (feature.properties['Pers_Luar'] >= 80.000000 && feature.properties['Pers_Luar'] <= 100.000000 ) {
+            if (feature.properties['Persen_Luar'] >= 80.000000 && feature.properties['Persen_Luar'] <= 100.000000 ) {
                 return {
                 pane: 'pane_Persenluarjangkauanperdaerah_1',
                 stroke: false, 
@@ -451,16 +454,21 @@
                         <td colspan="2">' + (feature.properties['HASC_2'] !== null ? autolinker.link(String(feature.properties['HASC_2']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['luas_km2'] !== null ? autolinker.link(String(feature.properties['luas_km2']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <td colspan="2">' + (feature.properties['Luas_km2'] !== null ? autolinker.link(String(feature.properties['Luas_km2']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['dalam_km2'] !== null ? autolinker.link(String(feature.properties['dalam_km2']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <td colspan="2">' + (feature.properties['Dalam_km2'] !== null ? autolinker.link(String(feature.properties['Dalam_km2']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['luar_km2'] !== null ? autolinker.link(String(feature.properties['luar_km2']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <td colspan="2">' + (feature.properties['Luar_km2'] !== null ? autolinker.link(String(feature.properties['Luar_km2']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['pers_luar'] !== null ? autolinker.link(String(feature.properties['pers_luar']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <th scope="row">Persentase wilayah di luar jangkauan (%)</th>\
+                        <td class="visible-with-data" id="Persen_Luar">' + (feature.properties['Persen_Luar'] !== null ? autolinker.link(String(feature.properties['Persen_Luar']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Persentase wilayah dalam jangkauan (%)</th>\
+                        <td class="visible-with-data" id="Persen_Dalam">' + (feature.properties['Persen_Dalam'] !== null ? autolinker.link(String(feature.properties['Persen_Dalam']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                 </table>';
             var content = removeEmptyRowsFromPopupContent(popupContent, feature);
@@ -470,18 +478,24 @@
 			layer.bindPopup(content, { maxHeight: 400 });
         }
 
-        function style_Bataswilayah_2_0() {
+        function warnaGarisBatas(feature) {
+            var persenLuar = feature && feature.properties
+                ? parseFloat(feature.properties['Persen_Luar'])
+                : NaN;
+            return isFinite(persenLuar) && persenLuar <= 60 ? '#f2dce5' : '#45434a';
+        }
+        function style_Bataswilayah_2_0(feature) {
             return {
                 pane: 'pane_Bataswilayah_2',
-                opacity: 1,
-                color: 'rgba(51,51,51,1.0)',
+                opacity: 0.82,
+                color: warnaGarisBatas(feature),
                 dashArray: '',
                 lineCap: 'butt',
                 lineJoin: 'miter',
-                weight: 2.0, 
+                weight: 1.8,
                 fill: true,
                 fillOpacity: 1,
-                fillColor: 'rgba(145,82,45,0.0)',
+                fillColor: 'rgba(205,255,146,0.0)',
                 interactive: true,
             }
         }
@@ -498,7 +512,6 @@
             style: style_Bataswilayah_2_0,
         });
         bounds_group.addLayer(layer_Bataswilayah_2);
-        map.addLayer(layer_Bataswilayah_2);
         function pop_BatasKecamatan_3(feature, layer) {
             var popupContent = '<table>\
                     <tr>\
@@ -553,13 +566,18 @@
                         <td colspan="2">' + (feature.properties['Luas_km2'] !== null ? autolinker.link(String(feature.properties['Luas_km2']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['dalam_km2'] !== null ? autolinker.link(String(feature.properties['dalam_km2']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <td colspan="2">' + (feature.properties['Dalam_km2'] !== null ? autolinker.link(String(feature.properties['Dalam_km2']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['luar_km2'] !== null ? autolinker.link(String(feature.properties['luar_km2']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <td colspan="2">' + (feature.properties['Luar_km2'] !== null ? autolinker.link(String(feature.properties['Luar_km2']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['Pers_Luar'] !== null ? autolinker.link(String(feature.properties['Pers_Luar']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <th scope="row">Persentase wilayah di luar jangkauan (%)</th>\
+                        <td class="visible-with-data" id="Persen_Luar">' + (feature.properties['Persen_Luar'] !== null ? autolinker.link(String(feature.properties['Persen_Luar']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Persentase wilayah dalam jangkauan (%)</th>\
+                        <td class="visible-with-data" id="Persen_Dalam">' + (feature.properties['Persen_Dalam'] !== null ? autolinker.link(String(feature.properties['Persen_Dalam']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                 </table>';
             var content = removeEmptyRowsFromPopupContent(popupContent, feature);
@@ -569,18 +587,18 @@
 			layer.bindPopup(content, { maxHeight: 400 });
         }
 
-        function style_BatasKecamatan_3_0() {
+        function style_BatasKecamatan_3_0(feature) {
             return {
                 pane: 'pane_BatasKecamatan_3',
-                opacity: 1,
-                color: 'rgba(62,62,62,0.9019607843137255)',
+                opacity: 0.72,
+                color: warnaGarisBatas(feature),
                 dashArray: '',
                 lineCap: 'butt',
                 lineJoin: 'miter',
-                weight: 1.0, 
+                weight: 1.15,
                 fill: true,
                 fillOpacity: 1,
-                fillColor: 'rgba(100,100,0,0.0)',
+                fillColor: 'rgba(205,255,146,0.0)',
                 interactive: true,
             }
         }
@@ -597,7 +615,6 @@
             style: style_BatasKecamatan_3_0,
         });
         bounds_group.addLayer(layer_BatasKecamatan_3);
-        map.addLayer(layer_BatasKecamatan_3);
         function pop_Buffer3km_4(feature, layer) {
             var popupContent = '<table>\
                     <tr>\
@@ -634,7 +651,7 @@
                         <td colspan="2">' + (feature.properties['jenis'] !== null ? autolinker.link(String(feature.properties['jenis']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['jam_operas'] !== null ? autolinker.link(String(feature.properties['jam_operas']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <td colspan="2">' + (feature.properties['jam_operasional'] !== null ? autolinker.link(String(feature.properties['jam_operasional']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                 </table>';
             var content = removeEmptyRowsFromPopupContent(popupContent, feature);
@@ -672,7 +689,6 @@
             style: style_Buffer3km_4_0,
         });
         bounds_group.addLayer(layer_Buffer3km_4);
-        map.addLayer(layer_Buffer3km_4);
         function pop_JalanUtama_5(feature, layer) {
             var popupContent = '<table>\
                     <tr>\
@@ -696,11 +712,11 @@
             return {
                 pane: 'pane_JalanUtama_5',
                 opacity: 1,
-                color: 'rgba(255,165,25,1.0)',
+                color: 'rgba(255,198,47,1.0)',
                 dashArray: '',
                 lineCap: 'round',
                 lineJoin: 'round',
-                weight: 1,
+                weight: 1.0,
                 fillOpacity: 0,
                 interactive: true,
             }
@@ -753,8 +769,8 @@
                         <td class="visible-with-data" id="jenis">' + (feature.properties['jenis'] !== null ? autolinker.link(String(feature.properties['jenis']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <th scope="row">jam_operas</th>\
-                        <td class="visible-with-data" id="jam_operas">' + (feature.properties['jam_operas'] !== null ? autolinker.link(String(feature.properties['jam_operas']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <th scope="row">jam_operasional</th>\
+                        <td class="visible-with-data" id="jam_operasional">' + (feature.properties['jam_operasional'] !== null ? autolinker.link(String(feature.properties['jam_operasional']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                 </table>';
             var content = removeEmptyRowsFromPopupContent(popupContent, feature);
@@ -863,26 +879,115 @@
                 last.style.display = "none";
             }
         });
-        var overlaysTree = [
-            {label: 'SPBU dan Pertashop<br /><table><tr><td style="text-align: center;"><img src="legend/SPBUdanPertashop_6_Pertashop0.png" /></td><td>Pertashop</td></tr><tr><td style="text-align: center;"><img src="legend/SPBUdanPertashop_6_SPBU1.png" /></td><td>SPBU</td></tr></table>', layer: layer_SPBUdanPertashop_6},
-            {label: '<img src="legend/JalanUtama_5.png" /> Jalan Utama', layer: layer_JalanUtama_5},
-            {label: '<img src="legend/Buffer3km_4.png" /> Buffer 3 km', layer: layer_Buffer3km_4},
-            {label: '<img src="legend/BatasKecamatan_3.png" /> Batas Kecamatan', layer: layer_BatasKecamatan_3},
-            {label: '<img src="legend/Bataswilayah_2.png" /> Batas wilayah', layer: layer_Bataswilayah_2},
-            {label: 'Persen luar jangkauan per daerah<br /><table><tr><td style="text-align: center;"><img src="legend/Persenluarjangkauanperdaerah_1_0200.png" /></td><td>0 – 20%</td></tr><tr><td style="text-align: center;"><img src="legend/Persenluarjangkauanperdaerah_1_20401.png" /></td><td>20 – 40%</td></tr><tr><td style="text-align: center;"><img src="legend/Persenluarjangkauanperdaerah_1_40602.png" /></td><td>40 – 60%</td></tr><tr><td style="text-align: center;"><img src="legend/Persenluarjangkauanperdaerah_1_60803.png" /></td><td>60 – 80%</td></tr><tr><td style="text-align: center;"><img src="legend/Persenluarjangkauanperdaerah_1_801004.png" /></td><td>80 – 100%</td></tr></table>', layer: layer_Persenluarjangkauanperdaerah_1},
-            {label: 'Persen luar jangkauan per kecamatan<br /><table><tr><td style="text-align: center;"><img src="legend/Persenluarjangkauanperkecamatan_0_0200.png" /></td><td>0 – 20%</td></tr><tr><td style="text-align: center;"><img src="legend/Persenluarjangkauanperkecamatan_0_20401.png" /></td><td>20 – 40%</td></tr><tr><td style="text-align: center;"><img src="legend/Persenluarjangkauanperkecamatan_0_40602.png" /></td><td>40 – 60%</td></tr><tr><td style="text-align: center;"><img src="legend/Persenluarjangkauanperkecamatan_0_60803.png" /></td><td>60 – 80%</td></tr><tr><td style="text-align: center;"><img src="legend/Persenluarjangkauanperkecamatan_0_801004.png" /></td><td>80 – 100%</td></tr></table>', layer: layer_Persenluarjangkauanperkecamatan_0},]
-        var lay = L.control.layers.tree(null, overlaysTree,{
-            collapsed: true,
-        });
-        lay.addTo(map);
         setBounds();
+        function labelPersenLuar(nama, persen) {
+            var namaLabel = namaTampilanWilayah(nama);
+            var nilai = Number(persen);
+            var persenLabel = persen !== null && typeof persen !== "undefined" && persen !== "" && isFinite(nilai)
+                ? nilai.toLocaleString("id-ID", { maximumFractionDigits: 2 }) + "%"
+                : "";
+            return '<div style="color: #323232; font-size: 8pt; font-family: \'Open Sans\', sans-serif;">' +
+                '<strong class="analysis-label-name">' + namaLabel + '</strong>' +
+                (persenLabel ? '<br><span class="analysis-label-percent">' + persenLabel + '</span>' : '') +
+                '</div>';
+        }
+        function namaTampilanWilayah(nama) {
+            var nilai = nama === null || typeof nama === "undefined" ? "" : String(nama);
+            nilai = nilai.replace(/^BanjarBaru(?=$|[A-Z])/, "Banjarbaru");
+            return nilai.replace(/([a-z0-9])([A-Z])/g, "$1 $2");
+        }
+        function titikLabelDalamPoligon(geometry) {
+            if (!geometry || !geometry.coordinates) return null;
+            var polygons = geometry.type === "Polygon"
+                ? [geometry.coordinates]
+                : (geometry.type === "MultiPolygon" ? geometry.coordinates : []);
+            var terbaik = null;
+            polygons.forEach(function(rings) {
+                if (!rings || !rings.length) return;
+                var minLng = Infinity, minLat = Infinity;
+                var maxLng = -Infinity, maxLat = -Infinity;
+                var latitudes = [];
+                rings.forEach(function(ring) {
+                    ring.forEach(function(coordinate) {
+                        minLng = Math.min(minLng, coordinate[0]);
+                        minLat = Math.min(minLat, coordinate[1]);
+                        maxLng = Math.max(maxLng, coordinate[0]);
+                        maxLat = Math.max(maxLat, coordinate[1]);
+                        latitudes.push(coordinate[1]);
+                    });
+                });
+                if (latitudes.length < 3 || minLat === maxLat || minLng === maxLng) return;
+
+                latitudes.sort(function(a, b) { return a - b; });
+                var scanlines = [];
+                for (var i = 1; i < latitudes.length; i++) {
+                    if (latitudes[i] > latitudes[i - 1]) {
+                        scanlines.push((latitudes[i] + latitudes[i - 1]) / 2);
+                    }
+                }
+                for (var step = 1; step < 32; step++) {
+                    scanlines.push(minLat + (maxLat - minLat) * step / 32);
+                }
+
+                scanlines.forEach(function(latitude) {
+                    var crossings = [];
+                    rings.forEach(function(ring) {
+                        for (var point = 0, previous = ring.length - 1; point < ring.length; previous = point++) {
+                            var a = ring[previous], b = ring[point];
+                            if ((a[1] > latitude) !== (b[1] > latitude)) {
+                                crossings.push(a[0] + (latitude - a[1]) * (b[0] - a[0]) / (b[1] - a[1]));
+                            }
+                        }
+                    });
+                    crossings.sort(function(a, b) { return a - b; });
+                    for (var crossing = 0; crossing + 1 < crossings.length; crossing += 2) {
+                        var width = crossings[crossing + 1] - crossings[crossing];
+                        var score = width * Math.cos(latitude * Math.PI / 180);
+                        if (width > 0 && (!terbaik || score > terbaik.score)) {
+                            terbaik = {
+                                latitude: latitude,
+                                longitude: (crossings[crossing] + crossings[crossing + 1]) / 2,
+                                score: score,
+                                bounds: [[minLat, minLng], [maxLat, maxLng]]
+                            };
+                        }
+                    }
+                });
+            });
+            return terbaik ? {
+                point: L.latLng(terbaik.latitude, terbaik.longitude),
+                bounds: L.latLngBounds(terbaik.bounds)
+            } : null;
+        }
+        function pasangLabelWilayah(layer, content, className) {
+            var anchor = titikLabelDalamPoligon(layer.feature.geometry);
+            if (!anchor) {
+                console.error("Titik label di dalam poligon tidak ditemukan:", layer.feature.properties);
+                return;
+            }
+            layer.labelBounds = anchor.bounds;
+            layer.labelPoint = anchor.point;
+            layer.bindTooltip(content, {
+                permanent: true,
+                direction: "center",
+                offset: [0, 0],
+                className: className
+            });
+            layer.on("add", function() {
+                layer.openTooltip(anchor.point);
+            });
+            if (layer._map) layer.openTooltip(anchor.point);
+        }
         var i = 0;
         layer_Persenluarjangkauanperkecamatan_0.eachLayer(function(layer) {
             var context = {
                 feature: layer.feature,
                 variables: {}
             };
-            layer.bindTooltip((layer.feature.properties['pers_luar'] !== null?String('<div style="color: #323232; font-size: 8pt; font-family: \'Open Sans\', sans-serif;">' + layer.feature.properties['pers_luar']).replace(/\\n/g, '<br>') + '</div>':''), {permanent: true, offset: [-0, -16], className: 'css_Persenluarjangkauanperkecamatan_0'});
+            pasangLabelWilayah(layer, labelPersenLuar(
+                layer.feature.properties['NAME_2'],
+                layer.feature.properties['Persen_Luar']
+            ), 'css_Persenluarjangkauanperkecamatan_0');
             labels.push(layer);
             totalMarkers += 1;
               layer.added = true;
@@ -895,7 +1000,10 @@
                 feature: layer.feature,
                 variables: {}
             };
-            layer.bindTooltip((layer.feature.properties['Pers_Luar'] !== null?String('<div style="color: #323232; font-size: 8pt; font-family: \'Open Sans\', sans-serif;">' + layer.feature.properties['Pers_Luar']).replace(/\\n/g, '<br>') + '</div>':''), {permanent: true, offset: [-0, -16], className: 'css_Persenluarjangkauanperdaerah_1'});
+            pasangLabelWilayah(layer, labelPersenLuar(
+                layer.feature.properties['NAME_3'],
+                layer.feature.properties['Persen_Luar']
+            ), 'css_Persenluarjangkauanperdaerah_1');
             labels.push(layer);
             totalMarkers += 1;
               layer.added = true;
@@ -915,16 +1023,17 @@
               addLabel(layer, i);
               i++;
         });
-        resetLabels([layer_Persenluarjangkauanperkecamatan_0,layer_Persenluarjangkauanperdaerah_1,layer_Bataswilayah_2,layer_BatasKecamatan_3]);
-        map.on("zoomend", function(){
+        function perbaruiLabelWilayah() {
+            var skala = Math.max(0.65, Math.min(1, 0.65 + (map.getZoom() - 1) * 0.05));
+            map.getContainer().style.setProperty("--area-label-scale", skala.toFixed(2));
             resetLabels([layer_Persenluarjangkauanperkecamatan_0,layer_Persenluarjangkauanperdaerah_1,layer_Bataswilayah_2,layer_BatasKecamatan_3]);
-        });
-        map.on("layeradd", function(){
-            resetLabels([layer_Persenluarjangkauanperkecamatan_0,layer_Persenluarjangkauanperdaerah_1,layer_Bataswilayah_2,layer_BatasKecamatan_3]);
-        });
-        map.on("layerremove", function(){
-            resetLabels([layer_Persenluarjangkauanperkecamatan_0,layer_Persenluarjangkauanperdaerah_1,layer_Bataswilayah_2,layer_BatasKecamatan_3]);
-        });
+        }
+        perbaruiLabelWilayah();
+        map.on("zoomend", perbaruiLabelWilayah);
+        map.on("moveend", perbaruiLabelWilayah);
+        map.on("resize", perbaruiLabelWilayah);
+        map.on("layeradd", perbaruiLabelWilayah);
+        map.on("layerremove", perbaruiLabelWilayah);
         </script>
         <script src="status.js"></script>
     </body>
