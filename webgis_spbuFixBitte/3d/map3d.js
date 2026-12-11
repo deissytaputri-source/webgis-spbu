@@ -177,22 +177,24 @@ const map = new maplibregl.Map({
   attributionControl: false
 });
 
-const fuelStationIcons = {
-  spbu: `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
-    <g fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M12 41V8a3 3 0 0 1 3-3h15a3 3 0 0 1 3 3v33"/>
-      <path d="M9 41h27M17 11h11v10H17z"/>
-      <path d="M33 12h2l5 5v14a4 4 0 0 1-8 0V22M37 17h3"/>
-    </g>
-  </svg>`,
-  pertashop: `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
-    <g fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M14 10h17l4 5v25H11V13a3 3 0 0 1 3-3z"/>
-      <path d="M16 17h13v11H16zM14 10V6h11v4"/>
-      <path d="M31 13h4l3 4v13h-4"/>
-    </g>
-  </svg>`
-};
+function createFuelStationIcon(jenis, color) {
+  const pertashop = jenis.toLowerCase().indexOf("pertashop") !== -1;
+  const glyph = pertashop
+    ? `<svg x="8.97" y="6.69" width="13.5" height="13.5" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 9.2 9.2 5h5.5l2 3h2.1l2.2 3.1v8.2c0 .9-.7 1.7-1.7 1.7H5.7c-.9 0-1.7-.8-1.7-1.7v-9.2z" fill="${color}"/>
+        <path d="M10.1 6.2h3.4l1.1 1.6H8.7z" fill="#fff"/>
+        <path d="m9.7 12.5 4.6 4.6m0-4.6-4.6 4.6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>`
+    : `<svg x="8.1" y="4.7" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+        <path d="m413.344 111.75h-164.344c-8.482 0-16.938 6.131-16.938 15.938l-.01 16.775c-11.361-1.421-22.556 1.513-32.702 31.677.027 17.29.369 34.736.825 52.241-17.695 71.973-53.214 113.291-78.548 174.335-11.54 61.568 69.732 90.63 94.848 27.356 1.207-4.436 1.557-9.304.978-14.003-.271-2.201-.747-130.863-.643-196.056l15.197.09-.132 222.834h17.438l.156 24.938 160.094-.094.125-24.844 15 .125v-318.624c0-6.796-3.937-12.688-11.344-12.688zm-213.6 311.688c-15.642 45.063-65.586 31.231-63.751-10.752 21.754-45.423 49.797-99.75 65.725-130.744 1.341 48.164 2.045 96.011-1.974 141.496zm191.319-183.594c0 5.614-3.001 9.688-9.406 9.688l-105.594-.281c-6.098 0-11.344-4.505-11.344-11.063l.531-81.5c0-6.523 4.52-10.094 10.531-10.094h104.906c5.809 0 10.375 2.365 10.375 10.375v82.875z" fill="${color}" transform="scale(.03103448)"/>
+      </svg>`;
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="88" viewBox="0 0 32 44" shape-rendering="geometricPrecision" aria-hidden="true">
+    <path d="M16 43S2 28.9 2 16a14 14 0 1 1 28 0c0 12.9-14 27-14 27Z" fill="${color}" stroke="#fff" stroke-width="2"/>
+    <circle cx="16" cy="14" r="8.5" fill="#fff" stroke="${color}" stroke-width="0.45"/>
+    ${glyph}
+  </svg>`;
+}
 
 function loadFuelStationIcon(id, svg) {
   return new Promise((resolve, reject) => {
@@ -251,26 +253,6 @@ function addFuelStationLayers() {
   });
 
   map.addLayer({
-    id: "fuel-station-status",
-    type: "circle",
-    source: "fuelStations",
-    filter: ["!", ["has", "point_count"]],
-    paint: {
-      "circle-color": [
-        "match",
-        ["get", "status"],
-        ["Aktif", "Buka"], "#208a55",
-        ["Tutup sementara", "Tutup"], "#cf4545",
-        "Segera buka", "#d9ab32",
-        "#60727d"
-      ],
-      "circle-radius": ["interpolate", ["linear"], ["zoom"], 9, 8, 13, 10, 16, 12],
-      "circle-stroke-color": "#fff",
-      "circle-stroke-width": 1.75
-    }
-  });
-
-  map.addLayer({
     id: "fuel-station-icons",
     type: "symbol",
     source: "fuelStations",
@@ -279,11 +261,25 @@ function addFuelStationLayers() {
       "icon-image": [
         "match",
         ["get", "jenis"],
-        "SPBU", "fuel-pump",
-        "Pertashop", "fuel-jerrycan",
-        "fuel-pump"
+        "SPBU", [
+          "match",
+          ["get", "status"],
+          ["Aktif", "Buka"], "fuel-spbu-open",
+          ["Tutup sementara", "Tutup"], "fuel-spbu-closed",
+          "Segera buka", "fuel-spbu-soon",
+          "fuel-spbu-other"
+        ],
+        "Pertashop", [
+          "match",
+          ["get", "status"],
+          ["Aktif", "Buka"], "fuel-pertashop-open",
+          ["Tutup sementara", "Tutup"], "fuel-pertashop-closed",
+          "Segera buka", "fuel-pertashop-soon",
+          "fuel-pertashop-other"
+        ],
+        "fuel-spbu-other"
       ],
-      "icon-size": ["interpolate", ["linear"], ["zoom"], 9, 0.42, 13, 0.55, 16, 0.68],
+      "icon-size": ["interpolate", ["linear"], ["zoom"], 9, 0.82, 13, 0.88, 16, 1.0],
       "icon-anchor": "center",
       "icon-pitch-alignment": "viewport",
       "icon-rotation-alignment": "viewport",
@@ -374,10 +370,20 @@ map.addControl(new maplibregl.ScaleControl({ maxWidth: 120, unit: "metric" }), "
 map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-right");
 
 map.once("load", function () {
-  Promise.all([
-    loadFuelStationIcon("fuel-pump", fuelStationIcons.spbu),
-    loadFuelStationIcon("fuel-jerrycan", fuelStationIcons.pertashop)
-  ]).then(function () {
+  const iconVariants = [
+    ["fuel-spbu-open", "SPBU", "#15803d"],
+    ["fuel-spbu-closed", "SPBU", "#b91c1c"],
+    ["fuel-spbu-soon", "SPBU", "#d97706"],
+    ["fuel-spbu-other", "SPBU", "#64748b"],
+    ["fuel-pertashop-open", "Pertashop", "#15803d"],
+    ["fuel-pertashop-closed", "Pertashop", "#b91c1c"],
+    ["fuel-pertashop-soon", "Pertashop", "#d97706"],
+    ["fuel-pertashop-other", "Pertashop", "#64748b"]
+  ];
+
+  Promise.all(iconVariants.map(function (variant) {
+    return loadFuelStationIcon(variant[0], createFuelStationIcon(variant[1], variant[2]));
+  })).then(function () {
     addFuelStationLayers();
     statusMessage.hidden = true;
   }).catch(function (error) {

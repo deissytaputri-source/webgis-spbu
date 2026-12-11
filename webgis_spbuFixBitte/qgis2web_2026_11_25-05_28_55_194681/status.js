@@ -13,10 +13,10 @@ var C = { dark: "#0F292E", acc: "#059669", accHover: "#047857" };
 
 // warna titik di peta
 var WARNA = {
-  "Buka": "#16a34a",
-  "Segera buka": "#f59e0b",
-  "Tutup": "#dc2626",
-  "Tidak ada data": "#6b7280"
+  "Buka": "#15803d",
+  "Segera buka": "#d97706",
+  "Tutup": "#b91c1c",
+  "Tidak ada data": "#64748b"
 };
 
 // warna badge pastel di panel
