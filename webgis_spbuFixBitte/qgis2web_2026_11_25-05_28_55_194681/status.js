@@ -84,6 +84,25 @@ function mulai() {
     width: 100vw !important; height: 100vh !important; }
   .leaflet-container { font-family: inherit; }
   .basemap-muted { filter: ${FILTER_BASEMAP}; }
+  .road-network-pane path {
+    filter: drop-shadow(0 0 1.2px rgba(255,255,255,.96))
+      drop-shadow(0 0 1px rgba(71,85,105,.72));
+  }
+  .road-name-label {
+    fill: #4b5563;
+    font-family: "Plus Jakarta Sans", "Segoe UI", sans-serif;
+    font-weight: 500;
+    paint-order: stroke;
+    stroke: rgba(255,255,255,.97);
+    stroke-linejoin: round;
+    stroke-width: 3px;
+    pointer-events: none;
+  }
+  .road-name-guide {
+    fill: none;
+    stroke: none;
+    pointer-events: none;
+  }
 
   /* sembunyikan kontrol bawaan qgis2web di sisi kiri (sudah digantikan panel) */
   .leaflet-top.leaflet-left, .leaflet-bottom.leaflet-left { display: none !important; }
@@ -94,6 +113,14 @@ function mulai() {
     background: rgba(255,255,255,.92); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
     border-radius: 20px; box-shadow: 0 12px 32px rgba(0,0,0,.12); border: 1px solid rgba(255,255,255,.7);
     z-index: 1100; display: flex; flex-direction: column; overflow: hidden; }
+  .view-switch { display: flex; gap: 3px; margin: 0 18px 12px; padding: 3px;
+    border-radius: 11px; background: #EEF2F3; }
+  .view-switch a, .view-switch span { flex: 1; display: flex; align-items: center; justify-content: center;
+    min-height: 32px; border-radius: 8px; color: #64748b; font-size: 12px; font-weight: 700;
+    text-decoration: none; }
+  .view-switch [aria-current="page"] { background: ${C.dark}; color: #fff;
+    box-shadow: 0 1px 3px rgba(15,41,46,.2); }
+  .view-switch a:hover { background: #fff; color: ${C.dark}; }
   .p-head { display: flex; align-items: center; gap: 12px; padding: 18px 18px 14px; }
   .logo { width: 42px; height: 42px; border-radius: 13px; color: #fff; flex-shrink: 0;
     background: linear-gradient(135deg, ${C.dark}, ${C.acc});
@@ -135,6 +162,9 @@ function mulai() {
     border: 0; border-radius: 14px; padding: 13px; background: ${C.acc}; color: #fff;
     font-size: 13.5px; font-weight: 700; cursor: pointer; box-shadow: 0 6px 16px rgba(5,150,105,.28);
     transition: transform .15s, background .15s, box-shadow .15s; }
+  #btnTerdekat .location-copy { display: grid; gap: 2px; text-align: left; }
+  #btnTerdekat .location-copy small { color: rgba(255,255,255,.84); font-size: 10.5px; font-weight: 500; }
+  #btnTerdekat:focus-visible { outline: 3px solid rgba(5,150,105,.3); outline-offset: 2px; }
   #btnTerdekat:hover { background: ${C.accHover}; transform: translateY(-1px); box-shadow: 0 10px 22px rgba(5,150,105,.35); }
   #btnTerdekat:active { transform: translateY(0); }
   #hasilTerdekat { margin-top: 12px; font-size: 12px; color: #475569; }
@@ -317,6 +347,7 @@ function mulai() {
   @media (max-width: 760px) {
     #panel { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-width: none;
       height: 48vh; border-radius: 18px; }
+    .view-switch { margin-right: 14px; margin-left: 14px; }
     #pillWaktu { top: 10px; right: 10px; font-size: 11px; padding: 6px 10px; }
     .leaflet-top.leaflet-right { top: 40px; }
     .leaflet-bottom.leaflet-right { margin-bottom: calc(48vh + 8px); }
@@ -339,17 +370,26 @@ function mulai() {
       '<div class="logo">' + ikon(ICON.pompa, 22) + '</div>' +
       '<div><h1>WebGIS SPBU &amp; Pertashop</h1><p>Kawasan Banjar Bakula</p></div>' +
     '</div>' +
+    '<nav class="view-switch" aria-label="Pilih tampilan peta">' +
+      '<span aria-current="page">2D</span><a href="../3d/index.html">3D</a>' +
+    '</nav>' +
     '<div id="pBody">' +
         '<div id="facilitySidebar">' +
+      '<label class="lbl" for="cari">Cari SPBU atau Pertashop</label>' +
       '<div class="cari">' + ikon(ICON.cari, 16) +
-        '<input id="cari" type="text" placeholder="Cari nama, kode, alamat, atau kecamatan..."></div>' +
-      '<div class="lbl">Jenis</div>' +
+        '<input id="cari" type="search" aria-label="Cari SPBU atau Pertashop" ' +
+          'placeholder="Nama, alamat, kode, atau kecamatan..." autocomplete="off"></div>' +
+      '<button id="btnTerdekat">' + ikon(ICON.nav, 17) +
+        '<span class="location-copy"><strong>Gunakan Lokasi Saya</strong>' +
+        '<small>Lihat lokasi terdekat sesuai filter</small></span></button>' +
+      '<div id="hasilTerdekat" aria-live="polite"></div>' +
+      '<div class="lbl">Jenis lokasi</div>' +
       '<div class="seg" id="grupJenis">' +
         '<button class="seg-btn aktif" data-v="semua">Semua</button>' +
         '<button class="seg-btn" data-v="spbu">SPBU</button>' +
         '<button class="seg-btn" data-v="pertashop">Pertashop</button>' +
       '</div>' +
-      '<div class="lbl">Status</div>' +
+      '<div class="lbl">Status buka</div>' +
       '<div class="seg" id="grupStatus">' +
         '<button class="seg-btn aktif" data-v="semua">Semua</button>' +
         '<button class="seg-btn" data-v="buka">Buka</button>' +
@@ -359,8 +399,6 @@ function mulai() {
       '<div class="sel">' + ikon(ICON.pin, 16) +
         '<select id="pilihDaerah"><option value="">Semua daerah</option></select></div>' +
         '<div id="statsBox"></div>' +
-      '<button id="btnTerdekat">' + ikon(ICON.nav, 17) + 'Cari yang terdekat dan sedang buka</button>' +
-      '<div id="hasilTerdekat"></div>' +
       '<div class="list-head">Daftar lokasi <span id="jmlDaftar"></span></div>' +
       '<div id="daftar"></div>' +
       '</div>' +
@@ -465,7 +503,7 @@ function mulai() {
   // ---------- 5. DATA TITIK ----------
   var daftarTitik = [];
   var filter = { jenis: "semua", status: "semua", daerah: "", teks: "" };
-  var posisiUser = null, markerUser = null, garisUser = null, mauCari = false;
+  var posisiUser = null, markerUser = null, garisUser = null, mauCari = false, lokasiDariTengah = false;
 
   var semuaMarker = [];
   layerSPBU.eachLayer(function (l) { semuaMarker.push(l); });
@@ -593,7 +631,7 @@ function mulai() {
         '<tr><td>Kecamatan</td><td>' + esc(t.kec) + ', ' + esc(t.kab) + '</td></tr>' +
         '<tr><td>Jam buka</td><td>' + esc(t.jam || "-") + '</td></tr>' +
       '</table>' +
-      '<a class="rute-pill" target="_blank" href="' + linkRute(t) + '">\u2197 Rute</a>' +
+      '<a class="rute-pill" target="_blank" rel="noopener noreferrer" href="' + linkRute(t) + '">\u2197 Rute</a>' +
     '</div>';
   }
 
@@ -607,7 +645,7 @@ function mulai() {
       '<div class="meta">' + esc(t.jenis) + ' \u00b7 ' + esc(t.alamat) + ', ' + esc(t.kec) + '</div>' +
       '<div class="r3">' +
         '<div class="stt">' + badge(t.status) + '<span class="inf">' + bagian.join(" \u00b7 ") + '</span></div>' +
-        '<a class="rute-pill" target="_blank" href="' + linkRute(t) + '">\u2197 Rute</a>' +
+        '<a class="rute-pill" target="_blank" rel="noopener noreferrer" href="' + linkRute(t) + '">\u2197 Rute</a>' +
       '</div>' +
     '</div>';
   }
@@ -623,7 +661,7 @@ function mulai() {
     return true;
   }
 
-  function terapkanFilter() {
+  function terapkanFilter(tundaHasilTerdekat) {
     var tambah = [], buang = [];
     daftarTitik.forEach(function (t) {
       var ok = lolos(t);
@@ -635,6 +673,7 @@ function mulai() {
     if (buang.length) hapusMarker(buang);
     renderDaftar();
     updateStat();
+    if (!tundaHasilTerdekat && posisiUser && markerUser) renderHasilTerdekat();
   }
 
   function renderDaftar() {
@@ -979,7 +1018,7 @@ function mulai() {
   // ---------- 10. SPBU TERDEKAT YANG BUKA ----------
   document.getElementById("btnTerdekat").addEventListener("click", function () {
     mauCari = true;
-    document.getElementById("hasilTerdekat").innerHTML = "Mencari lokasi kamu...";
+    document.getElementById("hasilTerdekat").innerHTML = "Mencari lokasi Anda...";
     map.locate({ enableHighAccuracy: true, timeout: 10000 });
   });
 
@@ -996,43 +1035,56 @@ function mulai() {
     markerUser = null;
     garisUser = null;
     posisiUser = null;
+    lokasiDariTengah = false;
     daftarTitik.forEach(function (t) { t.jarak = null; });
     document.getElementById("hasilTerdekat").innerHTML = "";
     renderDaftar();
   }
 
   function hitungTerdekat(ll, pakaiTengah) {
-    resetFilter();
-    posisiUser = ll;
-    daftarTitik.forEach(function (t) { t.jarak = ll.distanceTo(t.layer.getLatLng()); });
-    terapkanFilter();
-
     if (markerUser) map.removeLayer(markerUser);
     if (garisUser) map.removeLayer(garisUser);
+    markerUser = null;
+    garisUser = null;
+    posisiUser = ll;
+    lokasiDariTengah = pakaiTengah;
+    daftarTitik.forEach(function (t) { t.jarak = ll.distanceTo(t.layer.getLatLng()); });
     markerUser = L.circleMarker(ll, { radius: 8, color: "#fff", weight: 3, fillColor: "#2563eb", fillOpacity: 1 })
-      .addTo(map).bindTooltip(pakaiTengah ? "Titik tengah peta" : "Lokasi kamu");
+      .addTo(map).bindTooltip(pakaiTengah ? "Titik tengah peta" : "Lokasi Anda");
+    terapkanFilter(true);
 
+    var tiga = renderHasilTerdekat();
+    if (tiga.length === 0) return;
+    var tujuan = tiga[0].layer.getLatLng();
+    map.fitBounds(L.latLngBounds([ll, tujuan]), opsiBatas());
+    setTimeout(function () { bukaPopup(tiga[0]); }, 700);
+  }
+
+  function renderHasilTerdekat() {
     var hasil = document.getElementById("hasilTerdekat");
-    var buka = daftarTitik.filter(sedangBuka).sort(function (a, b) { return a.jarak - b.jarak; });
-    if (buka.length === 0) {
-      hasil.innerHTML = "Tidak ada SPBU/Pertashop yang sedang buka.";
-      return;
+    var terdekat = daftarTitik.filter(lolos).sort(function (a, b) { return a.jarak - b.jarak; });
+    if (garisUser) map.removeLayer(garisUser);
+    garisUser = null;
+    if (terdekat.length === 0) {
+      hasil.innerHTML = "Tidak ada lokasi yang cocok dengan pilihan filter.";
+      return [];
     }
 
-    var tiga = buka.slice(0, 3);
-    var html = pakaiTengah
-      ? '<div class="catatan">Lokasi tidak bisa diakses, jarak dihitung dari titik tengah peta.</div>'
+    var tiga = terdekat.slice(0, 3);
+    var html = lokasiDariTengah
+      ? '<div class="catatan">Lokasi tidak dapat diakses. Jarak dihitung dari titik tengah peta.</div>'
       : "";
-    html += '<div class="judul-hasil"><span>3 terdekat yang sedang buka (garis lurus)</span>' +
+    html += '<div class="judul-hasil"><span>Lokasi terdekat</span>' +
             '<a href="#" id="hapusTerdekat">Hapus</a></div><div class="stack">';
     tiga.forEach(function (t, n) { html += kartu(t, n + 1); });
     html += '</div>';
     hasil.innerHTML = html;
-
-    var tujuan = tiga[0].layer.getLatLng();
-    garisUser = L.polyline([ll, tujuan], { color: C.acc, weight: 3, dashArray: "6 6" }).addTo(map);
-    map.fitBounds(L.latLngBounds([ll, tujuan]), opsiBatas());
-    setTimeout(function () { bukaPopup(tiga[0]); }, 700);
+    garisUser = L.polyline([posisiUser, tiga[0].layer.getLatLng()], {
+      color: C.acc,
+      weight: 3,
+      dashArray: "6 6"
+    }).addTo(map);
+    return tiga;
   }
 
   // ---------- 11. SIDEBAR ANALISIS WILAYAH ----------
@@ -1289,17 +1341,38 @@ function mulai() {
     Batas_Kecamatan: false,
     Jalan_Utama: false
   };
+  var zoomJalanUtamaOtomatis = 18;
+  var jalanUtamaOtomatis = map.getZoom() >= zoomJalanUtamaOtomatis;
   var modePanelBody = null;
   var legendBody = null;
 
   function setLayerVisibility(layer, visible) {
-    if (visible && !map.hasLayer(layer)) layer.addTo(map);
+    if (visible && !map.hasLayer(layer)) {
+      layer.addTo(map);
+      if (layer === layer_JalanUtama_5) {
+        var prioritasJalan = { secondary: 0, primary: 1, trunk: 2 };
+        layer.getLayers().sort(function (a, b) {
+          var kelasA = a.feature && a.feature.properties ? a.feature.properties.highway : "";
+          var kelasB = b.feature && b.feature.properties ? b.feature.properties.highway : "";
+          var urutanA = Object.prototype.hasOwnProperty.call(prioritasJalan, kelasA)
+            ? prioritasJalan[kelasA]
+            : -1;
+          var urutanB = Object.prototype.hasOwnProperty.call(prioritasJalan, kelasB)
+            ? prioritasJalan[kelasB]
+            : -1;
+          return urutanA - urutanB;
+        }).forEach(function (ruas) {
+          if (ruas.bringToFront) ruas.bringToFront();
+        });
+      }
+    }
     else if (!visible && map.hasLayer(layer)) map.removeLayer(layer);
   }
 
   function applyModeLayers() {
     modeSupportKeys.forEach(function (key) {
-      setLayerVisibility(modeLayers[key], supportVisible[key]);
+      var visible = supportVisible[key] || (key === "Jalan_Utama" && jalanUtamaOtomatis);
+      setLayerVisibility(modeLayers[key], visible);
     });
     ["Buffer_Clip", "Batas_Wilayah_Tingkat", "Batas_Kecamatan_Tingkat"].forEach(function (key) {
       setLayerVisibility(modeLayers[key], modeDefinitions[activeMode].analysis === key);
@@ -1364,6 +1437,238 @@ function mulai() {
     }
 
     legendBody.innerHTML = html || '<div class="leg-empty">Tidak ada layer pendukung aktif.</div>';
+  }
+
+  function perbaruiJalanUtamaOtomatis() {
+    var visible = map.getZoom() >= zoomJalanUtamaOtomatis;
+    if (visible === jalanUtamaOtomatis) return;
+    jalanUtamaOtomatis = visible;
+    applyModeLayers();
+    renderLegend();
+  }
+
+  var elemenLabelJalan = [];
+  var idLabelJalan = 0;
+  function hapusLabelJalan() {
+    elemenLabelJalan.forEach(function (element) {
+      if (element.parentNode) element.parentNode.removeChild(element);
+    });
+    elemenLabelJalan = [];
+  }
+
+  var konteksUkurLabelJalan = document.createElement("canvas").getContext("2d");
+  function buatKandidatLabelJalan(layer, svg, ukuranFont) {
+    var nama = layer.feature && layer.feature.properties
+      ? layer.feature.properties.name
+      : "";
+    if (typeof nama !== "string" || !nama.trim()) return null;
+
+    var path = layer.getElement && layer.getElement();
+    if (!path || !path.getScreenCTM || !path.getTotalLength) return null;
+
+    var totalLength;
+    var transform;
+    try {
+      totalLength = path.getTotalLength();
+      transform = path.getScreenCTM();
+    } catch (error) {
+      return null;
+    }
+    if (!totalLength || !transform) return null;
+
+    konteksUkurLabelJalan.font = "500 " + ukuranFont + "px Plus Jakarta Sans, Segoe UI, sans-serif";
+    var lebarLabel = konteksUkurLabelJalan.measureText(nama).width;
+    if (totalLength < lebarLabel + 24) return null;
+
+    var rect = map.getContainer().getBoundingClientRect();
+    var titikSvg = svg.createSVGPoint();
+    var setengahLebar = lebarLabel / 2 + 6;
+    if (totalLength < setengahLebar * 2) return null;
+    var langkah = Math.max(8, Math.min(48, Math.ceil(totalLength / 80)));
+    var terbaik = null;
+    for (var i = 0; i <= langkah; i++) {
+      var jarak = totalLength * i / langkah;
+      if (jarak < setengahLebar || jarak > totalLength - setengahLebar) continue;
+      var posisi = path.getPointAtLength(jarak);
+      titikSvg.x = posisi.x;
+      titikSvg.y = posisi.y;
+      var titikLayar = titikSvg.matrixTransform(transform);
+      if (titikLayar.x < rect.left + lebarLabel / 2 + 8 ||
+          titikLayar.x > rect.right - lebarLabel / 2 - 8 ||
+          titikLayar.y < rect.top + ukuranFont + 8 ||
+          titikLayar.y > rect.bottom - ukuranFont - 8) continue;
+
+      var posisiAwal = path.getPointAtLength(jarak - setengahLebar);
+      var posisiAkhir = path.getPointAtLength(jarak + setengahLebar);
+      titikSvg.x = posisiAwal.x;
+      titikSvg.y = posisiAwal.y;
+      var awalLayar = titikSvg.matrixTransform(transform);
+      titikSvg.x = posisiAkhir.x;
+      titikSvg.y = posisiAkhir.y;
+      var akhirLayar = titikSvg.matrixTransform(transform);
+      if (Math.abs(akhirLayar.x - awalLayar.x) < lebarLabel * 0.78 ||
+          Math.abs(akhirLayar.y - awalLayar.y) > ukuranFont * 3.5) continue;
+
+      var rentangVertikal = 0;
+      for (var sampel = 1; sampel < 6; sampel++) {
+        var titikSampel = path.getPointAtLength(
+          jarak - setengahLebar + 2 * setengahLebar * sampel / 6
+        );
+        titikSvg.x = titikSampel.x;
+        titikSvg.y = titikSampel.y;
+        var layarSampel = titikSvg.matrixTransform(transform);
+        rentangVertikal = Math.max(
+          rentangVertikal,
+          Math.abs(layarSampel.y - titikLayar.y)
+        );
+      }
+      if (rentangVertikal > ukuranFont * 3.5) continue;
+
+      var jarakKeTengah = Math.pow(titikLayar.x - (rect.left + rect.width / 2), 2) +
+        Math.pow(titikLayar.y - (rect.top + rect.height / 2), 2);
+      if (!terbaik || jarakKeTengah < terbaik.jarakKeTengah) {
+        terbaik = { jarak: jarak, jarakKeTengah: jarakKeTengah };
+      }
+    }
+    if (!terbaik) return null;
+
+    var awal = Math.max(0, terbaik.jarak - setengahLebar);
+    var akhir = Math.min(totalLength, terbaik.jarak + setengahLebar);
+    if (akhir - awal < lebarLabel) return null;
+
+    var posisiTengah = path.getPointAtLength(terbaik.jarak);
+    titikSvg.x = posisiTengah.x;
+    titikSvg.y = posisiTengah.y;
+    var titikTengahLayar = titikSvg.matrixTransform(transform);
+    var titikLabel = [];
+    var jumlahTitik = Math.max(4, Math.ceil((akhir - awal) / 8));
+    for (var titik = 0; titik <= jumlahTitik; titik++) {
+      var titikJalur = path.getPointAtLength(awal + (akhir - awal) * titik / jumlahTitik);
+      titikLabel.push({ x: titikJalur.x, y: titikJalur.y });
+    }
+    for (var segmen = 1; segmen < titikLabel.length; segmen++) {
+      if (Math.hypot(
+        titikLabel[segmen].x - titikLabel[segmen - 1].x,
+        titikLabel[segmen].y - titikLabel[segmen - 1].y
+      ) > 24) return null;
+    }
+    if (titikLabel[titikLabel.length - 1].x < titikLabel[0].x) titikLabel.reverse();
+
+    return {
+      name: nama.trim(),
+      highway: layer.feature.properties.highway,
+      width: lebarLabel,
+      height: ukuranFont + 6,
+      center: titikTengahLayar,
+      distance: terbaik.jarakKeTengah,
+      points: titikLabel,
+      length: totalLength
+    };
+  }
+
+  function buatLabelJalan() {
+    hapusLabelJalan();
+    if (map.getZoom() < 20 || !map.hasLayer(layer_JalanUtama_5)) return;
+
+    var contohLayer = null;
+    layer_JalanUtama_5.eachLayer(function (layer) {
+      if (!contohLayer && layer.getElement && layer.getElement()) contohLayer = layer;
+    });
+    if (!contohLayer) return;
+    var svg = contohLayer.getElement().ownerSVGElement;
+    if (!svg) return;
+
+    var ukuranFont = Math.min(14, 10.5 + (map.getZoom() - 20) * 0.6);
+    var batasPeta = map.getBounds();
+    var kandidat = [];
+    var selektorLabelWilayah = [
+      ".css_Persenluarjangkauanperkecamatan_0",
+      ".css_Persenluarjangkauanperdaerah_1",
+      ".css_Bataswilayah_2",
+      ".css_BatasKecamatan_3"
+    ].map(function (className) {
+      return ".leaflet-tooltip" + className;
+    }).join(",");
+    var kotakTerpasang = Array.prototype.map.call(
+      map.getContainer().querySelectorAll(selektorLabelWilayah),
+      function (label) {
+        var batas = label.getBoundingClientRect();
+        return {
+          left: batas.left,
+          right: batas.right,
+          top: batas.top,
+          bottom: batas.bottom
+        };
+      }
+    );
+    layer_JalanUtama_5.eachLayer(function (layer) {
+      if (!layer.getBounds().intersects(batasPeta)) return;
+      var item = buatKandidatLabelJalan(layer, svg, ukuranFont);
+      if (item) kandidat.push(item);
+    });
+    kandidat.sort(function (a, b) {
+      var prioritas = { trunk: 0, primary: 1, secondary: 2 };
+      var urutanA = Object.prototype.hasOwnProperty.call(prioritas, a.highway)
+        ? prioritas[a.highway]
+        : 3;
+      var urutanB = Object.prototype.hasOwnProperty.call(prioritas, b.highway)
+        ? prioritas[b.highway]
+        : 3;
+      return urutanA - urutanB ||
+        a.distance - b.distance || b.length - a.length;
+    });
+
+    var namaTerpasang = Object.create(null);
+    var namespaceSvg = "http://www.w3.org/2000/svg";
+    kandidat.forEach(function (item) {
+      if (namaTerpasang[item.name]) return;
+      var kotak = {
+        left: item.center.x - item.width / 2 - 6,
+        right: item.center.x + item.width / 2 + 6,
+        top: item.center.y - item.height / 2 - 4,
+        bottom: item.center.y + item.height / 2 + 4
+      };
+      if (kotakTerpasang.some(function (lain) {
+        return kotak.left < lain.right && kotak.right > lain.left &&
+          kotak.top < lain.bottom && kotak.bottom > lain.top;
+      })) return;
+
+      var guide = document.createElementNS(namespaceSvg, "path");
+      var id = "jalan-utama-label-guide-" + (++idLabelJalan);
+      var pathData = item.points.map(function (point, index) {
+        return (index ? "L" : "M") + point.x.toFixed(1) + " " + point.y.toFixed(1);
+      }).join(" ");
+      guide.setAttribute("id", id);
+      guide.setAttribute("d", pathData);
+      guide.setAttribute("class", "road-name-guide");
+      guide.setAttribute("aria-hidden", "true");
+
+      var label = document.createElementNS(namespaceSvg, "text");
+      label.setAttribute("class", "road-name-label");
+      label.setAttribute("font-size", ukuranFont);
+      label.setAttribute("text-anchor", "middle");
+      label.setAttribute("aria-label", item.name);
+      label.setAttribute("pointer-events", "none");
+      var textPath = document.createElementNS(namespaceSvg, "textPath");
+      textPath.setAttribute("href", "#" + id);
+      textPath.setAttribute("startOffset", "50%");
+      textPath.textContent = item.name;
+      label.appendChild(textPath);
+      svg.appendChild(guide);
+      svg.appendChild(label);
+      elemenLabelJalan.push(guide, label);
+      namaTerpasang[item.name] = true;
+      kotakTerpasang.push(kotak);
+    });
+  }
+
+  var jadwalLabelJalan = null;
+  function jadwalkanLabelJalan() {
+    if (jadwalLabelJalan !== null) cancelAnimationFrame(jadwalLabelJalan);
+    jadwalLabelJalan = requestAnimationFrame(function () {
+      jadwalLabelJalan = null;
+      buatLabelJalan();
+    });
   }
 
   function setMapMode(mode) {
@@ -1439,7 +1744,7 @@ function mulai() {
           '<label><input type="checkbox" data-support-layer="Batas_Kecamatan">' +
             '<span>Batas kecamatan</span></label>' +
           '<label><input type="checkbox" data-support-layer="Jalan_Utama">' +
-            '<span>Jalan utama</span></label>' +
+            '<span>Jalan utama (otomatis pada zoom ≥ 18)</span></label>' +
         '</div>' +
         '<div class="mode-base"><span class="mode-base-check">✓</span><span>Basemap</span>' +
           '<small>selalu aktif</small></div>' +
@@ -1488,6 +1793,9 @@ function mulai() {
   };
   legenda.addTo(map);
   setMapMode("persebaran");
+  map.on("zoomend", perbaruiJalanUtamaOtomatis);
+  map.on("zoomstart", hapusLabelJalan);
+  map.on("zoomend moveend resize", jadwalkanLabelJalan);
 
   // zoom dipindah ke kanan bawah, tepat di atas legend
   if (map.zoomControl) map.zoomControl.setPosition("bottomright");

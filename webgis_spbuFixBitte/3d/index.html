@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#15364b">
+  <title>Visualisasi 3D Banjar Bakula</title>
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.js"></script>
+  <script defer src="../qgis2web_2026_11_25-05_28_55_194681/data/Bataswilayah_2.js"></script>
+  <script defer src="../qgis2web_2026_11_25-05_28_55_194681/data/BatasKecamatan_3.js"></script>
+  <script defer src="../qgis2web_2026_11_25-05_28_55_194681/data/SPBUdanPertashop_6.js"></script>
+  <script defer src="map3d.js"></script>
+</head>
+<body>
+  <main class="map-shell">
+    <div id="map" aria-label="Peta interaktif Banjar Bakula"></div>
+
+    <header class="map-header">
+      <div class="brand-mark" aria-hidden="true">BB</div>
+      <div class="heading-copy">
+        <p class="eyebrow">BANJAR BAKULA <span>HERITAGE BLUE</span></p>
+        <h1>Visualisasi 3D Banjar Bakula</h1>
+        <p class="subtitle">Jelajahi kawasan Banjar Bakula dari berbagai sudut pandang.</p>
+      </div>
+      <nav class="view-switch" aria-label="Pilih tampilan peta">
+        <a href="../qgis2web_2026_11_25-05_28_55_194681/index.html">2D</a>
+        <span aria-current="page">3D</span>
+      </nav>
+    </header>
+
+    <div id="map-status" class="map-status" role="status">Memuat peta Banjar Bakula...</div>
+    <div class="map-data-note" role="note">OpenMapTiles dapat mengisi 5 m sebagai nilai bawaan saat tinggi/level tidak tersedia. Pada kondisi itu, tinggi bangunan adalah estimasi visual, bukan tinggi aktual.</div>
+    <div class="map-hint">Scroll untuk zoom <span aria-hidden="true">·</span> Seret untuk menggeser <span aria-hidden="true">·</span> Ctrl+seret untuk memutar atau memiringkan</div>
+  </main>
+</body>
+</html>

@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="id">
     <head>
         <meta charset="utf-8">
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
-        <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-capable" content="yes">
         <link rel="stylesheet" href="css/leaflet.css">
@@ -23,7 +23,7 @@
             filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 1px 2px rgba(15,41,46,.65));
         }
         </style>
-        <title></title>
+        <title>WebGIS SPBU &amp; Pertashop Banjar Bakula</title>
     </head>
     <body>
         <div id="map">
@@ -708,21 +708,31 @@
 			layer.bindPopup(content, { maxHeight: 400 });
         }
 
-        function style_JalanUtama_5_0() {
+        function style_JalanUtama_5_0(feature) {
+            var highway = feature.properties['highway'];
+            var styles = {
+                trunk: { color: '#e99a4e', weight: 4.8 },
+                primary: { color: '#f1b66b', weight: 4.1 },
+                secondary: { color: '#f4e3a2', weight: 3.2 }
+            };
+            var style = Object.prototype.hasOwnProperty.call(styles, highway)
+                ? styles[highway]
+                : { color: '#d8dce0', weight: 2.6 };
             return {
                 pane: 'pane_JalanUtama_5',
-                opacity: 1,
-                color: 'rgba(255,198,47,1.0)',
+                opacity: 0.98,
+                color: style.color,
                 dashArray: '',
                 lineCap: 'round',
                 lineJoin: 'round',
-                weight: 1.0,
+                weight: style.weight,
                 fillOpacity: 0,
                 interactive: true,
             }
         }
         map.createPane('pane_JalanUtama_5');
         map.getPane('pane_JalanUtama_5').style.zIndex = 405;
+        map.getPane('pane_JalanUtama_5').classList.add('road-network-pane');
         map.getPane('pane_JalanUtama_5').style['mix-blend-mode'] = 'normal';
         var layer_JalanUtama_5 = new L.geoJson(json_JalanUtama_5, {
             attribution: '',
