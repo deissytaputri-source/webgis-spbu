@@ -41,7 +41,11 @@ function resetLabels(markers) {
         if (isAnalysisLayer) {
             marker.eachLayer(function (label) {
                 if (marker === analysisLayer && label.labelPoint && label.getTooltip && label.getTooltip()) {
-                    analysisLabels.push(label);
+                    if (marker === layer_Persenluarjangkauanperdaerah_1 && map.getZoom() < 13) {
+                        addLabel(label, ++i);
+                    } else {
+                        analysisLabels.push(label);
+                    }
                 } else {
                     sembunyikanTooltip(label);
                 }
@@ -50,7 +54,8 @@ function resetLabels(markers) {
         }
         if (!map.hasLayer(marker)) continue;
         marker.eachLayer(function (label) {
-            if (isAnalysisMode && marker === layer_Bataswilayah_2) {
+            if ((isAnalysisMode && marker === layer_Bataswilayah_2) ||
+                (marker === layer_BatasKecamatan_3 && map.getZoom() < 13)) {
                 sembunyikanTooltip(label);
                 return;
             }
@@ -105,9 +110,11 @@ function addLabel(layer, id) {
         };
 
         // Ingest the label into labelgun itself
-        var weight = parseInt(Math.random() * (5 - 1) + 1);
+        var weight = 1;
         if (label.classList.contains('css_Persenluarjangkauanperkecamatan_0')) weight = 5;
         else if (label.classList.contains('css_Persenluarjangkauanperdaerah_1')) weight = 4;
+        else if (label.classList.contains('css_Bataswilayah_2')) weight = 3;
+        else if (label.classList.contains('css_BatasKecamatan_3')) weight = 2;
         labelEngine.ingestLabel(
           boundingBox,
           id,

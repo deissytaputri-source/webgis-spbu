@@ -199,8 +199,8 @@ const heritageBlueStyle = {
       type: "geojson",
       data: operationalFuelStations,
       cluster: true,
-      clusterMaxZoom: 13,
-      clusterRadius: 48
+      clusterMaxZoom: 11,
+      clusterRadius: 32
     }
   },
   layers: [

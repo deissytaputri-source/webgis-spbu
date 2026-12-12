@@ -295,7 +295,8 @@ function mulai() {
     text-shadow: -1px -1px 0 #fff, -1px 0 0 #fff, -1px 1px 0 #fff,
       0 -1px 0 #fff, 0 1px 0 #fff, 1px -1px 0 #fff, 1px 0 0 #fff,
       1px 1px 0 #fff, 0 0 3px rgba(255,255,255,.95); }
-  .css_Persenluarjangkauanperkecamatan_0 > div,
+  .css_Persenluarjangkauanperkecamatan_0 > div {
+    font-size: calc(10pt * var(--area-label-scale, 1)) !important; }
   .css_Persenluarjangkauanperdaerah_1 > div {
     font-size: calc(8pt * var(--area-label-scale, 1)) !important; }
   .map-kecamatan-labels-hidden .css_BatasKecamatan_3 { display: none !important; }
