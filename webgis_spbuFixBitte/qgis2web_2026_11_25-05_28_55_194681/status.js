@@ -236,6 +236,13 @@ function mulai() {
     font-size: 11.5px; font-weight: 700; text-decoration: none; white-space: nowrap; flex-shrink: 0;
     transition: background .15s; }
   .rute-pill:hover { background: #D1FAE5; }
+  .sheet-handle { display: none; }
+  .item .detail-pill { display: none; }
+  .detail-pill { border: 1px solid rgba(15,41,46,.14); border-radius: 999px;
+    padding: 5px 10px; background: #fff; color: ${C.dark}; font-size: 11.5px;
+    font-weight: 700; cursor: pointer; }
+  .detail-pill:hover { background: #F1F5F5; }
+  .mobile-location-button { display: none; }
 
   /* ---------- marker dan cluster ---------- */
   .pin-wrap { background: none; border: none; }
@@ -345,14 +352,89 @@ function mulai() {
   .info-box.buka { display: block; }
 
   @media (max-width: 760px) {
-    #panel { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-width: none;
-      height: 48vh; border-radius: 18px; }
-    .view-switch { margin-right: 14px; margin-left: 14px; }
-    #pillWaktu { top: 10px; right: 10px; font-size: 11px; padding: 6px 10px; }
-    .leaflet-top.leaflet-right { top: 40px; }
-    .leaflet-bottom.leaflet-right { margin-bottom: calc(48vh + 8px); }
+    #map { height: 100dvh !important; }
+    #panel { --sheet-height: 40vh; top: auto; left: 8px; right: 8px;
+      bottom: max(8px, env(safe-area-inset-bottom, 0px)); width: auto; max-width: none;
+      height: clamp(250px, 40dvh, 320px); border-radius: 18px 18px 14px 14px;
+      transition: height .22s ease; }
+    #panel[data-sheet-state="half"] { --sheet-height: 62vh; height: 62dvh; }
+    #panel[data-sheet-state="full"] { --sheet-height: 88vh; height: 88dvh; }
+    .p-head { gap: 9px; padding: 10px 14px 7px; }
+    .logo { width: 36px; height: 36px; border-radius: 11px; }
+    .p-head h1 { font-size: 14px; }
+    .p-head p { font-size: 10.5px; }
+    .sheet-handle { display: flex; width: 48px; height: 20px; align-items: center; justify-content: center;
+      margin: 0 auto 2px; padding: 0; border: 0; background: transparent; cursor: grab; touch-action: none; }
+    .sheet-handle span { width: 38px; height: 4px; border-radius: 99px; background: #94a3b8; }
+    .view-switch { margin: 0 14px 7px; }
+    .view-switch a, .view-switch span { min-height: 30px; }
+    #pBody { padding: 0 14px 12px; }
+    #panel[data-sheet-state="compact"] #pBody { overflow: hidden; }
+    #panel[data-sheet-state="compact"] #facilitySidebar > label[for="cari"],
+    #panel[data-sheet-state="compact"] #btnTerdekat,
+    #panel[data-sheet-state="compact"] #facilitySidebar > .lbl:not([for="cari"]),
+    #panel[data-sheet-state="compact"] #grupJenis,
+    #panel[data-sheet-state="compact"] #grupStatus,
+    #panel[data-sheet-state="compact"] .sel,
+    #panel[data-sheet-state="compact"] #statsBox,
+    #panel[data-sheet-state="compact"] .list-head,
+    #panel[data-sheet-state="compact"] #daftar { display: none; }
+    #panel[data-sheet-state="compact"] #hasilTerdekat { margin-top: 1px; }
+    #panel[data-sheet-state="compact"] #hasilTerdekat .judul-hasil { margin: 0 2px 5px; }
+    #panel[data-sheet-state="compact"] #hasilTerdekat .item { padding: 4px 8px; border-radius: 9px; }
+    #panel[data-sheet-state="compact"] #hasilTerdekat .stack { gap: 3px; }
+    #panel[data-sheet-state="compact"] #hasilTerdekat .item .nm { overflow: hidden; font-size: 11.5px;
+      text-overflow: ellipsis; white-space: nowrap; }
+    #panel[data-sheet-state="compact"] #hasilTerdekat .item .meta,
+    #panel[data-sheet-state="compact"] #hasilTerdekat .item .r3 { display: none; }
+    #panel[data-sheet-state="compact"] #hasilTerdekat .catatan { margin: 0 0 4px; font-size: 10px; }
+    #panel[data-sheet-state="compact"] #hasilTerdekat .center-note { display: none; }
+    .mobile-location-button { display: inline-flex; min-height: 30px; align-items: center; gap: 5px;
+      padding: 5px 9px; border: 0; border-radius: 999px; background: #ECFDF5;
+      color: ${C.accHover}; font-size: 10.5px; font-weight: 800; cursor: pointer; }
+    .mobile-location-button svg { width: 13px; height: 13px; }
+    .item .detail-pill { display: inline-flex; align-items: center; }
+    .cari { position: fixed; z-index: 2000; top: max(10px, env(safe-area-inset-top)); left: 12px; right: 12px;
+      margin: 0; pointer-events: auto; }
+    .cari input { min-height: 48px; padding-left: 42px; border-color: rgba(15,41,46,.08);
+      background: rgba(255,255,255,.97); box-shadow: 0 8px 24px rgba(15,41,46,.16); font-size: 14px;
+      pointer-events: auto; touch-action: manipulation; }
+    #pillWaktu { top: 68px; left: 12px; right: auto; font-size: 10px; padding: 5px 8px; }
+    .leaflet-top.leaflet-right { top: calc(68px + env(safe-area-inset-top, 0px)); }
+    .leaflet-bottom.leaflet-right {
+      margin-bottom: calc(var(--sheet-height, clamp(250px, 40dvh, 320px)) + 12px + env(safe-area-inset-bottom, 0px));
+    }
     .mode-control { width: calc(100vw - 24px); }
-    .mode-body { max-height: calc(52vh - 165px); }
+    .mode-control.terbuka { display: flex; flex-direction: column; min-height: 0;
+      max-height: calc(100dvh - var(--sheet-height, clamp(250px, 40dvh, 320px)) -
+        124px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
+    .mode-control.terbuka .mode-body {
+      min-height: 0; max-height: min(58dvh, calc(100dvh - var(--sheet-height, clamp(250px, 40dvh, 320px)) -
+        168px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
+      overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+      touch-action: pan-y; pointer-events: auto;
+    }
+    .leaflet-popup-content { max-width: min(290px, calc(100vw - 54px)); }
+    .pop { min-width: 0; font-size: 13px; }
+    .pop td { padding-top: 5px; padding-bottom: 5px; }
+  }
+  @media (max-width: 760px) and (max-height: 520px) {
+    #panel { height: 43vh; }
+    #panel[data-sheet-state="compact"] { --sheet-height: min(240px, 50vh); height: min(240px, 50vh); }
+    #panel[data-sheet-state="half"] { height: 68vh; }
+    #panel[data-sheet-state="full"] { height: 91vh; }
+    .p-head { gap: 7px; padding: 5px 12px 3px; }
+    .logo { width: 30px; height: 30px; }
+    .sheet-handle { height: 14px; margin-bottom: 0; }
+    .view-switch { margin-bottom: 3px; }
+    .view-switch a, .view-switch span { min-height: 26px; }
+    #pBody { padding-bottom: 6px; }
+    #panel[data-sheet-state="compact"] #hasilTerdekat .item { padding-top: 2px; padding-bottom: 2px; }
+    #panel[data-sheet-state="compact"] #hasilTerdekat .stack { gap: 1px; }
+    #panel[data-sheet-state="compact"] #hasilTerdekat .item .nm { font-size: 10px; line-height: 1.1; }
+    #panel[data-sheet-state="compact"] #hasilTerdekat .item .kode { padding: 1px 4px; font-size: 9px; }
+    .cari { top: 6px; }
+    #pillWaktu { display: none; }
   }
   `;
   document.head.appendChild(css);
@@ -370,6 +452,7 @@ function mulai() {
       '<div class="logo">' + ikon(ICON.pompa, 22) + '</div>' +
       '<div><h1>WebGIS SPBU &amp; Pertashop</h1><p>Kawasan Banjar Bakula</p></div>' +
     '</div>' +
+    '<button class="sheet-handle" id="sheetHandle" type="button" aria-label="Perluas panel lokasi" aria-expanded="false"><span></span></button>' +
     '<nav class="view-switch" aria-label="Pilih tampilan peta">' +
       '<span aria-current="page">2D</span><a href="../3d/index.html">3D</a>' +
     '</nav>' +
@@ -406,6 +489,96 @@ function mulai() {
     '</div>';
   document.body.appendChild(elPanel);
 
+  var sheetHandle = document.getElementById("sheetHandle");
+  var sheetState = "compact";
+  var sheetPointerStart = null;
+  var ignoreHandleClick = false;
+  var modePanelOpen = false;
+  var sheetStateBeforeMode = null;
+  function setSheetState(state) {
+    if (window.innerWidth > 760) return;
+    if (modePanelOpen && state !== "compact") return;
+    sheetState = state;
+    elPanel.setAttribute("data-sheet-state", state);
+    sheetHandle.setAttribute("aria-expanded", state !== "compact" ? "true" : "false");
+    sheetHandle.setAttribute("aria-label", state === "full" ? "Ciutkan panel lokasi" : "Perluas panel lokasi");
+    var shortViewport = window.innerHeight <= 520;
+    var sheetHeights = {
+      compact: shortViewport ? "min(240px, 50vh)" : "clamp(250px, 40dvh, 320px)",
+      half: shortViewport ? "68vh" : "62dvh",
+      full: shortViewport ? "91vh" : "88dvh"
+    };
+    document.documentElement.style.setProperty("--sheet-height", sheetHeights[state]);
+    window.setTimeout(function () { map.invalidateSize({ pan: false }); }, 240);
+  }
+  function siklusSheet() {
+    setSheetState(sheetState === "compact" ? "half" : (sheetState === "half" ? "full" : "compact"));
+  }
+  sheetHandle.addEventListener("pointerdown", function (event) {
+    sheetPointerStart = event.clientY;
+    sheetHandle.setPointerCapture(event.pointerId);
+  });
+  sheetHandle.addEventListener("pointerup", function (event) {
+    if (sheetPointerStart === null) return;
+    var delta = event.clientY - sheetPointerStart;
+    sheetPointerStart = null;
+    if (Math.abs(delta) < 28) return;
+    ignoreHandleClick = true;
+    window.setTimeout(function () { ignoreHandleClick = false; }, 250);
+    if (delta < 0) setSheetState(sheetState === "compact" ? "half" : "full");
+    else setSheetState(sheetState === "full" ? "half" : "compact");
+  });
+  sheetHandle.addEventListener("pointercancel", function () { sheetPointerStart = null; });
+  sheetHandle.addEventListener("click", function (event) {
+    if (ignoreHandleClick) {
+      event.preventDefault();
+      return;
+    }
+    siklusSheet();
+  });
+  if (window.innerWidth <= 760) setSheetState("compact");
+  var mobileSearch = elPanel.querySelector(".cari");
+  var searchLabel = elPanel.querySelector('label[for="cari"]');
+  var facilitySidebarForSearch = elPanel.querySelector("#facilitySidebar");
+  function tempatkanPencarian() {
+    if (window.innerWidth <= 760) {
+      if (mobileSearch.parentElement !== document.body) document.body.appendChild(mobileSearch);
+    } else if (mobileSearch.parentElement !== facilitySidebarForSearch) {
+      facilitySidebarForSearch.insertBefore(mobileSearch, searchLabel.nextSibling);
+    }
+  }
+  tempatkanPencarian();
+  window.addEventListener("resize", function () {
+    tempatkanPencarian();
+    if (window.innerWidth > 760) {
+      elPanel.removeAttribute("data-sheet-state");
+      document.documentElement.style.removeProperty("--sheet-height");
+      if (modePanelOpen) {
+        modePanelOpen = false;
+        sheetStateBeforeMode = null;
+      }
+      if (lokasiDariTengah && !pesanErrorLokasi) {
+        posisiAcuan = null;
+        daftarTitik.forEach(function (t) { t.jarak = null; });
+        document.getElementById("hasilTerdekat").innerHTML = "";
+        renderDaftar();
+      } else if (posisiAcuan) {
+        renderHasilTerdekat();
+      }
+    } else {
+      if (document.querySelector(".mode-control.terbuka")) {
+        if (!modePanelOpen) sheetStateBeforeMode = sheetState;
+        modePanelOpen = true;
+      }
+      setSheetState(modePanelOpen ? "compact" : sheetState);
+      if (!posisiAcuan) {
+        var titikAwal = fasilitasTerpilih ? fasilitasTerpilih.layer.getLatLng() : map.getCenter();
+        hitungTerdekat(titikAwal, true, "", false, !!fasilitasTerpilih);
+      }
+      else renderHasilTerdekat();
+    }
+  });
+
   // ikon (i) pengganti teks instruksi layer
   var info = L.control({ position: "topright" });
   info.onAdd = function () {
@@ -421,12 +594,6 @@ function mulai() {
   info.addTo(map);
 
   // ---------- 4. FUNGSI WAKTU DAN STATUS ----------
-  function jamWITA() {
-    var now = new Date();
-    var menitUTC = now.getUTCHours() * 60 + now.getUTCMinutes();
-    return (menitUTC + 8 * 60) % (24 * 60);
-  }
-
   function teksJam() {
     var d = new Date(Date.now() + 8 * 3600 * 1000);
     var hari = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
@@ -436,58 +603,12 @@ function mulai() {
            d.getUTCFullYear() + " \u00b7 " + p(d.getUTCHours()) + "." + p(d.getUTCMinutes()) + " WITA";
   }
 
-  function formatMenit(m) {
-    if (m < 60) return m + " menit";
-    var j = Math.floor(m / 60);
-    var s = m % 60;
-    return j + " jam" + (s ? " " + s + " menit" : "");
-  }
-
   function ambilJam(p) {
-    return p["jam_operasional"] || p["jam_operas"] || "";
+    return window.BanjarOperationalStatus.getSchedule(p);
   }
 
   function infoJam(teks) {
-    var hasil = { status: "Tidak ada data", info: "", is24: false };
-    if (!teks) return hasil;
-
-    if (teks.toLowerCase().indexOf("tutup") !== -1) {
-      hasil.status = "Tutup";
-      hasil.info = "Tutup sementara";
-      return hasil;
-    }
-
-    var m = teks.match(/(\d{1,2})[.:](\d{2})\s*-\s*(\d{1,2})[.:](\d{2})/);
-    if (!m) return hasil;
-
-    var buka = parseInt(m[1]) * 60 + parseInt(m[2]);
-    var tutup = parseInt(m[3]) * 60 + parseInt(m[4]);
-    var skrg = jamWITA();
-
-    if (buka === 0 && tutup === 1440) {
-      hasil.status = "Buka";
-      hasil.is24 = true;
-      hasil.info = "Buka 24 jam";
-      return hasil;
-    }
-
-    var isBuka;
-    if (tutup > buka) {
-      isBuka = skrg >= buka && skrg < tutup;
-    } else {
-      isBuka = skrg >= buka || skrg < tutup;
-    }
-
-    if (isBuka) {
-      var sisa = ((tutup % 1440) - skrg + 1440) % 1440;
-      hasil.status = "Buka";
-      hasil.info = "Tutup " + formatMenit(sisa) + " lagi";
-    } else {
-      var tunggu = (buka - skrg + 1440) % 1440;
-      hasil.status = tunggu <= 60 ? "Segera buka" : "Tutup";
-      hasil.info = "Buka " + formatMenit(tunggu) + " lagi";
-    }
-    return hasil;
+    return window.BanjarOperationalStatus.calculate(teks);
   }
 
   function sedangBuka(t) {
@@ -503,7 +624,11 @@ function mulai() {
   // ---------- 5. DATA TITIK ----------
   var daftarTitik = [];
   var filter = { jenis: "semua", status: "semua", daerah: "", teks: "" };
-  var posisiUser = null, markerUser = null, garisUser = null, mauCari = false, lokasiDariTengah = false;
+  var posisiAcuan = null, posisiUser = null, markerUser = null, garisUser = null, mauCari = false;
+  var lokasiDariTengah = true, lokasiDariFasilitasTerpilih = false, pesanErrorLokasi = "";
+  var fasilitasTerpilih = null;
+  var tautanMode3D = elPanel.querySelector(".view-switch a");
+  var kunciFasilitasTerpilih = "webgis-banjar-bakula-selected-station";
 
   var semuaMarker = [];
   layerSPBU.eachLayer(function (l) { semuaMarker.push(l); });
@@ -525,7 +650,88 @@ function mulai() {
     t.teks = (t.nama + " " + t.kode + " " + t.alamat + " " + t.kec + " " + t.kab + " " + t.jenis).toLowerCase();
     daftarTitik.push(t);
     l.bindPopup(function () { return buatPopup(t); });
+    l.on("click", function () { pilihFasilitas(t); });
   });
+
+  function bacaPilihanBersama() {
+    try {
+      var tersimpan = sessionStorage.getItem(kunciFasilitasTerpilih);
+      if (!tersimpan) return null;
+      var pilihan = JSON.parse(tersimpan);
+      if (!pilihan || !pilihan.stationId || !pilihan.stationCode) return null;
+      return pilihan;
+    } catch (error) {
+      console.warn("State lokasi terpilih tidak dapat dibaca dari session storage.", error);
+      return null;
+    }
+  }
+
+  function simpanPilihanBersama(t, diperbaruiPada) {
+    var latlng = t.layer.getLatLng();
+    var pilihanSebelumnya = bacaPilihanBersama();
+    var pilihan = {
+      stationId: String(t.p.id),
+      stationCode: t.kode,
+      stationLat: latlng.lat,
+      stationLng: latlng.lng,
+      updatedAt: diperbaruiPada || Math.max(
+        Date.now(),
+        (Number(pilihanSebelumnya && pilihanSebelumnya.updatedAt) || 0) + 1
+      )
+    };
+    try {
+      sessionStorage.setItem(kunciFasilitasTerpilih, JSON.stringify(pilihan));
+    } catch (error) {
+      console.warn("State lokasi terpilih tidak dapat disimpan ke session storage.", error);
+    }
+    return pilihan;
+  }
+
+  function perbaruiUrlPilihan(pilihan) {
+    var params = new URLSearchParams(window.location.search);
+    params.set("stationId", pilihan.stationId);
+    params.set("stationCode", pilihan.stationCode);
+    params.set("stationLat", pilihan.stationLat.toFixed(7));
+    params.set("stationLng", pilihan.stationLng.toFixed(7));
+    params.set("stationUpdatedAt", String(pilihan.updatedAt));
+    try {
+      window.history.replaceState(window.history.state, "", window.location.pathname + "?" +
+        params.toString() + window.location.hash);
+    } catch (error) {
+      console.warn("URL state lokasi terpilih tidak dapat diperbarui.", error);
+    }
+    tautanMode3D.href = "../3d/index.html?" + params.toString();
+  }
+
+  function pilihFasilitas(t, diperbaruiPada) {
+    if (!t) return;
+    fasilitasTerpilih = t;
+    perbaruiUrlPilihan(simpanPilihanBersama(t, diperbaruiPada));
+  }
+
+  function temukanFasilitasDariUrl() {
+    var params = new URLSearchParams(window.location.search);
+    var waktuUrl = Number(params.get("stationUpdatedAt")) || 0;
+    var pilihanBersama = bacaPilihanBersama();
+    var pakaiPilihanBersama = pilihanBersama && (
+      (!params.get("stationId") && !params.get("stationCode")) ||
+      (waktuUrl > 0 && Number(pilihanBersama.updatedAt) > waktuUrl)
+    );
+    var id = pakaiPilihanBersama ? pilihanBersama.stationId : params.get("stationId");
+    var kode = pakaiPilihanBersama ? pilihanBersama.stationCode : params.get("stationCode");
+    var waktuPilihan = pakaiPilihanBersama
+      ? Number(pilihanBersama.updatedAt)
+      : (waktuUrl || Date.now());
+    if (!id && !kode) return null;
+    var fasilitas = daftarTitik.find(function (t) {
+      return (!id || String(t.p.id) === id) && (!kode || t.kode === kode);
+    }) || null;
+    if (fasilitas) fasilitas.waktuPilihanBersama = waktuPilihan;
+    return fasilitas;
+  }
+
+  var fasilitasDariUrl = temukanFasilitasDariUrl();
+  if (fasilitasDariUrl) pilihFasilitas(fasilitasDariUrl, fasilitasDariUrl.waktuPilihanBersama);
 
   // ---------- 6. CLUSTER DAN TITIK ----------
   var grup = layerSPBU;
@@ -645,6 +851,7 @@ function mulai() {
       '<div class="meta">' + esc(t.jenis) + ' \u00b7 ' + esc(t.alamat) + ', ' + esc(t.kec) + '</div>' +
       '<div class="r3">' +
         '<div class="stt">' + badge(t.status) + '<span class="inf">' + bagian.join(" \u00b7 ") + '</span></div>' +
+        '<button class="detail-pill" type="button" aria-label="Buka detail ' + esc(t.nama) + '">Detail</button>' +
         '<a class="rute-pill" target="_blank" rel="noopener noreferrer" href="' + linkRute(t) + '">\u2197 Rute</a>' +
       '</div>' +
     '</div>';
@@ -673,7 +880,7 @@ function mulai() {
     if (buang.length) hapusMarker(buang);
     renderDaftar();
     updateStat();
-    if (!tundaHasilTerdekat && posisiUser && markerUser) renderHasilTerdekat();
+    if (!tundaHasilTerdekat && posisiAcuan) renderHasilTerdekat();
   }
 
   function renderDaftar() {
@@ -682,7 +889,7 @@ function mulai() {
     var y = sc.scrollTop;
     var data = daftarTitik.filter(function (t) { return t.tampil; });
     data.sort(function (a, b) {
-      if (posisiUser) return a.jarak - b.jarak;
+      if (posisiAcuan) return a.jarak - b.jarak;
       return (a.kab + a.kec + a.alamat).localeCompare(b.kab + b.kec + b.alamat);
     });
 
@@ -925,6 +1132,7 @@ function mulai() {
   // ---------- 9. KLIK DAN HOVER PADA KARTU ----------
   // geser tujuan supaya titik tidak ketutup panel kiri / bottom sheet
   function terbang(ll, z) {
+    if (window.innerWidth <= 760) setSheetState("compact");
     var pusat = map.project(ll, z);
     if (window.innerWidth > 760) pusat = pusat.subtract([190, 0]);
     else pusat = pusat.add([0, Math.round(window.innerHeight * 0.24)]);
@@ -948,6 +1156,7 @@ function mulai() {
     var el = e.target.closest(".item");
     if (!el) return;
     var t = daftarTitik[parseInt(el.getAttribute("data-i"))];
+    pilihFasilitas(t);
     terbang(t.layer.getLatLng(), 16);
     setTimeout(function () { bukaPopup(t); }, 900);
   }
@@ -973,6 +1182,10 @@ function mulai() {
     if (e.target.id === "hapusTerdekat") {
       e.preventDefault();
       hapusHasil();
+      return;
+    }
+    if (e.target.closest("[data-location]")) {
+      mintaLokasi();
       return;
     }
     klikItem(e);
@@ -1016,17 +1229,59 @@ function mulai() {
   });
 
   // ---------- 10. SPBU TERDEKAT YANG BUKA ----------
-  document.getElementById("btnTerdekat").addEventListener("click", function () {
-    mauCari = true;
-    document.getElementById("hasilTerdekat").innerHTML = "Mencari lokasi Anda...";
-    map.locate({ enableHighAccuracy: true, timeout: 10000 });
-  });
+  function pesanKesalahanGeolokasi(error) {
+    if (window.isSecureContext === false) {
+      return "Browser memerlukan koneksi aman (HTTPS) untuk mengakses GPS. Buka situs melalui HTTPS, lalu coba lagi.";
+    }
+    if (!navigator.geolocation) {
+      return "Fitur lokasi tidak tersedia di browser ini. Izinkan akses lokasi atau pilih pusat peta sebagai acuan.";
+    }
+    if (error && error.code === 1) {
+      return "Izin lokasi ditolak. Aktifkan izin lokasi untuk situs ini di pengaturan browser, lalu coba lagi.";
+    }
+    if (error && error.code === 2) {
+      return "Lokasi tidak tersedia. Periksa GPS dan koneksi perangkat, lalu coba lagi.";
+    }
+    if (error && error.code === 3) {
+      return "Pencarian lokasi melewati batas waktu. Coba lagi di area dengan sinyal GPS lebih baik.";
+    }
+    return "Lokasi tidak berhasil ditemukan. Periksa pengaturan perangkat, lalu coba lagi.";
+  }
 
-  map.on("locationfound", function (e) {
-    if (mauCari) { mauCari = false; hitungTerdekat(e.latlng, false); }
-  });
-  map.on("locationerror", function () {
-    if (mauCari) { mauCari = false; hitungTerdekat(map.getCenter(), true); }
+  function tampilkanAcuanPeta(pesan) {
+    mauCari = false;
+    hitungTerdekat(map.getCenter(), true, pesan || "", false);
+  }
+
+  function mintaLokasi() {
+    if (mauCari) return;
+    if (window.innerWidth <= 760) setSheetState("half");
+    if (window.isSecureContext === false) {
+      tampilkanAcuanPeta(pesanKesalahanGeolokasi());
+      return;
+    }
+    if (!navigator.geolocation) {
+      tampilkanAcuanPeta(pesanKesalahanGeolokasi());
+      return;
+    }
+    mauCari = true;
+    pesanErrorLokasi = "";
+    document.getElementById("hasilTerdekat").innerHTML = '<div class="catatan">Meminta izin dan mencari lokasi Anda…</div>';
+    navigator.geolocation.getCurrentPosition(function (position) {
+      if (!mauCari) return;
+      mauCari = false;
+      hitungTerdekat(L.latLng(position.coords.latitude, position.coords.longitude), false, "", true);
+    }, function (error) {
+      if (!mauCari) return;
+      tampilkanAcuanPeta(pesanKesalahanGeolokasi(error));
+    }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
+  }
+  document.getElementById("btnTerdekat").addEventListener("click", mintaLokasi);
+  map.on("dragend", function () {
+    if (window.innerWidth <= 760 && (lokasiDariTengah || lokasiDariFasilitasTerpilih) &&
+        !mauCari && posisiAcuan) {
+      tampilkanAcuanPeta("");
+    }
   });
 
   function hapusHasil() {
@@ -1035,29 +1290,37 @@ function mulai() {
     markerUser = null;
     garisUser = null;
     posisiUser = null;
-    lokasiDariTengah = false;
+    posisiAcuan = null;
+    lokasiDariTengah = true;
+    pesanErrorLokasi = "";
     daftarTitik.forEach(function (t) { t.jarak = null; });
-    document.getElementById("hasilTerdekat").innerHTML = "";
-    renderDaftar();
+    tampilkanAcuanPeta("");
   }
 
-  function hitungTerdekat(ll, pakaiTengah) {
+  function hitungTerdekat(ll, pakaiTengah, pesanError, arahkanPeta, pakaiFasilitasTerpilih) {
     if (markerUser) map.removeLayer(markerUser);
     if (garisUser) map.removeLayer(garisUser);
     markerUser = null;
     garisUser = null;
-    posisiUser = ll;
-    lokasiDariTengah = pakaiTengah;
+    posisiAcuan = ll;
+    posisiUser = pakaiTengah ? null : ll;
+    lokasiDariFasilitasTerpilih = !!pakaiFasilitasTerpilih;
+    lokasiDariTengah = pakaiTengah && !lokasiDariFasilitasTerpilih;
+    pesanErrorLokasi = pesanError || "";
     daftarTitik.forEach(function (t) { t.jarak = ll.distanceTo(t.layer.getLatLng()); });
-    markerUser = L.circleMarker(ll, { radius: 8, color: "#fff", weight: 3, fillColor: "#2563eb", fillOpacity: 1 })
-      .addTo(map).bindTooltip(pakaiTengah ? "Titik tengah peta" : "Lokasi Anda");
+    if (!pakaiTengah) {
+      markerUser = L.circleMarker(ll, { radius: 8, color: "#fff", weight: 3, fillColor: "#2563eb", fillOpacity: 1 })
+        .addTo(map).bindTooltip("Lokasi Anda");
+    }
     terapkanFilter(true);
 
-    var tiga = renderHasilTerdekat();
-    if (tiga.length === 0) return;
-    var tujuan = tiga[0].layer.getLatLng();
-    map.fitBounds(L.latLngBounds([ll, tujuan]), opsiBatas());
-    setTimeout(function () { bukaPopup(tiga[0]); }, 700);
+    var lima = renderHasilTerdekat();
+    if (!arahkanPeta || lima.length === 0) return;
+    if (!pakaiTengah) {
+      var tujuan = lima[0].layer.getLatLng();
+      map.fitBounds(L.latLngBounds([ll, tujuan]), opsiBatas());
+      setTimeout(function () { bukaPopup(lima[0]); }, 700);
+    }
   }
 
   function renderHasilTerdekat() {
@@ -1070,21 +1333,43 @@ function mulai() {
       return [];
     }
 
-    var tiga = terdekat.slice(0, 3);
+    var jumlahRekomendasi = window.innerWidth <= 760 ? 5 : 3;
+    var rekomendasi = terdekat.slice(0, jumlahRekomendasi);
     var html = lokasiDariTengah
-      ? '<div class="catatan">Lokasi tidak dapat diakses. Jarak dihitung dari titik tengah peta.</div>'
+      ? '<div class="catatan center-note">Jarak dihitung dari titik tengah peta, bukan lokasi GPS Anda.</div>'
       : "";
-    html += '<div class="judul-hasil"><span>Lokasi terdekat</span>' +
+    if (lokasiDariFasilitasTerpilih) {
+      html += '<div class="catatan">Jarak dihitung dari lokasi yang dipilih, bukan GPS Anda.</div>';
+    }
+    if (pesanErrorLokasi) {
+      html += '<div class="catatan" role="alert">' + esc(pesanErrorLokasi) +
+        ' <button class="detail-pill" type="button" data-location="1">Coba lagi</button></div>';
+    }
+    var judulHasil = window.innerWidth <= 760
+      ? "5 terdekat " + (lokasiDariTengah
+        ? "dari pusat peta"
+        : (lokasiDariFasilitasTerpilih ? "dari lokasi terpilih" : "dari lokasi Anda")) +
+        " (" + rekomendasi.length + ")"
+      : "Lokasi terdekat";
+    html += '<div class="judul-hasil"><span>' + judulHasil + '</span>' +
+            '<button class="mobile-location-button" type="button" data-location="1">' + ikon(ICON.nav, 13) + ' GPS aktual</button>' +
             '<a href="#" id="hapusTerdekat">Hapus</a></div><div class="stack">';
-    tiga.forEach(function (t, n) { html += kartu(t, n + 1); });
+    rekomendasi.forEach(function (t, n) { html += kartu(t, n + 1); });
     html += '</div>';
     hasil.innerHTML = html;
-    garisUser = L.polyline([posisiUser, tiga[0].layer.getLatLng()], {
-      color: C.acc,
-      weight: 3,
-      dashArray: "6 6"
-    }).addTo(map);
-    return tiga;
+    if (posisiUser && rekomendasi.length) {
+      garisUser = L.polyline([posisiUser, rekomendasi[0].layer.getLatLng()], {
+        color: C.acc,
+        weight: 3,
+        dashArray: "6 6"
+      }).addTo(map);
+    }
+    return rekomendasi;
+  }
+
+  if (window.innerWidth <= 760) {
+    var titikAwal = fasilitasTerpilih ? fasilitasTerpilih.layer.getLatLng() : map.getCenter();
+    hitungTerdekat(titikAwal, true, "", false, !!fasilitasTerpilih);
   }
 
   // ---------- 11. SIDEBAR ANALISIS WILAYAH ----------
@@ -1751,15 +2036,28 @@ function mulai() {
         '<div class="mode-foot">Mengganti mode tidak mengubah posisi atau zoom peta.</div>' +
       '</div>';
     modePanelBody = d.querySelector(".mode-body");
-    if (window.innerWidth >= 760) {
+    if (window.innerWidth > 760) {
       d.classList.add("terbuka");
       d.querySelector(".mode-trigger").setAttribute("aria-expanded", "true");
     }
     L.DomEvent.disableClickPropagation(d);
     L.DomEvent.disableScrollPropagation(d);
     d.querySelector(".mode-trigger").addEventListener("click", function () {
-      d.classList.toggle("terbuka");
+      var membuka = !d.classList.contains("terbuka");
+      if (membuka && window.innerWidth <= 760) {
+        sheetStateBeforeMode = sheetState;
+        modePanelOpen = true;
+        setSheetState("compact");
+        modePanelBody.scrollTop = 0;
+      }
+      d.classList.toggle("terbuka", membuka);
       this.setAttribute("aria-expanded", d.classList.contains("terbuka") ? "true" : "false");
+      if (!membuka && window.innerWidth <= 760) {
+        modePanelOpen = false;
+        var stateToRestore = sheetStateBeforeMode || "compact";
+        sheetStateBeforeMode = null;
+        setSheetState(stateToRestore);
+      }
     });
     Array.prototype.forEach.call(modePanelBody.querySelectorAll('input[name="modePeta"]'), function (input) {
       input.addEventListener("change", function () {
@@ -1824,6 +2122,17 @@ function mulai() {
 
   setTimeout(function () {
     map.invalidateSize();
+    if (fasilitasTerpilih) {
+      map.setView(fasilitasTerpilih.layer.getLatLng(), 16, { animate: false });
+      if (grup && typeof grup.zoomToShowLayer === "function") {
+        grup.zoomToShowLayer(fasilitasTerpilih.layer, function () {
+          bukaPopup(fasilitasTerpilih);
+        });
+      } else {
+        bukaPopup(fasilitasTerpilih);
+      }
+      return;
+    }
     try {
       var batas = L.latLngBounds(semuaMarker.map(function (m) { return m.getLatLng(); }));
       map.fitBounds(batas, opsiBatas());

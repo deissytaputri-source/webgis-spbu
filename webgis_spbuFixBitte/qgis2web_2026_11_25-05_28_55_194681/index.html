@@ -18,6 +18,13 @@
             width: 667px;
             height: 512px;
         }
+        @media (max-width: 760px) {
+            #map {
+                width: 100vw;
+                height: 100vh;
+                height: 100dvh;
+            }
+        }
         .facility-marker,
         .leaflet-control-layers img[src*="SPBUdanPertashop_6_"] {
             filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 1px 2px rgba(15,41,46,.65));
@@ -1045,6 +1052,7 @@
         map.on("layeradd", perbaruiLabelWilayah);
         map.on("layerremove", perbaruiLabelWilayah);
         </script>
+        <script src="../operational-status.js"></script>
         <script src="status.js"></script>
     </body>
 </html>

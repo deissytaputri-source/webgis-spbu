@@ -1,0 +1,1 @@
+window.BanjarStationBuildingData = window.BanjarStationBuildingData || {}; window.BanjarStationBuildingData["6P70608"] = {"attribution":"? OpenStreetMap contributors (ODbL)","sourceTimestamp":"2026-12-12T05:43:02Z","coverage":{"south":-3.37643,"west":114.686646092745,"north":-3.37193,"east":114.69115390725501},"features":[]};

@@ -50,6 +50,103 @@ if (
   throw new Error("Data SPBU dan Pertashop tidak dapat dimuat sebagai GeoJSON FeatureCollection.");
 }
 
+if (!window.BanjarOperationalStatus) {
+  throw new Error("Kalkulasi status operasional bersama tidak dapat dimuat.");
+}
+
+function createOperationalStationCollection() {
+  return Object.assign({}, json_SPBUdanPertashop_6, {
+    features: json_SPBUdanPertashop_6.features.map(function (feature) {
+      const operationalStatus = window.BanjarOperationalStatus.forProperties(feature.properties);
+      return Object.assign({}, feature, {
+        properties: Object.assign({}, feature.properties, {
+          status_operasional: operationalStatus.status,
+          status_operasional_info: operationalStatus.info
+        })
+      });
+    })
+  });
+}
+
+let operationalFuelStations = createOperationalStationCollection();
+
+const modeParameters = new URLSearchParams(window.location.search);
+const requestedStationId = modeParameters.get("stationId");
+const requestedStationCode = modeParameters.get("stationCode");
+const selectedStationStorageKey = "webgis-banjar-bakula-selected-station";
+const bundledStationFootprintFiles = {
+  "6470108": "buildings-preview-6470108.js",
+  "6470109": "buildings-preview-6470109.js",
+  "6470111": "buildings-preview-6470111.js",
+  "6P70608": "buildings-preview-6P70608.js"
+};
+const bundledStationFootprintLoads = new Map();
+const stationFootprintCache = new Map();
+const stationPlacementCache = new Map();
+const stationModelMinZoom = 18.5;
+const selectedStationModelMinZoom = 14;
+const queryStationState = {
+  stationId: requestedStationId,
+  stationCode: requestedStationCode,
+  stationLat: modeParameters.has("stationLat") ? Number(modeParameters.get("stationLat")) : NaN,
+  stationLng: modeParameters.has("stationLng") ? Number(modeParameters.get("stationLng")) : NaN,
+  updatedAt: Number(modeParameters.get("stationUpdatedAt")) || 0
+};
+
+function readSharedStationState() {
+  try {
+    const stored = sessionStorage.getItem(selectedStationStorageKey);
+    if (!stored) return null;
+    const state = JSON.parse(stored);
+    return state && state.stationId && state.stationCode ? state : null;
+  } catch (error) {
+    console.warn("State lokasi terpilih tidak dapat dibaca dari session storage.", error);
+    return null;
+  }
+}
+
+const sharedStationState = readSharedStationState();
+const useSharedStationState = sharedStationState &&
+  ((!queryStationState.stationId && !queryStationState.stationCode) ||
+    (queryStationState.updatedAt > 0 &&
+      Number(sharedStationState.updatedAt) > queryStationState.updatedAt));
+let selectedStationState = useSharedStationState ? sharedStationState : queryStationState;
+let selectedFuelStation = null;
+if (selectedStationState.stationId || selectedStationState.stationCode) {
+  selectedFuelStation = operationalFuelStations.features.find(function (feature) {
+    const properties = feature.properties || {};
+    return (!selectedStationState.stationId ||
+      String(properties.id) === String(selectedStationState.stationId)) &&
+      (!selectedStationState.stationCode ||
+        String(properties.kode) === String(selectedStationState.stationCode));
+  }) || null;
+}
+
+function coordinatesForStation(feature) {
+  const coordinates = feature && feature.geometry && feature.geometry.coordinates;
+  if (!Array.isArray(coordinates) || coordinates.length < 2 ||
+      !Number.isFinite(Number(coordinates[0])) || !Number.isFinite(Number(coordinates[1]))) {
+    throw new Error("Koordinat lokasi terpilih tidak valid.");
+  }
+  return [Number(coordinates[0]), Number(coordinates[1])];
+}
+
+const selectedStationCoordinates = selectedFuelStation
+  ? coordinatesForStation(selectedFuelStation)
+  : null;
+if (selectedFuelStation) {
+  const requestedLongitude = Number(selectedStationState.stationLng);
+  const requestedLatitude = Number(selectedStationState.stationLat);
+  if (
+    Number.isFinite(requestedLongitude) &&
+    Number.isFinite(requestedLatitude) &&
+    (Math.abs(requestedLongitude - selectedStationCoordinates[0]) > 0.00001 ||
+      Math.abs(requestedLatitude - selectedStationCoordinates[1]) > 0.00001)
+  ) {
+    console.warn("Koordinat tautan berbeda dari data lokasi; memakai koordinat sumber untuk ID terpilih.");
+  }
+}
+
 const buildingHeight = [
   "case",
   [">", ["to-number", ["get", "render_height"], 0], 0],
@@ -87,9 +184,16 @@ const heritageBlueStyle = {
       type: "geojson",
       data: subdistrictBoundaries
     },
+    stationModels: {
+      type: "geojson",
+      data: {
+        type: "FeatureCollection",
+        features: []
+      }
+    },
     fuelStations: {
       type: "geojson",
-      data: json_SPBUdanPertashop_6,
+      data: operationalFuelStations,
       cluster: true,
       clusterMaxZoom: 13,
       clusterRadius: 48
@@ -115,9 +219,32 @@ const heritageBlueStyle = {
       minzoom: 14,
       paint: {
         "fill-extrusion-color": "#b8a88f",
-        "fill-extrusion-height": buildingHeight,
-        "fill-extrusion-base": ["to-number", ["get", "render_min_height"], 0],
+        "fill-extrusion-height": [
+          "case",
+          ["boolean", ["feature-state", "hiddenByStationModel"], false],
+          0,
+          buildingHeight
+        ],
+        "fill-extrusion-base": [
+          "case",
+          ["boolean", ["feature-state", "hiddenByStationModel"], false],
+          0,
+          ["to-number", ["get", "render_min_height"], 0]
+        ],
         "fill-extrusion-opacity": 0.94,
+        "fill-extrusion-vertical-gradient": true
+      }
+    },
+    {
+      id: "station-models-3d",
+      type: "fill-extrusion",
+      source: "stationModels",
+      minzoom: selectedStationModelMinZoom,
+      paint: {
+        "fill-extrusion-color": ["get", "color"],
+        "fill-extrusion-height": ["to-number", ["get", "height"], 0],
+        "fill-extrusion-base": ["to-number", ["get", "base"], 0],
+        "fill-extrusion-opacity": 1,
         "fill-extrusion-vertical-gradient": true
       }
     },
@@ -167,8 +294,8 @@ const heritageBlueStyle = {
 const map = new maplibregl.Map({
   container: "map",
   style: heritageBlueStyle,
-  center: [114.71, -3.38],
-  zoom: 12.5,
+  center: selectedStationCoordinates || [114.71, -3.38],
+  zoom: selectedStationCoordinates ? stationModelMinZoom : 12.5,
   bearing: -18,
   pitch: 52,
   maxPitch: 75,
@@ -176,6 +303,1121 @@ const map = new maplibregl.Map({
   renderWorldCopies: false,
   attributionControl: false
 });
+
+let stationPopup = null;
+let stationModelsFrame = null;
+let stationModelsDataKey = null;
+let hiddenBuildingFeatures = new Map();
+let stationIdentityPlacements = [];
+
+function stationModelCoordinate(station, x, y, bearing, placement) {
+  const coordinates = coordinatesForStation(station);
+  const longitudeMeters = 111320 * Math.cos(coordinates[1] * Math.PI / 180);
+  const latitudeMeters = 111320;
+  const angle = Number.isFinite(bearing) ? bearing : 0;
+  const centerX = placement ? placement.x : 0;
+  const centerY = placement ? placement.y : 0;
+  const cosine = Math.cos(angle);
+  const sine = Math.sin(angle);
+  const localX = x + centerX;
+  const localY = y + centerY;
+
+  return [
+    coordinates[0] + (localX * cosine - localY * sine) / longitudeMeters,
+    coordinates[1] + (localX * sine + localY * cosine) / latitudeMeters
+  ];
+}
+
+function compileIdentityShader(gl, type, source) {
+  const shader = gl.createShader(type);
+  if (!shader) throw new Error("Shader identitas fasilitas tidak dapat dibuat.");
+  gl.shaderSource(shader, source);
+  gl.compileShader(shader);
+  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+    const message = gl.getShaderInfoLog(shader) || "Kompilasi shader identitas gagal.";
+    gl.deleteShader(shader);
+    throw new Error(message);
+  }
+  return shader;
+}
+
+function createIdentityTexture(gl, text) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1024;
+  canvas.height = 128;
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Canvas teks identitas fasilitas tidak tersedia.");
+
+  context.clearRect(0, 0, canvas.width, canvas.height);
+  context.font = "700 148px Arial, sans-serif";
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.fillStyle = "#ffffff";
+  const metrics = context.measureText(text);
+  const scaleX = Math.min(1, (canvas.width - 48) / metrics.width);
+  const textHeight = metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent;
+  const scaleY = Math.min(1, (canvas.height - 12) / textHeight);
+  context.save();
+  context.translate(canvas.width / 2, canvas.height / 2);
+  context.scale(scaleX, scaleY);
+  context.fillText(text, 0, 0);
+  context.restore();
+
+  const texture = gl.createTexture();
+  if (!texture) throw new Error("Tekstur identitas fasilitas tidak dapat dibuat.");
+  const previousFlip = gl.getParameter(gl.UNPACK_FLIP_Y_WEBGL);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texImage2D(
+    gl.TEXTURE_2D,
+    0,
+    gl.RGBA,
+    gl.RGBA,
+    gl.UNSIGNED_BYTE,
+    canvas
+  );
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, previousFlip);
+  return texture;
+}
+
+function identityTextSpecification(station) {
+  const scale = stationModelScale(station);
+  if (station.properties.jenis === "SPBU") {
+    return {
+      text: "PERTAMINA",
+      centerX: 0.5 * scale,
+      frontY: -4.8 * scale - 0.025,
+      centerZ: 4.27,
+      width: 3.4,
+      height: 0.32
+    };
+  }
+  return {
+    text: "PERTASHOP",
+    centerX: 2.85 * scale,
+    frontY: -2.65 * scale - 0.025,
+    centerZ: 3.24,
+    width: 2.7,
+    height: 0.25
+  };
+}
+
+const stationIdentityLayer = {
+  id: "station-identity-textures",
+  type: "custom",
+  renderingMode: "3d",
+  onAdd: function (mapInstance, gl) {
+    const vertexShader = compileIdentityShader(
+      gl,
+      gl.VERTEX_SHADER,
+      "#version 300 es\n" +
+      "in vec4 a_position;\n" +
+      "in vec2 a_uv;\n" +
+      "out vec2 v_uv;\n" +
+      "void main() {\n" +
+      "  gl_Position = a_position;\n" +
+      "  v_uv = a_uv;\n" +
+      "}"
+    );
+    const fragmentShader = compileIdentityShader(
+      gl,
+      gl.FRAGMENT_SHADER,
+      "#version 300 es\n" +
+      "precision mediump float;\n" +
+      "uniform sampler2D u_texture;\n" +
+      "in vec2 v_uv;\n" +
+      "out vec4 fragColor;\n" +
+      "void main() {\n" +
+      "  vec4 color = texture(u_texture, v_uv);\n" +
+      "  fragColor = vec4(color.rgb * color.a, color.a);\n" +
+      "}"
+    );
+    this.program = gl.createProgram();
+    if (!this.program) throw new Error("Program teks identitas fasilitas tidak dapat dibuat.");
+    gl.attachShader(this.program, vertexShader);
+    gl.attachShader(this.program, fragmentShader);
+    gl.linkProgram(this.program);
+    gl.deleteShader(vertexShader);
+    gl.deleteShader(fragmentShader);
+    if (!gl.getProgramParameter(this.program, gl.LINK_STATUS)) {
+      throw new Error(
+        gl.getProgramInfoLog(this.program) || "Program teks identitas gagal ditautkan."
+      );
+    }
+
+    this.positionLocation = gl.getAttribLocation(this.program, "a_position");
+    this.uvLocation = gl.getAttribLocation(this.program, "a_uv");
+    this.textureLocation = gl.getUniformLocation(this.program, "u_texture");
+    this.vertexBuffer = gl.createBuffer();
+    if (!this.vertexBuffer) throw new Error("Buffer teks identitas fasilitas tidak dapat dibuat.");
+    this.vertexArray = gl.createVertexArray();
+    if (!this.vertexArray) throw new Error("Vertex array teks identitas tidak dapat dibuat.");
+    this.textures = {
+      SPBU: createIdentityTexture(gl, "PERTAMINA"),
+      Pertashop: createIdentityTexture(gl, "PERTASHOP")
+    };
+  },
+  render: function (gl, args) {
+    if (!this.program || stationIdentityPlacements.length === 0) return;
+
+    const batches = { SPBU: [], Pertashop: [] };
+    const matrix = args.defaultProjectionData.mainMatrix;
+    stationIdentityPlacements.forEach(function (model) {
+      const specification = identityTextSpecification(model.station);
+      const halfWidth = specification.width / 2;
+      const halfHeight = specification.height / 2;
+      const corners = [
+        [-halfWidth, -halfHeight, 0, 0],
+        [halfWidth, -halfHeight, 1, 0],
+        [halfWidth, halfHeight, 1, 1],
+        [-halfWidth, -halfHeight, 0, 0],
+        [halfWidth, halfHeight, 1, 1],
+        [-halfWidth, halfHeight, 0, 1]
+      ];
+      corners.forEach(function (corner) {
+        const coordinates = stationModelCoordinate(
+          model.station,
+          specification.centerX + corner[0],
+          specification.frontY,
+          model.placement.bearing,
+          model.placement
+        );
+        const mercator = maplibregl.MercatorCoordinate.fromLngLat(
+          coordinates,
+          specification.centerZ + corner[1]
+        );
+        const clipX = matrix[0] * mercator.x +
+          matrix[4] * mercator.y +
+          matrix[8] * mercator.z +
+          matrix[12];
+        const clipY = matrix[1] * mercator.x +
+          matrix[5] * mercator.y +
+          matrix[9] * mercator.z +
+          matrix[13];
+        const clipZ = matrix[2] * mercator.x +
+          matrix[6] * mercator.y +
+          matrix[10] * mercator.z +
+          matrix[14];
+        const clipW = matrix[3] * mercator.x +
+          matrix[7] * mercator.y +
+          matrix[11] * mercator.z +
+          matrix[15];
+        batches[model.station.properties.jenis].push(
+          clipX,
+          clipY,
+          clipZ,
+          clipW,
+          corner[2],
+          corner[3]
+        );
+      });
+    });
+
+    const cullingEnabled = gl.isEnabled(gl.CULL_FACE);
+    const depthTestEnabled = gl.isEnabled(gl.DEPTH_TEST);
+    const blendingEnabled = gl.isEnabled(gl.BLEND);
+    const depthMask = gl.getParameter(gl.DEPTH_WRITEMASK);
+    const blendState = {
+      sourceRgb: gl.getParameter(gl.BLEND_SRC_RGB),
+      destinationRgb: gl.getParameter(gl.BLEND_DST_RGB),
+      sourceAlpha: gl.getParameter(gl.BLEND_SRC_ALPHA),
+      destinationAlpha: gl.getParameter(gl.BLEND_DST_ALPHA),
+      equationRgb: gl.getParameter(gl.BLEND_EQUATION_RGB),
+      equationAlpha: gl.getParameter(gl.BLEND_EQUATION_ALPHA)
+    };
+    const previousProgram = gl.getParameter(gl.CURRENT_PROGRAM);
+    const previousVertexArray = gl.getParameter(gl.VERTEX_ARRAY_BINDING);
+    const previousBuffer = gl.getParameter(gl.ARRAY_BUFFER_BINDING);
+    const activeTexture = gl.getParameter(gl.ACTIVE_TEXTURE);
+    gl.activeTexture(gl.TEXTURE0);
+    const previousTexture = gl.getParameter(gl.TEXTURE_BINDING_2D);
+
+    gl.disable(gl.CULL_FACE);
+    gl.enable(gl.DEPTH_TEST);
+    gl.enable(gl.BLEND);
+    gl.blendEquationSeparate(gl.FUNC_ADD, gl.FUNC_ADD);
+    gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.depthMask(false);
+    gl.useProgram(this.program);
+    gl.bindVertexArray(this.vertexArray);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.vertexBuffer);
+    gl.enableVertexAttribArray(this.positionLocation);
+    gl.vertexAttribPointer(this.positionLocation, 4, gl.FLOAT, false, 24, 0);
+    gl.enableVertexAttribArray(this.uvLocation);
+    gl.vertexAttribPointer(this.uvLocation, 2, gl.FLOAT, false, 24, 16);
+    gl.uniform1i(this.textureLocation, 0);
+    gl.activeTexture(gl.TEXTURE0);
+
+    ["SPBU", "Pertashop"].forEach((jenis) => {
+      const vertices = batches[jenis];
+      if (vertices.length === 0) return;
+      gl.bindTexture(gl.TEXTURE_2D, this.textures[jenis]);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vertices), gl.DYNAMIC_DRAW);
+      gl.drawArrays(gl.TRIANGLES, 0, vertices.length / 6);
+    });
+
+    gl.bindTexture(gl.TEXTURE_2D, previousTexture);
+    gl.activeTexture(activeTexture);
+    gl.bindVertexArray(previousVertexArray);
+    gl.bindBuffer(gl.ARRAY_BUFFER, previousBuffer);
+    gl.useProgram(previousProgram);
+    gl.depthMask(depthMask);
+    gl.blendEquationSeparate(blendState.equationRgb, blendState.equationAlpha);
+    gl.blendFuncSeparate(
+      blendState.sourceRgb,
+      blendState.destinationRgb,
+      blendState.sourceAlpha,
+      blendState.destinationAlpha
+    );
+    if (!blendingEnabled) gl.disable(gl.BLEND);
+    if (!depthTestEnabled) gl.disable(gl.DEPTH_TEST);
+    if (cullingEnabled) gl.enable(gl.CULL_FACE);
+  },
+  onRemove: function (mapInstance, gl) {
+    if (this.vertexBuffer) gl.deleteBuffer(this.vertexBuffer);
+    if (this.vertexArray) gl.deleteVertexArray(this.vertexArray);
+    if (this.program) gl.deleteProgram(this.program);
+    if (this.textures) {
+      gl.deleteTexture(this.textures.SPBU);
+      gl.deleteTexture(this.textures.Pertashop);
+    }
+    this.vertexBuffer = null;
+    this.vertexArray = null;
+    this.program = null;
+    this.textures = null;
+  }
+};
+
+function stationModelBox(
+  station,
+  component,
+  offsetX,
+  offsetY,
+  width,
+  depth,
+  base,
+  height,
+  color,
+  bearing,
+  placement
+) {
+  const corner = function (x, y) {
+    return stationModelCoordinate(station, x, y, bearing, placement);
+  };
+  const west = offsetX;
+  const south = offsetY;
+  const east = offsetX + width;
+  const north = offsetY + depth;
+
+  return {
+    type: "Feature",
+    properties: {
+      stationId: String(station.properties.id),
+      stationType: station.properties.jenis,
+      component: component,
+      base: base,
+      height: height,
+      color: color
+    },
+    geometry: {
+      type: "Polygon",
+      coordinates: [[
+        corner(west, south),
+        corner(east, south),
+        corner(east, north),
+        corner(west, north),
+        corner(west, south)
+      ]]
+    }
+  };
+}
+
+function stationModelScale(station) {
+  return station.properties.jenis === "SPBU" ? 0.8 : 1;
+}
+
+function stationModelFootprint(station) {
+  const scale = stationModelScale(station);
+  return station.properties.jenis === "SPBU"
+    ? { minX: -13 * scale, maxX: 13 * scale, minY: -5 * scale, maxY: 7 * scale }
+    : { minX: -6.5, maxX: 6.5, minY: -3, maxY: 4.5 };
+}
+
+function createRevisedStationModel(station, placement) {
+  const properties = station.properties || {};
+  const footprint = stationModelFootprint(station);
+  const scale = stationModelScale(station);
+  const models = [];
+  const box = function (component, x, y, width, depth, base, height, color) {
+    return stationModelBox(
+      station,
+      component,
+      x * scale,
+      y * scale,
+      width * scale,
+      depth * scale,
+      base,
+      height,
+      color,
+      placement.bearing,
+      placement
+    );
+  };
+
+  models.push(box(
+    "pelataran-beton",
+    footprint.minX / scale,
+    footprint.minY / scale,
+    (footprint.maxX - footprint.minX) / scale,
+    (footprint.maxY - footprint.minY) / scale,
+    0,
+    0.12,
+    "#d5d2c9"
+  ));
+
+  function addDispenser(x, y, scale) {
+    const size = function (value) { return value * scale; };
+    models.push(box(
+      "badan-dispenser",
+      x,
+      y,
+      size(0.82),
+      size(0.62),
+      size(0.28),
+      size(1.82),
+      "#f3f2ec"
+    ));
+    models.push(box(
+      "panel-merah-dispenser",
+      x,
+      y - size(0.3),
+      size(0.82),
+      size(0.07),
+      size(0.45),
+      size(1.58),
+      "#c62828"
+    ));
+    models.push(box(
+      "layar-dispenser",
+      x + size(0.18),
+      y - size(0.34),
+      size(0.44),
+      size(0.035),
+      size(1.48),
+      size(1.72),
+      "#263238"
+    ));
+    models.push(box(
+      "selang-dispenser",
+      x + size(0.39),
+      y + size(0.24),
+      size(0.055),
+      size(0.055),
+      size(0.82),
+      size(1.34),
+      "#343a40"
+    ));
+    models.push(box(
+      "lengkung-selang",
+      x + size(0.2),
+      y + size(0.24),
+      size(0.22),
+      size(0.055),
+      size(0.82),
+      size(0.9),
+      "#343a40"
+    ));
+  }
+
+  if (properties.jenis === "SPBU") {
+    models.push(box("bangunan-pendukung", -12.5, 1.8, 5.5, 5, 0.12, 3.1, "#e5ded2"));
+    models.push(box("permukaan-kanopi", -6.2, -4.8, 13.4, 9.6, 4.42, 4.78, "#f5f4ee"));
+    models.push(box("fascia-depan", -6.2, -4.8, 13.4, 0.38, 4.08, 4.46, "#c62828"));
+    models.push(box("fascia-belakang", -6.2, 4.42, 13.4, 0.38, 4.08, 4.46, "#c62828"));
+    models.push(box("fascia-kiri", -6.2, -4.42, 0.38, 8.84, 4.08, 4.46, "#c62828"));
+    models.push(box("fascia-kanan", 6.82, -4.42, 0.38, 8.84, 4.08, 4.46, "#c62828"));
+    [-5.55, 6.95].forEach(function (x) {
+      [-4.05, 3.7].forEach(function (y) {
+        models.push(box("tiang-kanopi", x, y, 0.34, 0.34, 0.12, 4.42, "#ecebe5"));
+      });
+    });
+    models.push(box("pulau-pompa-kiri", -5, -2.35, 5, 4.7, 0.12, 0.38, "#aaa9a2"));
+    models.push(box("pulau-pompa-kanan", 0, -2.35, 5, 4.7, 0.12, 0.38, "#aaa9a2"));
+    [-4.2, -1.7, 1.7, 4.2].forEach(function (x) {
+      addDispenser(x - 0.41, -0.31, 1);
+    });
+    models.push(box("tiang-papan-identitas", 11.55, -0.18, 0.22, 0.22, 0.12, 5.4, "#777873"));
+    models.push(box("papan-identitas", 10.1, -0.28, 2.9, 0.16, 3.7, 5.25, "#c62828"));
+    models.push(box("aksen-papan-identitas", 10.45, -0.31, 2.2, 0.08, 4.45, 4.62, "#f2c14e"));
+    return models;
+  }
+
+  if (properties.jenis === "Pertashop") {
+    models.push(box("kios-pertashop", -6, 0.55, 5, 3.7, 0.12, 2.9, "#f3f2ec"));
+    models.push(box("fascia-kios", -6, 0.48, 5, 0.18, 2.42, 2.78, "#c62828"));
+    models.push(box("identitas-kios", -5.15, 0.25, 3.3, 0.08, 1.65, 1.88, "#c62828"));
+    models.push(box("kanopi-pertashop", 0.1, -2.65, 5.5, 5.3, 3.38, 3.68, "#f5f4ee"));
+    models.push(box("fascia-depan-pertashop", 0.1, -2.65, 5.5, 0.32, 3.08, 3.4, "#c62828"));
+    models.push(box("fascia-belakang-pertashop", 0.1, 2.33, 5.5, 0.32, 3.08, 3.4, "#c62828"));
+    models.push(box("fascia-samping-pertashop", 0.1, -2.33, 0.32, 4.66, 3.08, 3.4, "#c62828"));
+    models.push(box("fascia-samping-pertashop", 5.28, -2.33, 0.32, 4.66, 3.08, 3.4, "#c62828"));
+    [0.35, 4.95].forEach(function (x) {
+      [-2.05, 1.75].forEach(function (y) {
+        models.push(box("tiang-kanopi-pertashop", x, y, 0.28, 0.28, 0.12, 3.38, "#ecebe5"));
+      });
+    });
+    models.push(box("pulau-pompa-pertashop", 1.45, -1.45, 2.7, 2.9, 0.12, 0.36, "#aaa9a2"));
+    addDispenser(2.39, -0.31, 0.88);
+    return models;
+  }
+
+  throw new Error(`Jenis fasilitas untuk model 3D tidak dikenal: ${properties.jenis || "kosong"}.`);
+}
+
+function stationIsNearVisibleBounds(station, bounds) {
+  const coordinates = coordinatesForStation(station);
+  return coordinates[0] >= bounds.getWest() &&
+    coordinates[0] <= bounds.getEast() &&
+    coordinates[1] >= bounds.getSouth() &&
+    coordinates[1] <= bounds.getNorth();
+}
+
+function coordinatesInStationFrame(coordinate, station, bearing, placement) {
+  const origin = coordinatesForStation(station);
+  const deltaX = (coordinate[0] - origin[0]) *
+    111320 * Math.cos(origin[1] * Math.PI / 180);
+  const deltaY = (coordinate[1] - origin[1]) * 111320;
+  const cosine = Math.cos(bearing);
+  const sine = Math.sin(bearing);
+  return [
+    deltaX * cosine + deltaY * sine - (placement ? placement.x : 0),
+    -deltaX * sine + deltaY * cosine - (placement ? placement.y : 0)
+  ];
+}
+
+function pointInsideRectangle(point, rectangle) {
+  return point[0] >= rectangle.minX &&
+    point[0] <= rectangle.maxX &&
+    point[1] >= rectangle.minY &&
+    point[1] <= rectangle.maxY;
+}
+
+function segmentIntersectsRectangle(start, end, rectangle) {
+  const deltaX = end[0] - start[0];
+  const deltaY = end[1] - start[1];
+  let minimum = 0;
+  let maximum = 1;
+  const p = [-deltaX, deltaX, -deltaY, deltaY];
+  const q = [
+    start[0] - rectangle.minX,
+    rectangle.maxX - start[0],
+    start[1] - rectangle.minY,
+    rectangle.maxY - start[1]
+  ];
+
+  for (let index = 0; index < 4; index += 1) {
+    if (p[index] === 0) {
+      if (q[index] < 0) return false;
+      continue;
+    }
+    const ratio = q[index] / p[index];
+    if (p[index] < 0) {
+      if (ratio > maximum) return false;
+      minimum = Math.max(minimum, ratio);
+    } else {
+      if (ratio < minimum) return false;
+      maximum = Math.min(maximum, ratio);
+    }
+  }
+
+  return true;
+}
+
+function pointInsideRing(point, ring) {
+  let inside = false;
+  for (let index = 0, previous = ring.length - 1; index < ring.length; previous = index, index += 1) {
+    const currentPoint = ring[index];
+    const previousPoint = ring[previous];
+    const crosses = (currentPoint[1] > point[1]) !== (previousPoint[1] > point[1]) &&
+      point[0] < (previousPoint[0] - currentPoint[0]) *
+        (point[1] - currentPoint[1]) /
+        (previousPoint[1] - currentPoint[1]) + currentPoint[0];
+    if (crosses) inside = !inside;
+  }
+  return inside;
+}
+
+function ringIntersectsRectangle(ring, station, bearing, placement, rectangle) {
+  const points = ring.map(function (coordinate) {
+    return coordinatesInStationFrame(coordinate, station, bearing, placement);
+  });
+  if (points.some(function (point) { return pointInsideRectangle(point, rectangle); })) return true;
+  for (let index = 0; index < points.length; index += 1) {
+    const next = points[(index + 1) % points.length];
+    if (segmentIntersectsRectangle(points[index], next, rectangle)) return true;
+  }
+  const corners = [
+    [rectangle.minX, rectangle.minY],
+    [rectangle.minX, rectangle.maxY],
+    [rectangle.maxX, rectangle.minY],
+    [rectangle.maxX, rectangle.maxY]
+  ];
+  return corners.some(function (corner) { return pointInsideRing(corner, points); });
+}
+
+function geometryIntersectsRectangle(geometry, station, bearing, placement, rectangle) {
+  if (!geometry || !Array.isArray(geometry.coordinates)) return false;
+  if (geometry.type === "LineString" || geometry.type === "MultiLineString") {
+    const lines = geometry.type === "LineString" ? [geometry.coordinates] : geometry.coordinates;
+    return lines.some(function (line) {
+      const points = line.map(function (coordinate) {
+        return coordinatesInStationFrame(coordinate, station, bearing, placement);
+      });
+      return points.some(function (point) { return pointInsideRectangle(point, rectangle); }) ||
+        points.some(function (point, index) {
+          return index > 0 && segmentIntersectsRectangle(points[index - 1], point, rectangle);
+        });
+    });
+  }
+
+  const polygons = geometry.type === "Polygon"
+    ? [geometry.coordinates]
+    : geometry.type === "MultiPolygon"
+      ? geometry.coordinates
+      : [];
+  return polygons.some(function (polygon) {
+    if (!polygon.length) return false;
+    const outerRing = polygon[0];
+    if (ringIntersectsRectangle(outerRing, station, bearing, placement, rectangle)) {
+      return true;
+    }
+    const corners = [
+      [rectangle.minX, rectangle.minY],
+      [rectangle.minX, rectangle.maxY],
+      [rectangle.maxX, rectangle.minY],
+      [rectangle.maxX, rectangle.maxY]
+    ];
+    return corners.some(function (corner) {
+      return pointInsideRing(corner, outerRing) &&
+        !polygon.slice(1).some(function (hole) { return pointInsideRing(corner, hole); });
+    });
+  });
+}
+
+function roadBearingAtStation(station, roadFeatures) {
+  const origin = coordinatesForStation(station);
+  const scaleX = 111320 * Math.cos(origin[1] * Math.PI / 180);
+  let closest = null;
+  roadFeatures.forEach(function (feature) {
+    const geometry = feature.geometry;
+    if (!geometry) return;
+    const lines = geometry.type === "LineString"
+      ? [geometry.coordinates]
+      : geometry.type === "MultiLineString"
+        ? geometry.coordinates
+        : [];
+    lines.forEach(function (line) {
+      for (let index = 1; index < line.length; index += 1) {
+        const start = [
+          (line[index - 1][0] - origin[0]) * scaleX,
+          (line[index - 1][1] - origin[1]) * 111320
+        ];
+        const end = [
+          (line[index][0] - origin[0]) * scaleX,
+          (line[index][1] - origin[1]) * 111320
+        ];
+        const deltaX = end[0] - start[0];
+        const deltaY = end[1] - start[1];
+        const ratio = Math.max(0, Math.min(1,
+          -(start[0] * deltaX + start[1] * deltaY) /
+            (deltaX * deltaX + deltaY * deltaY || 1)
+        ));
+        const distance = Math.hypot(start[0] + ratio * deltaX, start[1] + ratio * deltaY);
+        if (!closest || distance < closest.distance) {
+          closest = {
+            distance: distance,
+            bearing: Math.atan2(deltaY, deltaX)
+          };
+        }
+      }
+    });
+  });
+
+  return closest && closest.distance <= 100 ? closest.bearing : 0;
+}
+
+function stationBuildingDataFor(station, sourceBuildings) {
+  const code = String(station.properties.kode || "");
+  const bundledData = window.BanjarStationBuildingData &&
+    window.BanjarStationBuildingData[code];
+  if (bundledData) {
+    if (stationFootprintCache.has(code)) return stationFootprintCache.get(code);
+    const coverage = { minX: -80, maxX: 80, minY: -80, maxY: 80 };
+    const footprintFeatures = bundledData.features.length > 0
+      ? bundledData.features
+      : sourceBuildings;
+    const data = Object.assign({}, bundledData, {
+      features: footprintFeatures.filter(function (feature) {
+        return geometryIntersectsRectangle(
+          feature.geometry,
+          station,
+          0,
+          { x: 0, y: 0 },
+          coverage
+        );
+      })
+    });
+    stationFootprintCache.set(code, data);
+    return data;
+  }
+  if (stationFootprintCache.has(code)) return stationFootprintCache.get(code);
+  if (!map.isSourceLoaded("osmBuildings")) return null;
+
+  const coverage = { minX: -80, maxX: 80, minY: -80, maxY: 80 };
+  const features = sourceBuildings.filter(function (feature) {
+    return geometryIntersectsRectangle(
+      feature.geometry,
+      station,
+      0,
+      { x: 0, y: 0 },
+      coverage
+    );
+  });
+  const data = { features: features };
+  stationFootprintCache.set(code, data);
+  return data;
+}
+
+function stationPlacementForStation(station, data, roads, water) {
+  const code = String(station.properties.kode || "");
+  if (stationPlacementCache.has(code)) return stationPlacementCache.get(code);
+  if (!map.isSourceLoaded("osmBuildings")) return null;
+
+  const bearing = roadBearingAtStation(station, roads);
+  const footprint = stationModelFootprint(station);
+  const yOffsets = station.properties.jenis === "SPBU"
+    ? [0, 4, -4, 8, -8]
+    : [0, 2, -2, 4, -4];
+  const extendedYOffsets = station.properties.jenis === "SPBU"
+    ? [12, -12, 16, -16, 20, -20, 24, -24]
+    : [6, -6, 8, -8, 10, -10, 12, -12];
+  const xOffsets = station.properties.jenis === "SPBU"
+    ? [0, 8, -8, 16, -16, 24, -24, 32, -32]
+    : [0, 6, -6, 12, -12, 18, -18, 24, -24];
+  const evaluateCandidates = function (placements) {
+    return placements.filter(function (placement) {
+      const intersectsRoad = roads.some(function (feature) {
+        return geometryIntersectsRectangle(
+          feature.geometry,
+          station,
+          bearing,
+          placement,
+          footprint
+        );
+      });
+      const intersectsWater = water.some(function (feature) {
+        return geometryIntersectsRectangle(
+          feature.geometry,
+          station,
+          bearing,
+          placement,
+          footprint
+        );
+      });
+      return !intersectsRoad && !intersectsWater;
+    }).map(function (placement) {
+      const collisions = data.features.reduce(function (count, feature) {
+        return count + (geometryIntersectsRectangle(
+          feature.geometry,
+          station,
+          bearing,
+          placement,
+          footprint
+        ) ? 1 : 0);
+      }, 0);
+      return Object.assign({}, placement, { collisions: collisions });
+    });
+  };
+  const candidatesForX = function (x) {
+    return yOffsets.concat(extendedYOffsets).map(function (y) {
+      return { x: x, y: y, bearing: bearing };
+    });
+  };
+  let candidates = evaluateCandidates(candidatesForX(0));
+  if (candidates.length === 0) {
+    candidates = xOffsets.slice(1).reduce(function (placements, x) {
+      return placements.concat([{ x: x, y: 0, bearing: bearing }]);
+    }, []);
+    candidates = evaluateCandidates(candidates);
+  }
+  if (candidates.length === 0) {
+    const diagonalPlacements = xOffsets.slice(1).reduce(function (placements, x) {
+      return placements.concat(yOffsets.slice(1).concat(extendedYOffsets).map(function (y) {
+        return { x: x, y: y, bearing: bearing };
+      }));
+    }, []);
+    candidates = evaluateCandidates(diagonalPlacements);
+  }
+
+  candidates.sort(function (a, b) {
+    return Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y) ||
+      a.collisions - b.collisions;
+  });
+  const selected = candidates.length ? candidates[0] : null;
+  stationPlacementCache.set(code, selected);
+  if (!selected) {
+    console.warn(`Tidak ditemukan tapak bebas jalan/saluran untuk model fasilitas ${code}.`);
+  }
+  return selected;
+}
+
+function syncHiddenBuildingFeatures(nextFeatures) {
+  hiddenBuildingFeatures.forEach(function (feature, key) {
+    if (nextFeatures.has(key)) return;
+    map.setFeatureState({
+      source: "osmBuildings",
+      sourceLayer: "building",
+      id: feature.id
+    }, { hiddenByStationModel: false });
+  });
+  nextFeatures.forEach(function (feature, key) {
+    if (hiddenBuildingFeatures.has(key)) return;
+    map.setFeatureState({
+      source: "osmBuildings",
+      sourceLayer: "building",
+      id: feature.id
+    }, { hiddenByStationModel: true });
+  });
+  hiddenBuildingFeatures = nextFeatures;
+}
+
+function buildingFeaturesIntersectingModel(buildings, station, placement) {
+  const footprint = stationModelFootprint(station);
+  const intersecting = new Map();
+  buildings.forEach(function (feature) {
+    if (
+      feature.id === undefined ||
+      feature.id === null ||
+      !geometryIntersectsRectangle(
+        feature.geometry,
+        station,
+        placement.bearing,
+        placement,
+        footprint
+      )
+    ) {
+      return;
+    }
+    intersecting.set(`${typeof feature.id}:${feature.id}`, feature);
+  });
+  return intersecting;
+}
+
+function updateVisibleStationModels() {
+  stationModelsFrame = null;
+  const source = map.getSource("stationModels");
+  if (!source) return;
+
+  const zoom = map.getZoom();
+  const bounds = map.getBounds();
+  const selectedStationCode = selectedFuelStation
+    ? String(selectedFuelStation.properties.kode || "")
+    : "";
+  const keepSelectedModel = zoom >= selectedStationModelMinZoom &&
+    selectedFuelStation &&
+    stationIsNearVisibleBounds(selectedFuelStation, bounds);
+  const showAllVisibleModels = zoom >= stationModelMinZoom;
+  if (!showAllVisibleModels && !keepSelectedModel) {
+    stationIdentityPlacements = [];
+    if (stationModelsDataKey !== "") {
+      source.setData({ type: "FeatureCollection", features: [] });
+      stationModelsDataKey = "";
+    }
+    syncHiddenBuildingFeatures(new Map());
+    return;
+  }
+  if (!map.isSourceLoaded("osmBuildings")) return;
+
+  const sourceBuildings = map.querySourceFeatures("osmBuildings", {
+    sourceLayer: "building"
+  });
+  const roads = map.querySourceFeatures("osmBuildings", {
+    sourceLayer: "transportation"
+  });
+  const water = map.querySourceFeatures("osmBuildings", {
+    sourceLayer: "waterway"
+  }).concat(map.querySourceFeatures("osmBuildings", {
+    sourceLayer: "water"
+  }));
+  const visibleStations = operationalFuelStations.features.filter(function (station) {
+    return stationIsNearVisibleBounds(station, bounds) &&
+      (showAllVisibleModels ||
+        String(station.properties.kode || "") === selectedStationCode);
+  });
+  const hiddenFeatures = new Map();
+  const modelPlacements = new Map();
+  const modelStations = [];
+
+  visibleStations.forEach(function (station) {
+    const data = stationBuildingDataFor(station, sourceBuildings);
+    if (!data) return;
+    const placement = stationPlacementForStation(station, data, roads, water);
+    if (!placement) return;
+
+    modelPlacements.set(String(station.properties.kode || ""), placement);
+    buildingFeaturesIntersectingModel(sourceBuildings, station, placement)
+      .forEach(function (feature, key) {
+        hiddenFeatures.set(key, feature);
+      });
+    modelStations.push({ station: station, placement: placement });
+  });
+
+  stationIdentityPlacements = modelStations;
+  syncHiddenBuildingFeatures(hiddenFeatures);
+
+  const dataKey = Array.from(modelPlacements.entries()).map(function (entry) {
+    const placement = entry[1];
+    return `${entry[0]}:${placement.bearing}:${placement.x}:${placement.y}`;
+  }).join("|");
+  if (stationModelsDataKey !== dataKey) {
+    const modelFeatures = modelStations.reduce(function (features, model) {
+      return features.concat(
+        createRevisedStationModel(model.station, model.placement)
+      );
+    }, []);
+    source.setData({
+      type: "FeatureCollection",
+      features: modelFeatures
+    });
+    stationModelsDataKey = dataKey;
+  }
+}
+
+function loadBundledStationFootprint(code) {
+  const existing = window.BanjarStationBuildingData &&
+    window.BanjarStationBuildingData[code];
+  if (existing) return Promise.resolve(existing);
+  if (bundledStationFootprintLoads.has(code)) return bundledStationFootprintLoads.get(code);
+
+  const filename = bundledStationFootprintFiles[code];
+  if (!filename) return Promise.reject(new Error(`Data footprint bangunan tidak tersedia untuk ${code}.`));
+
+  const promise = new Promise(function (resolve, reject) {
+    const script = document.createElement("script");
+    script.src = new URL(`data/${filename}`, window.location.href).href;
+    script.async = true;
+    script.onload = function () {
+      const data = window.BanjarStationBuildingData &&
+        window.BanjarStationBuildingData[code];
+      if (!data || !Array.isArray(data.features) || !data.coverage) {
+        reject(new Error(`Data footprint OSM untuk fasilitas ${code} tidak valid.`));
+        return;
+      }
+      resolve(data);
+    };
+    script.onerror = function () {
+      reject(new Error(`Gagal memuat data footprint OSM untuk fasilitas ${code}.`));
+    };
+    document.head.appendChild(script);
+  }).catch(function (error) {
+    bundledStationFootprintLoads.delete(code);
+    throw error;
+  });
+  bundledStationFootprintLoads.set(code, promise);
+  return promise;
+}
+
+function requestStationFootprintData(station) {
+  const code = String(station && station.properties && station.properties.kode || "");
+  if (!bundledStationFootprintFiles[code]) {
+    scheduleStationModelUpdate();
+    return;
+  }
+
+  loadBundledStationFootprint(code).then(function () {
+    stationFootprintCache.delete(code);
+    stationPlacementCache.delete(code);
+    scheduleStationModelUpdate();
+  }).catch(function (error) {
+    statusMessage.textContent = error.message;
+    statusMessage.hidden = false;
+    console.error("Gagal menyiapkan footprint bangunan uji:", error);
+  });
+}
+
+function scheduleStationModelUpdate() {
+  if (stationModelsFrame !== null) return;
+  stationModelsFrame = window.requestAnimationFrame(updateVisibleStationModels);
+}
+
+function refreshOperationalFuelStations() {
+  const previousStatus = selectedFuelStation &&
+    selectedFuelStation.properties.status_operasional;
+  operationalFuelStations = createOperationalStationCollection();
+
+  const stationsSource = map.getSource("fuelStations");
+  if (!stationsSource) return;
+  stationsSource.setData(operationalFuelStations);
+
+  if (!selectedFuelStation) return;
+  const selectedProperties = selectedFuelStation.properties || {};
+  selectedFuelStation = operationalFuelStations.features.find(function (feature) {
+    const properties = feature.properties || {};
+    return String(properties.id) === String(selectedProperties.id) &&
+      String(properties.kode) === String(selectedProperties.kode);
+  }) || null;
+  if (!selectedFuelStation) return;
+
+  const selectedSource = map.getSource("selectedFuelStation");
+  if (selectedSource) {
+    selectedSource.setData({
+      type: "FeatureCollection",
+      features: [selectedFuelStation]
+    });
+  }
+  if (
+    stationPopup &&
+    stationPopup.isOpen() &&
+    previousStatus !== selectedFuelStation.properties.status_operasional
+  ) {
+    showFuelStationPopup(selectedFuelStation);
+  }
+  scheduleStationModelUpdate();
+}
+
+function updateTwoDimensionalLink(feature) {
+  const link = document.querySelector('.view-switch a[href*="qgis2web"]');
+  if (!link) return;
+  if (!feature) {
+    link.href = "../qgis2web_2026_11_25-05_28_55_194681/index.html";
+    return;
+  }
+
+  const properties = feature.properties || {};
+  const coordinates = coordinatesForStation(feature);
+  const params = new URLSearchParams(window.location.search);
+  params.set("stationId", String(properties.id));
+  params.set("stationCode", String(properties.kode || ""));
+  params.set("stationLat", coordinates[1].toFixed(7));
+  params.set("stationLng", coordinates[0].toFixed(7));
+  params.set("stationUpdatedAt", String(selectedStationState.updatedAt));
+  link.href = "../qgis2web_2026_11_25-05_28_55_194681/index.html?" + params.toString();
+}
+
+function updateCurrentStationUrl(feature) {
+  const properties = feature.properties || {};
+  const coordinates = coordinatesForStation(feature);
+  const params = new URLSearchParams(window.location.search);
+  params.set("stationId", String(properties.id));
+  params.set("stationCode", String(properties.kode || ""));
+  params.set("stationLat", coordinates[1].toFixed(7));
+  params.set("stationLng", coordinates[0].toFixed(7));
+  params.set("stationUpdatedAt", String(selectedStationState.updatedAt));
+  try {
+    window.history.replaceState(
+      window.history.state,
+      "",
+      window.location.pathname + "?" + params.toString() + window.location.hash
+    );
+  } catch (error) {
+    console.warn("URL state lokasi terpilih tidak dapat diperbarui.", error);
+  }
+}
+
+function saveSharedStationState(feature, updatedAt) {
+  const properties = feature.properties || {};
+  const coordinates = coordinatesForStation(feature);
+  const state = {
+    stationId: String(properties.id),
+    stationCode: String(properties.kode || ""),
+    stationLat: coordinates[1],
+    stationLng: coordinates[0],
+    updatedAt: updatedAt || Math.max(
+      Date.now(),
+      (Number(selectedStationState.updatedAt) || 0) + 1
+    )
+  };
+  try {
+    sessionStorage.setItem(selectedStationStorageKey, JSON.stringify(state));
+  } catch (error) {
+    console.warn("State lokasi terpilih tidak dapat disimpan ke session storage.", error);
+  }
+  selectedStationState = state;
+}
+
+function showFuelStationPopup(feature) {
+  const properties = feature.properties || {};
+  const status = String(properties.status_operasional || "Tidak ada data");
+  const statusClass = status === "Buka"
+    ? "fuel-status-open"
+    : status === "Segera buka"
+      ? "fuel-status-soon"
+      : status === "Tutup"
+        ? "fuel-status-closed"
+        : "fuel-status-other";
+  const fields = [
+    ["Jenis", properties.jenis],
+    ["Kode", properties.kode],
+    ["Alamat", properties.alamat],
+    ["Kecamatan", properties.kecamatan],
+    ["Kabupaten/Kota", properties.kab_kota],
+    ["Jam operasional", properties.jam_operasional || properties.jam_operas],
+    ["Status operasional", status],
+    ["Atribut administratif", properties.status]
+  ];
+  const rows = fields.map(([label, value]) =>
+    `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`
+  ).join("");
+
+  if (stationPopup) stationPopup.remove();
+  stationPopup = new maplibregl.Popup({
+    className: "fuel-station-popup",
+    closeButton: true,
+    closeOnClick: true,
+    maxWidth: "min(360px, calc(100vw - 24px))"
+  })
+    .setLngLat(coordinatesForStation(feature))
+    .setHTML(
+      `<div class="fuel-popup-card">
+        <h2>${escapeHtml(properties.nama)}</h2>
+        <dl>${rows}</dl>
+        <span class="fuel-popup-status ${statusClass}">${escapeHtml(status)}</span>
+      </div>`
+    )
+    .addTo(map);
+}
+
+function selectFuelStation(feature, moveCamera) {
+  if (!feature) return;
+  selectedFuelStation = feature;
+  const selectedSource = map.getSource("selectedFuelStation");
+  if (selectedSource) {
+    selectedSource.setData({
+      type: "FeatureCollection",
+      features: [feature]
+    });
+  }
+  const coordinates = coordinatesForStation(feature);
+  const code = String(feature.properties.kode || "");
+  stationFootprintCache.delete(code);
+  stationPlacementCache.delete(code);
+  if (moveCamera) {
+    map.easeTo({
+      center: coordinates,
+      zoom: Math.max(map.getZoom(), stationModelMinZoom),
+      duration: 500
+    });
+  }
+  saveSharedStationState(feature);
+  updateCurrentStationUrl(feature);
+  updateTwoDimensionalLink(feature);
+  showFuelStationPopup(feature);
+  requestStationFootprintData(feature);
+}
 
 function createFuelStationIcon(jenis, color) {
   const pertashop = jenis.toLowerCase().indexOf("pertashop") !== -1;
@@ -263,30 +1505,56 @@ function addFuelStationLayers() {
         ["get", "jenis"],
         "SPBU", [
           "match",
-          ["get", "status"],
-          ["Aktif", "Buka"], "fuel-spbu-open",
-          ["Tutup sementara", "Tutup"], "fuel-spbu-closed",
+          ["get", "status_operasional"],
+          "Buka", "fuel-spbu-open",
+          "Tutup", "fuel-spbu-closed",
           "Segera buka", "fuel-spbu-soon",
           "fuel-spbu-other"
         ],
         "Pertashop", [
           "match",
-          ["get", "status"],
-          ["Aktif", "Buka"], "fuel-pertashop-open",
-          ["Tutup sementara", "Tutup"], "fuel-pertashop-closed",
+          ["get", "status_operasional"],
+          "Buka", "fuel-pertashop-open",
+          "Tutup", "fuel-pertashop-closed",
           "Segera buka", "fuel-pertashop-soon",
           "fuel-pertashop-other"
         ],
         "fuel-spbu-other"
       ],
       "icon-size": ["interpolate", ["linear"], ["zoom"], 9, 0.82, 13, 0.88, 16, 1.0],
-      "icon-anchor": "center",
+      "icon-anchor": "bottom",
+      "icon-offset": [
+        "step",
+        ["zoom"],
+        ["literal", [0, 0]],
+        18.5,
+        ["literal", [0, -45]]
+      ],
       "icon-pitch-alignment": "viewport",
       "icon-rotation-alignment": "viewport",
       "icon-allow-overlap": true,
       "icon-ignore-placement": true
     }
   });
+
+  map.addSource("selectedFuelStation", {
+    type: "geojson",
+    data: selectedFuelStation
+      ? { type: "FeatureCollection", features: [selectedFuelStation] }
+      : { type: "FeatureCollection", features: [] }
+  });
+  map.addLayer({
+    id: "selected-fuel-station-highlight",
+    type: "circle",
+    source: "selectedFuelStation",
+    paint: {
+      "circle-radius": 0,
+      "circle-color": "#d8b975",
+      "circle-opacity": 0,
+      "circle-stroke-color": "#15364b",
+      "circle-stroke-width": 0
+    }
+  }, "fuel-station-icons");
 
   map.on("click", "fuel-station-clusters", function (event) {
     const feature = event.features && event.features[0];
@@ -305,42 +1573,7 @@ function addFuelStationLayers() {
   map.on("click", "fuel-station-icons", function (event) {
     const feature = event.features && event.features[0];
     if (!feature) return;
-
-    const properties = feature.properties || {};
-    const status = String(properties.status || "");
-    const normalizedStatus = status.toLowerCase();
-    const statusClass = normalizedStatus === "aktif" || normalizedStatus === "buka"
-      ? "fuel-status-open"
-      : normalizedStatus === "segera buka"
-        ? "fuel-status-soon"
-        : normalizedStatus.indexOf("tutup") !== -1
-          ? "fuel-status-closed"
-          : "fuel-status-other";
-    const fields = [
-      ["Jenis", properties.jenis],
-      ["Alamat", properties.alamat],
-      ["Kode", properties.kode],
-      ["Status", status]
-    ];
-    const rows = fields.map(([label, value]) =>
-      `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`
-    ).join("");
-
-    new maplibregl.Popup({
-      className: "fuel-station-popup",
-      closeButton: true,
-      closeOnClick: true,
-      maxWidth: "320px"
-    })
-      .setLngLat(feature.geometry.coordinates.slice())
-      .setHTML(
-        `<div class="fuel-popup-card">
-          <h2>${escapeHtml(properties.nama)}</h2>
-          <dl>${rows}</dl>
-          <span class="fuel-popup-status ${statusClass}">${escapeHtml(status)}</span>
-        </div>`
-      )
-      .addTo(map);
+    selectFuelStation(feature, true);
   });
 
   ["fuel-station-clusters", "fuel-station-icons"].forEach(function (layerId) {
@@ -370,6 +1603,17 @@ map.addControl(new maplibregl.ScaleControl({ maxWidth: 120, unit: "metric" }), "
 map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-right");
 
 map.once("load", function () {
+  map.addLayer(stationIdentityLayer, "administrative-boundary-casing");
+  updateVisibleStationModels();
+  if (selectedFuelStation) requestStationFootprintData(selectedFuelStation);
+  map.on("moveend", scheduleStationModelUpdate);
+  map.on("resize", scheduleStationModelUpdate);
+  map.on("sourcedata", function (event) {
+    if (event.sourceId === "osmBuildings" && event.isSourceLoaded) {
+      scheduleStationModelUpdate();
+    }
+  });
+
   const iconVariants = [
     ["fuel-spbu-open", "SPBU", "#15803d"],
     ["fuel-spbu-closed", "SPBU", "#b91c1c"],
@@ -385,6 +1629,16 @@ map.once("load", function () {
     return loadFuelStationIcon(variant[0], createFuelStationIcon(variant[1], variant[2]));
   })).then(function () {
     addFuelStationLayers();
+    window.setInterval(refreshOperationalFuelStations, 60 * 1000);
+    if (selectedFuelStation) {
+      saveSharedStationState(
+        selectedFuelStation,
+        Number(selectedStationState.updatedAt) || Date.now()
+      );
+      updateCurrentStationUrl(selectedFuelStation);
+      updateTwoDimensionalLink(selectedFuelStation);
+      showFuelStationPopup(selectedFuelStation);
+    }
     statusMessage.hidden = true;
   }).catch(function (error) {
     statusMessage.textContent = "Ikon SPBU/Pertashop gagal dimuat.";

@@ -11,6 +11,7 @@
   <script defer src="../qgis2web_2026_11_25-05_28_55_194681/data/Bataswilayah_2.js"></script>
   <script defer src="../qgis2web_2026_11_25-05_28_55_194681/data/BatasKecamatan_3.js"></script>
   <script defer src="../qgis2web_2026_11_25-05_28_55_194681/data/SPBUdanPertashop_6.js"></script>
+  <script defer src="../operational-status.js"></script>
   <script defer src="map3d.js"></script>
 </head>
 <body>
@@ -20,7 +21,7 @@
     <header class="map-header">
       <div class="brand-mark" aria-hidden="true">BB</div>
       <div class="heading-copy">
-        <p class="eyebrow">BANJAR BAKULA <span>HERITAGE BLUE</span></p>
+        <p class="eyebrow">BANJAR BAKULA</p>
         <h1>Visualisasi 3D Banjar Bakula</h1>
         <p class="subtitle">Jelajahi kawasan Banjar Bakula dari berbagai sudut pandang.</p>
       </div>
@@ -31,8 +32,15 @@
     </header>
 
     <div id="map-status" class="map-status" role="status">Memuat peta Banjar Bakula...</div>
-    <div class="map-data-note" role="note">OpenMapTiles dapat mengisi 5 m sebagai nilai bawaan saat tinggi/level tidak tersedia. Pada kondisi itu, tinggi bangunan adalah estimasi visual, bukan tinggi aktual.</div>
+    <div class="map-data-note" role="note">Model SPBU, Pertashop, dan tinggi bangunan merupakan ilustrasi visual, bukan rekonstruksi aktual.</div>
     <div class="map-hint">Scroll untuk zoom <span aria-hidden="true">·</span> Seret untuk menggeser <span aria-hidden="true">·</span> Ctrl+seret untuk memutar atau memiringkan</div>
+    <details class="map-info">
+      <summary aria-label="Informasi teknis visualisasi 3D" title="Informasi teknis">i</summary>
+      <div class="map-info-panel">
+        <p>Seluruh SPBU dan Pertashop menggunakan model 3D ilustratif. Posisi model menyesuaikan footprint bangunan OSM yang tersedia; hanya bangunan yang bertabrakan dengan model yang disembunyikan. Jalan dan sungai tetap berasal dari basemap.</p>
+        <p>Jika footprint bangunan tidak tersedia pada tile peta yang termuat, model memakai penempatan ilustratif dengan orientasi mengikuti jalan terdekat bila tersedia. Bangunan tanpa data tinggi memakai estimasi visual.</p>
+      </div>
+    </details>
   </main>
 </body>
 </html>
