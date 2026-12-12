@@ -85,6 +85,10 @@ const stationFootprintCache = new Map();
 const stationPlacementCache = new Map();
 const stationModelMinZoom = 18.5;
 const selectedStationModelMinZoom = 14;
+const desktopOverviewMinZoom = 8.5;
+const mobileOverviewMinZoom = 7.8;
+const overviewMinZoomForViewport = () =>
+  window.innerWidth <= 760 ? mobileOverviewMinZoom : desktopOverviewMinZoom;
 const queryStationState = {
   stationId: requestedStationId,
   stationCode: requestedStationCode,
@@ -299,6 +303,7 @@ const map = new maplibregl.Map({
   bearing: -18,
   pitch: 52,
   maxPitch: 75,
+  minZoom: overviewMinZoomForViewport(),
   maxZoom: 20,
   renderWorldCopies: false,
   attributionControl: false
@@ -1590,6 +1595,10 @@ map.scrollZoom.enable();
 map.dragRotate.enable();
 map.touchZoomRotate.enable();
 map.touchPitch.enable();
+
+window.addEventListener("resize", function () {
+  map.setMinZoom(overviewMinZoomForViewport());
+});
 
 map.addControl(
   new maplibregl.NavigationControl({

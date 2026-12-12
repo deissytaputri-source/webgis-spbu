@@ -54,9 +54,10 @@
         <script src="data/JalanUtama_5.js"></script>
         <script src="data/SPBUdanPertashop_6.js"></script>
         <script>
+        var initialBounds = [[-4.011827033272419,114.1113415879369],[-2.9081651484361637,115.55043012404691]];
         var map = L.map('map', {
             zoomControl:false, maxZoom:28, minZoom:1
-        }).fitBounds([[-4.011827033272419,114.1113415879369],[-2.9081651484361637,115.55043012404691]]);
+        }).fitBounds(initialBounds);
         var hash = new L.Hash(map);
         map.attributionControl.setPrefix('<a href="https://github.com/qgis2web/qgis2web" target="_blank">qgis2web</a> &middot; <a href="https://leafletjs.com" title="A JS library for interactive maps">Leaflet</a> &middot; <a href="https://qgis.org">QGIS</a>');
         var autolinker = new Autolinker({truncate: {length: 30, location: 'smart'}});
@@ -131,6 +132,25 @@
         var zoomControl = L.control.zoom({
             position: 'topleft'
         }).addTo(map);
+        var resetViewControl = L.Control.extend({
+            options: {
+                position: 'topright'
+            },
+            onAdd: function() {
+                var container = L.DomUtil.create('div', 'leaflet-bar leaflet-control reset-view-control');
+                var button = L.DomUtil.create('a', 'fas fa-home', container);
+                button.href = '#';
+                button.title = 'Kembali ke peta Banjar Bakula';
+                button.setAttribute('aria-label', 'Kembali ke peta Banjar Bakula');
+                L.DomEvent.disableClickPropagation(container);
+                L.DomEvent.on(button, 'click', function(event) {
+                    L.DomEvent.preventDefault(event);
+                    map.fitBounds(initialBounds);
+                });
+                return container;
+            }
+        });
+        new resetViewControl().addTo(map);
         L.control.locate({locateOptions: {maxZoom: 19}}).addTo(map);
         var measureControl = new L.Control.Measure({
             position: 'topleft',
@@ -1040,9 +1060,23 @@
               addLabel(layer, i);
               i++;
         });
+        var i = 0;
+        layer_BatasKecamatan_3.eachLayer(function(layer) {
+            var context = {
+                feature: layer.feature,
+                variables: {}
+            };
+            layer.bindTooltip((layer.feature.properties['NAME_3'] !== null?String('<div style="color: #323232; font-size: 8pt; font-weight: bold; font-family: \'Open Sans\', sans-serif;">' + namaTampilanWilayah(layer.feature.properties['NAME_3'])).replace(/\\n/g, '<br>') + '</div>':''), {permanent: true, offset: [-0, -16], className: 'css_BatasKecamatan_3'});
+            labels.push(layer);
+            totalMarkers += 1;
+              layer.added = true;
+              addLabel(layer, i);
+              i++;
+        });
         function perbaruiLabelWilayah() {
             var skala = Math.max(0.65, Math.min(1, 0.65 + (map.getZoom() - 1) * 0.05));
             map.getContainer().style.setProperty("--area-label-scale", skala.toFixed(2));
+            map.getContainer().classList.toggle("map-kecamatan-labels-hidden", map.getZoom() < 13);
             resetLabels([layer_Persenluarjangkauanperkecamatan_0,layer_Persenluarjangkauanperdaerah_1,layer_Bataswilayah_2,layer_BatasKecamatan_3]);
         }
         perbaruiLabelWilayah();
