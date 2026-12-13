@@ -258,7 +258,7 @@ const heritageBlueStyle = {
       source: "administrativeBoundaries",
       paint: {
         "line-color": "#f8f5ec",
-        "line-width": ["interpolate", ["linear"], ["zoom"], 7, 2.2, 12, 3, 16, 3.8],
+        "line-width": ["interpolate", ["linear"], ["zoom"], 7, 3.6, 12, 4, 16, 4.5],
         "line-opacity": 0.9
       }
     },
@@ -268,6 +268,7 @@ const heritageBlueStyle = {
       source: "subdistrictBoundaries",
       minzoom: 13,
       layout: {
+        "visibility": "none",
         "line-cap": "round",
         "line-join": "round"
       },
@@ -287,9 +288,9 @@ const heritageBlueStyle = {
         "line-join": "round"
       },
       paint: {
-        "line-color": "#416978",
-        "line-width": ["interpolate", ["linear"], ["zoom"], 7, 0.9, 12, 1.25, 16, 1.65],
-        "line-opacity": 0.92
+        "line-color": "#353535",
+        "line-width": ["interpolate", ["linear"], ["zoom"], 7, 2.2, 12, 2.5, 16, 3.0],
+        "line-opacity": 1
       }
     }
   ]
@@ -1608,6 +1609,45 @@ map.addControl(
   }),
   "top-right"
 );
+// Kontrol reset kamera: geometri wilayah asli, tanpa mengubah pilihan fasilitas.
+const overviewBounds = new maplibregl.LngLatBounds();
+function extendOverviewCoordinates(coords) {
+  if (!Array.isArray(coords)) return;
+  if (typeof coords[0] === "number" && typeof coords[1] === "number") {
+    overviewBounds.extend([coords[0], coords[1]]);
+  } else coords.forEach(extendOverviewCoordinates);
+}
+administrativeBoundaries.features.forEach(function(feature) {
+  if (feature.geometry) extendOverviewCoordinates(feature.geometry.coordinates);
+});
+class BanjarHomeControl {
+  onAdd(mapInstance) {
+    this.container = document.createElement("div");
+    this.container.className = "maplibregl-ctrl maplibregl-ctrl-group";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.title = "Kembali ke Banjar Bakula";
+    button.setAttribute("aria-label", button.title);
+    button.innerHTML = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#15364b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-7 9 7v10h-6v-6H9v6H3z"/></svg>';
+    button.style.display = "grid";
+    button.style.placeItems = "center";
+    button.addEventListener("click", function() {
+      if (stationPopup) stationPopup.remove();
+      mapInstance.stop();
+      const padding = window.innerWidth <= 760 ? 26 : 65;
+      if (!overviewBounds.isEmpty()) {
+        mapInstance.fitBounds(overviewBounds, {padding:padding, bearing:0, pitch:0, duration:800});
+      } else {
+        mapInstance.easeTo({center:[114.71,-3.38], zoom:overviewMinZoomForViewport(), bearing:0, pitch:0, duration:800});
+      }
+    });
+    this.container.appendChild(button);
+    return this.container;
+  }
+  onRemove() { if (this.container) this.container.remove(); }
+}
+map.addControl(new BanjarHomeControl(), "top-right");
+
 map.addControl(new maplibregl.ScaleControl({ maxWidth: 120, unit: "metric" }), "bottom-left");
 map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-right");
 

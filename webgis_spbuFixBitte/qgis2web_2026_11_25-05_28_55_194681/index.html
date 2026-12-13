@@ -29,6 +29,9 @@
         .leaflet-control-layers img[src*="SPBUdanPertashop_6_"] {
             filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 1px 2px rgba(15,41,46,.65));
         }
+                .leaflet-pane.leaflet-pane canvas { touch-action: none; }
+        .leaflet-pane.passive-map-pane, .leaflet-pane.passive-map-pane canvas,
+        .leaflet-pane.passive-map-pane svg, .leaflet-pane.passive-map-pane path { pointer-events: none !important; }
         </style>
         <title>WebGIS SPBU &amp; Pertashop Banjar Bakula</title>
     </head>
@@ -53,12 +56,13 @@
         <script src="data/Buffer3km_4.js"></script>
         <script src="data/JalanUtama_5.js"></script>
         <script src="data/SPBUdanPertashop_6.js"></script>
+        <script src="data/Luar_Jangkauan_Wilayah_0.js"></script>
         <script>
         var initialBounds = [[-4.011827033272419,114.1113415879369],[-2.9081651484361637,115.55043012404691]];
         var map = L.map('map', {
             zoomControl:false, maxZoom:28, minZoom:1, preferCanvas:true
         }).fitBounds(initialBounds);
-        var boundaryCanvasRenderer = L.canvas({padding: 0.5});
+        var boundaryCanvasRenderer = L.canvas({padding: 0.5, pane: "pane_Bataswilayah_2"});
         var hash = new L.Hash(map);
         map.attributionControl.setPrefix('<a href="https://github.com/qgis2web/qgis2web" target="_blank">qgis2web</a> &middot; <a href="https://leafletjs.com" title="A JS library for interactive maps">Leaflet</a> &middot; <a href="https://qgis.org">QGIS</a>');
         var autolinker = new Autolinker({truncate: {length: 30, location: 'smart'}});
@@ -154,7 +158,7 @@
         new resetViewControl().addTo(map);
         L.control.locate({locateOptions: {maxZoom: 19}}).addTo(map);
         var measureControl = new L.Control.Measure({
-            position: 'topleft',
+            position: 'bottomright',
             primaryLengthUnit: 'meters',
             secondaryLengthUnit: 'kilometers',
             primaryAreaUnit: 'sqmeters',
@@ -232,63 +236,29 @@
 			});
 			layer.bindPopup(content, { maxHeight: 400 });
         }
-
         function style_Persenluarjangkauanperkecamatan_0_0(feature) {
-            if (feature.properties['Persen_Luar'] >= 0.000000 && feature.properties['Persen_Luar'] <= 20.000000 ) {
-                return {
+            var v = Number(feature.properties['Persen_Luar']);
+            var fill = '#FCE5EF';
+            if (v > 80.000000) fill = '#A32669';
+            else if (v > 60.000000) fill = '#CE4C91';
+            else if (v > 40.000000) fill = '#E582B3';
+            else if (v > 20.000000) fill = '#F3B6D3';
+            return {
                 pane: 'pane_Persenluarjangkauanperkecamatan_0',
-                stroke: false, 
+                stroke: false,
+                color: v > 60 ? "#FFFFFF" : "#57505A", weight: 0.8, opacity: 1, smoothFactor: 0,
                 fill: true,
                 fillOpacity: 1,
-                fillColor: 'rgba(111,20,64,1.0)',
+                fillColor: fill,
                 interactive: true,
-            }
-            }
-            if (feature.properties['Persen_Luar'] >= 20.000000 && feature.properties['Persen_Luar'] <= 40.000000 ) {
-                return {
-                pane: 'pane_Persenluarjangkauanperkecamatan_0',
-                stroke: false, 
-                fill: true,
-                fillOpacity: 1,
-                fillColor: 'rgba(168,34,104,1.0)',
-                interactive: true,
-            }
-            }
-            if (feature.properties['Persen_Luar'] >= 40.000000 && feature.properties['Persen_Luar'] <= 60.000000 ) {
-                return {
-                pane: 'pane_Persenluarjangkauanperkecamatan_0',
-                stroke: false, 
-                fill: true,
-                fillOpacity: 1,
-                fillColor: 'rgba(199,101,159,1.0)',
-                interactive: true,
-            }
-            }
-            if (feature.properties['Persen_Luar'] >= 60.000000 && feature.properties['Persen_Luar'] <= 80.000000 ) {
-                return {
-                pane: 'pane_Persenluarjangkauanperkecamatan_0',
-                stroke: false, 
-                fill: true,
-                fillOpacity: 1,
-                fillColor: 'rgba(224,167,207,1.0)',
-                interactive: true,
-            }
-            }
-            if (feature.properties['Persen_Luar'] >= 80.000000 && feature.properties['Persen_Luar'] <= 100.000000 ) {
-                return {
-                pane: 'pane_Persenluarjangkauanperkecamatan_0',
-                stroke: false, 
-                fill: true,
-                fillOpacity: 1,
-                fillColor: 'rgba(245,217,231,1.0)',
-                interactive: true,
-            }
             }
         }
         map.createPane('pane_Persenluarjangkauanperkecamatan_0');
         map.getPane('pane_Persenluarjangkauanperkecamatan_0').style.zIndex = 400;
         map.getPane('pane_Persenluarjangkauanperkecamatan_0').style['mix-blend-mode'] = 'normal';
         var layer_Persenluarjangkauanperkecamatan_0 = new L.geoJson(json_Persenluarjangkauanperkecamatan_0, {
+            smoothFactor: 0,
+            renderer: L.svg({pane: 'pane_Persenluarjangkauanperkecamatan_0', padding: 0.5}),
             attribution: '',
             interactive: true,
             dataVar: 'json_Persenluarjangkauanperkecamatan_0',
@@ -374,63 +344,29 @@
 			});
 			layer.bindPopup(content, { maxHeight: 400 });
         }
-
         function style_Persenluarjangkauanperdaerah_1_0(feature) {
-            if (feature.properties['Persen_Luar'] >= 0.000000 && feature.properties['Persen_Luar'] <= 20.000000 ) {
-                return {
+            var v = Number(feature.properties['Persen_Luar']);
+            var fill = '#FCE5EF';
+            if (v > 80.000000) fill = '#A32669';
+            else if (v > 60.000000) fill = '#CE4C91';
+            else if (v > 40.000000) fill = '#E582B3';
+            else if (v > 20.000000) fill = '#F3B6D3';
+            return {
                 pane: 'pane_Persenluarjangkauanperdaerah_1',
-                stroke: false, 
+                stroke: true,
+                color: v > 60 ? "#FFFFFF" : "#57505A", weight: 0.8, opacity: 1, smoothFactor: 0,
                 fill: true,
                 fillOpacity: 1,
-                fillColor: 'rgba(111,20,64,1.0)',
+                fillColor: fill,
                 interactive: true,
-            }
-            }
-            if (feature.properties['Persen_Luar'] >= 20.000000 && feature.properties['Persen_Luar'] <= 40.000000 ) {
-                return {
-                pane: 'pane_Persenluarjangkauanperdaerah_1',
-                stroke: false, 
-                fill: true,
-                fillOpacity: 1,
-                fillColor: 'rgba(168,34,104,1.0)',
-                interactive: true,
-            }
-            }
-            if (feature.properties['Persen_Luar'] >= 40.000000 && feature.properties['Persen_Luar'] <= 60.000000 ) {
-                return {
-                pane: 'pane_Persenluarjangkauanperdaerah_1',
-                stroke: false, 
-                fill: true,
-                fillOpacity: 1,
-                fillColor: 'rgba(199,101,159,1.0)',
-                interactive: true,
-            }
-            }
-            if (feature.properties['Persen_Luar'] >= 60.000000 && feature.properties['Persen_Luar'] <= 80.000000 ) {
-                return {
-                pane: 'pane_Persenluarjangkauanperdaerah_1',
-                stroke: false, 
-                fill: true,
-                fillOpacity: 1,
-                fillColor: 'rgba(224,167,207,1.0)',
-                interactive: true,
-            }
-            }
-            if (feature.properties['Persen_Luar'] >= 80.000000 && feature.properties['Persen_Luar'] <= 100.000000 ) {
-                return {
-                pane: 'pane_Persenluarjangkauanperdaerah_1',
-                stroke: false, 
-                fill: true,
-                fillOpacity: 1,
-                fillColor: 'rgba(245,217,231,1.0)',
-                interactive: true,
-            }
             }
         }
         map.createPane('pane_Persenluarjangkauanperdaerah_1');
         map.getPane('pane_Persenluarjangkauanperdaerah_1').style.zIndex = 401;
         map.getPane('pane_Persenluarjangkauanperdaerah_1').style['mix-blend-mode'] = 'normal';
         var layer_Persenluarjangkauanperdaerah_1 = new L.geoJson(json_Persenluarjangkauanperdaerah_1, {
+            smoothFactor: 0,
+            renderer: L.svg({pane: 'pane_Persenluarjangkauanperdaerah_1', padding: 0.5}),
             attribution: '',
             interactive: true,
             dataVar: 'json_Persenluarjangkauanperdaerah_1',
@@ -524,20 +460,23 @@
                 fill: true,
                 fillOpacity: 1,
                 fillColor: 'rgba(205,255,146,0.0)',
-                interactive: true,
+                interactive: false,
             }
         }
         map.createPane('pane_Bataswilayah_2');
-        map.getPane('pane_Bataswilayah_2').style.zIndex = 404;
+        map.getPane('pane_Bataswilayah_2').style.pointerEvents = 'none';
+        map.getPane('pane_Bataswilayah_2').classList.add('passive-map-pane');
+        map.getPane('pane_Bataswilayah_2').style.zIndex = 420;
         map.getPane('pane_Bataswilayah_2').style['mix-blend-mode'] = 'normal';
         var layer_Bataswilayah_2 = new L.geoJson(json_Bataswilayah_2, {
             attribution: '',
-            interactive: true,
-            renderer: boundaryCanvasRenderer,
+            interactive: false,
+            smoothFactor: 0,
+            renderer: L.canvas({padding: 0.5, pane: "pane_Bataswilayah_2"}),
             dataVar: 'json_Bataswilayah_2',
             layerName: 'layer_Bataswilayah_2',
             pane: 'pane_Bataswilayah_2',
-            onEachFeature: pop_Bataswilayah_2,
+            
             style: style_Bataswilayah_2_0,
         });
         bounds_group.addLayer(layer_Bataswilayah_2);
@@ -619,29 +558,32 @@
         function style_BatasKecamatan_3_0(feature) {
             return {
                 pane: 'pane_BatasKecamatan_3',
-                opacity: 0.72,
-                color: warnaGarisBatas(feature),
+                opacity: 0.78,
+                color: '#f8fafc',
                 dashArray: '',
                 lineCap: 'round',
                 lineJoin: 'round',
-                weight: 0.8,
+                weight: 0.95,
                 fill: true,
                 fillOpacity: 1,
                 fillColor: 'rgba(205,255,146,0.0)',
-                interactive: true,
+                interactive: false,
             }
         }
         map.createPane('pane_BatasKecamatan_3');
-        map.getPane('pane_BatasKecamatan_3').style.zIndex = 403;
+        map.getPane('pane_BatasKecamatan_3').style.pointerEvents = 'none';
+        map.getPane('pane_BatasKecamatan_3').classList.add('passive-map-pane');
+        map.getPane('pane_BatasKecamatan_3').style.zIndex = 419;
         map.getPane('pane_BatasKecamatan_3').style['mix-blend-mode'] = 'normal';
         var layer_BatasKecamatan_3 = new L.geoJson(json_BatasKecamatan_3, {
             attribution: '',
-            interactive: true,
-            renderer: boundaryCanvasRenderer,
+            interactive: false,
+            smoothFactor: 0,
+            renderer: L.canvas({padding: 0.5, pane: "pane_BatasKecamatan_3"}),
             dataVar: 'json_BatasKecamatan_3',
             layerName: 'layer_BatasKecamatan_3',
             pane: 'pane_BatasKecamatan_3',
-            onEachFeature: pop_BatasKecamatan_3,
+            
             style: style_BatasKecamatan_3_0,
         });
         bounds_group.addLayer(layer_BatasKecamatan_3);
@@ -703,19 +645,22 @@
                 fill: true,
                 fillOpacity: 0.7,
                 fillColor: 'rgba(101,255,222,1.0)',
-                interactive: true,
+                interactive: false,
             }
         }
         map.createPane('pane_Buffer3km_4');
+        map.getPane('pane_Buffer3km_4').style.pointerEvents = 'none';
+        map.getPane('pane_Buffer3km_4').classList.add('passive-map-pane');
         map.getPane('pane_Buffer3km_4').style.zIndex = 404;
         map.getPane('pane_Buffer3km_4').style['mix-blend-mode'] = 'normal';
         var layer_Buffer3km_4 = new L.geoJson(json_Buffer3km_4, {
+            smoothFactor: 0, renderer: L.canvas({pane:"pane_Buffer3km_4",padding:0.5}),
             attribution: '',
-            interactive: true,
+            interactive: false,
             dataVar: 'json_Buffer3km_4',
             layerName: 'layer_Buffer3km_4',
             pane: 'pane_Buffer3km_4',
-            onEachFeature: pop_Buffer3km_4,
+            
             style: style_Buffer3km_4_0,
         });
         bounds_group.addLayer(layer_Buffer3km_4);
@@ -761,10 +706,12 @@
             }
         }
         map.createPane('pane_JalanUtama_5');
-        map.getPane('pane_JalanUtama_5').style.zIndex = 405;
-        map.getPane('pane_JalanUtama_5').classList.add('road-network-pane');
+        map.getPane('pane_JalanUtama_5').style.zIndex = 430;
+        map.getPane('pane_JalanUtama_5').classList.add('road-network-pane', 'passive-map-pane');
         map.getPane('pane_JalanUtama_5').style['mix-blend-mode'] = 'normal';
         var layer_JalanUtama_5 = new L.geoJson(json_JalanUtama_5, {
+            smoothFactor: 0,
+            renderer: L.svg({pane: "pane_JalanUtama_5", padding: 0.5}),
             attribution: '',
             interactive: true,
             dataVar: 'json_JalanUtama_5',
@@ -853,7 +800,7 @@
             }
         }
         map.createPane('pane_SPBUdanPertashop_6');
-        map.getPane('pane_SPBUdanPertashop_6').style.zIndex = 406;
+        map.getPane('pane_SPBUdanPertashop_6').style.zIndex = 640;
         map.getPane('pane_SPBUdanPertashop_6').style['mix-blend-mode'] = 'normal';
         var layer_SPBUdanPertashop_6 = new L.geoJson(json_SPBUdanPertashop_6, {
             attribution: '',
@@ -928,7 +875,7 @@
                 : "";
             return '<div style="color: #323232; font-size: 8pt; font-family: \'Open Sans\', sans-serif;">' +
                 '<strong class="analysis-label-name">' + namaLabel + '</strong>' +
-                (persenLabel ? '<br><span class="analysis-label-percent">' + persenLabel + '</span>' : '') +
+                (persenLabel ? '<span class="analysis-label-percent">' + persenLabel + '</span>' : '') +
                 '</div>';
         }
         function namaTampilanWilayah(nama) {
@@ -1077,10 +1024,14 @@
               i++;
         });
         function perbaruiLabelWilayah() {
-            var skala = Math.max(0.65, Math.min(1, 0.65 + (map.getZoom() - 1) * 0.05));
-            map.getContainer().style.setProperty("--area-label-scale", skala.toFixed(2));
-            map.getContainer().classList.toggle("map-kecamatan-labels-hidden", map.getZoom() < 13);
-            resetLabels([layer_Persenluarjangkauanperkecamatan_0,layer_Persenluarjangkauanperdaerah_1,layer_Bataswilayah_2,layer_BatasKecamatan_3]);
+            var zoom = map.getZoom();
+            var skala = Math.max(0.95, Math.min(1.85, 0.95 + (zoom - 10) * 0.10));
+            map.getContainer().style.setProperty("--area-label-size", (zoom <= 10 ? 12 : zoom <= 12 ? 16 : zoom <= 14 ? 20 : 24) + "px");
+            map.getContainer().classList.toggle("map-kecamatan-labels-hidden", zoom < 12);
+            if (typeof resetLabels === "function") {
+                cancelAnimationFrame(perbaruiLabelWilayah.frame);
+                perbaruiLabelWilayah.frame = requestAnimationFrame(function(){ resetLabels([layer_Persenluarjangkauanperkecamatan_0,layer_Persenluarjangkauanperdaerah_1,layer_Bataswilayah_2,layer_BatasKecamatan_3].filter(function(l){return map.hasLayer(l);})); });
+            }
         }
         perbaruiLabelWilayah();
         map.on("zoomend", perbaruiLabelWilayah);
@@ -1088,6 +1039,16 @@
         map.on("resize", perbaruiLabelWilayah);
         map.on("layeradd", perbaruiLabelWilayah);
         map.on("layerremove", perbaruiLabelWilayah);
+        map.createPane('pane_Luar_Jangkauan_Wilayah_0');
+        map.getPane('pane_Luar_Jangkauan_Wilayah_0').style.zIndex = 410;
+        map.getPane('pane_Luar_Jangkauan_Wilayah_0').classList.add('passive-map-pane');
+        var dataLuarTersedia = typeof json_Luar_Jangkauan_Wilayah_0 !== "undefined" && Array.isArray(json_Luar_Jangkauan_Wilayah_0.features);
+        var layer_Luar_Jangkauan_Wilayah_0 = L.geoJSON(dataLuarTersedia ? json_Luar_Jangkauan_Wilayah_0 : null, {
+            smoothFactor: 0,
+            renderer: L.svg({pane: 'pane_Luar_Jangkauan_Wilayah_0', padding: 0.5}),
+            pane: 'pane_Luar_Jangkauan_Wilayah_0',
+            interactive: false, style: {color:'#B66B31', weight:1, fillColor:'#E9A86C', fillOpacity:1, interactive:false}
+        });
         </script>
         <script src="../operational-status.js"></script>
         <script src="status.js"></script>

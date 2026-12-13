@@ -290,19 +290,13 @@ function mulai() {
   .map-mode-tanpa-nama-wilayah .css_Bataswilayah_2 { display: none !important; }
   .map-mode-keterjangkauan .css_Bataswilayah_2 { display: none !important; }
   .map-mode-keterjangkauan .css_BatasKecamatan_3 { display: none !important; }
-  .css_Persenluarjangkauanperkecamatan_0, .css_Persenluarjangkauanperdaerah_1 {
-    white-space: normal !important; text-align: center; line-height: 1.2;
-    -webkit-text-stroke: .75px #fff; paint-order: stroke fill;
-    text-shadow: -1px -1px 0 #fff, -1px 0 0 #fff, -1px 1px 0 #fff,
-      0 -1px 0 #fff, 0 1px 0 #fff, 1px -1px 0 #fff, 1px 0 0 #fff,
-      1px 1px 0 #fff, 0 0 3px rgba(255,255,255,.95); }
-  .css_Persenluarjangkauanperkecamatan_0 > div {
-    font-size: calc(10pt * var(--area-label-scale, 1)) !important; }
-  .css_Persenluarjangkauanperdaerah_1 > div {
-    font-size: calc(8pt * var(--area-label-scale, 1)) !important; }
-  .map-kecamatan-labels-hidden .css_BatasKecamatan_3 { display: none !important; }
-  .analysis-label-name, .analysis-label-percent {
-    white-space: nowrap; }
+  .css_Persenluarjangkauanperkecamatan_0, .css_Persenluarjangkauanperdaerah_1 { text-align:center; line-height:1.12; pointer-events:none !important; background:transparent !important; border:0 !important; box-shadow:none !important; text-shadow:none !important; -webkit-text-stroke:0 !important; }
+  .css_Persenluarjangkauanperkecamatan_0 > div, .css_Persenluarjangkauanperdaerah_1 > div { font-family:Arial,sans-serif !important; font-size:var(--area-label-size,16px) !important; font-weight:900 !important; color:#15151a; text-shadow:.65px 0 #fff,-.65px 0 #fff,0 .65px #fff,0 -.65px #fff; -webkit-text-stroke:0 !important; }
+  .css_Persenluarjangkauanperkecamatan_0 > div.dark-area, .css_Persenluarjangkauanperdaerah_1 > div.dark-area { color:#fff !important; text-shadow:1px 0 #57203d,-1px 0 #57203d,0 1px #57203d,0 -1px #57203d; }
+  .css_Bataswilayah_2, .css_BatasKecamatan_3 { pointer-events:none !important; }
+  .css_Bataswilayah_2 > div, .css_BatasKecamatan_3 > div { color:#111827 !important; font-weight:900 !important; font-size:var(--area-label-size,16px) !important; -webkit-text-stroke:0 !important; text-shadow:.65px 0 #fff,-.65px 0 #fff,0 .65px #fff,0 -.65px #fff !important; }
+  .map-kecamatan-labels-hidden .css_BatasKecamatan_3 { display:none !important; }
+  .analysis-label-name,.analysis-label-percent { white-space:nowrap; display:block; font-weight:900; }
   .mode-trigger { width: 100%; display: flex; align-items: center; gap: 10px; padding: 12px 14px;
     border: 0; background: transparent; color: ${C.dark}; font-size: 13px; font-weight: 800;
     text-align: left; cursor: pointer; }
@@ -1011,131 +1005,6 @@ function mulai() {
         else kosong++;
       });
 
-      var judul = "Total";
-      html += '<div class="stats">' +
-        kotakStat(hasil.length, judul, "#94A3B8", "#0F292E") +
-        kotakStat(buka, "Buka", "#059669", "#059669") +
-        kotakStat(tutup, "Tutup", "#DC2626", "#DC2626") +
-      '</div>';
-
-      var ket = [];
-      if (namaJenis()) ket.push(namaJenis());
-      if (filter.daerah) ket.push(esc(filter.daerah));
-      if (filter.teks) ket.push('pencarian \u201c' + esc(filter.teks) + '\u201d');
-      if (kosong) ket.push(kosong + " tanpa data jam");
-      if (ket.length) {
-        html += '<div class="ctx"><span>' + ket.join(" \u00b7 ") + '</span>' +
-          (aktif ? '<button class="reset-mini" data-reset="1">Reset filter</button>' : '') + '</div>';
-      }
-    } else {
-      // filter status dipilih (Buka / Tutup / 24 jam): tampilkan ringkasan hasil
-      var dasar = daftarTitik.filter(cocokTanpaStatus);
-      var kata = namaJenis() || "titik";
-      var judulKata = namaJenis() || "Titik";
-      var warna = WARNA_STATUS[filter.status];
-      var persen = dasar.length ? Math.round(hasil.length / dasar.length * 100) : 0;
-      var teksBawah = dasar.length
-        ? persen + "% dari total " + dasar.length + " " + kata +
-          (filter.daerah ? " di " + esc(filter.daerah) : "") +
-          (filter.teks ? ' untuk pencarian \u201c' + esc(filter.teks) + '\u201d' : "")
-        : "Tidak ada titik yang cocok dengan filter ini";
-
-      html = '<div class="hero" style="--w:' + warna + '">' +
-        '<div class="atas"><b>' + hasil.length + '</b><span>' + judulKata + ' ' + LABEL_STATUS[filter.status] + '</span></div>' +
-        '<div class="bar"><i style="width:' + persen + '%"></i></div>' +
-        '<div class="bawah"><span>' + teksBawah + '</span>' +
-        '<button class="reset-mini" data-reset="1">Reset filter</button></div>' +
-      '</div>';
-    }
-
-    box.innerHTML = html;
-  }
-
-  // tombol "Reset filter"
-  document.getElementById("statsBox").addEventListener("click", function (e) {
-    if (e.target.closest("[data-reset]")) {
-      resetFilter();
-      terapkanFilter();
-    }
-  });
-
-    // ---------- STATISTIK DINAMIS (mengikuti filter aktif) ----------
-  var cssStat = document.createElement("style");
-  cssStat.innerHTML = `
-  .ctx { display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    margin: -6px 2px 16px; font-size: 11.5px; color: #64748b; font-weight: 500; line-height: 1.4; }
-  .reset-mini { flex-shrink: 0; border: 1px solid rgba(5,150,105,.3); background: #ECFDF5; color: #047857;
-    font-size: 11px; font-weight: 700; padding: 4px 11px; border-radius: 999px; cursor: pointer;
-    transition: background .15s; }
-  .reset-mini:hover { background: #D1FAE5; }
-  .hero { margin: 16px 2px; padding: 14px 14px 12px; border-radius: 16px; background: #fff;
-    border: 1px solid rgba(15,41,46,.06); box-shadow: 0 1px 2px rgba(15,41,46,.04); }
-  .hero .atas { display: flex; align-items: baseline; gap: 8px; }
-  .hero .atas b { font-size: 34px; font-weight: 800; line-height: 1; letter-spacing: -.02em; color: var(--w); }
-  .hero .atas span { font-size: 14px; font-weight: 700; color: #0F292E; }
-  .hero .bar { height: 6px; border-radius: 6px; background: #E2E8F0; margin: 12px 0 8px; overflow: hidden; }
-  .hero .bar i { display: block; height: 100%; border-radius: 6px; background: var(--w); transition: width .3s; }
-  .hero .bawah { display: flex; justify-content: space-between; align-items: center; gap: 8px;
-    font-size: 11.5px; color: #64748b; font-weight: 500; line-height: 1.4; }
-  `;
-  document.head.appendChild(cssStat);
-
-  var LABEL_STATUS = { buka: "Buka", tutup: "Tutup", "24jam": "24 Jam" };
-  var WARNA_STATUS = { buka: "#059669", tutup: "#DC2626", "24jam": "#0F766E" };
-
-  function namaJenis() {
-    if (filter.jenis === "spbu") return "SPBU";
-    if (filter.jenis === "pertashop") return "Pertashop";
-    return "";
-  }
-
-  // sama seperti lolos(), tapi tanpa filter status (untuk pembanding persentase)
-  function cocokTanpaStatus(t) {
-    if (filter.jenis !== "semua" && t.jenis.toLowerCase().indexOf(filter.jenis) === -1) return false;
-    if (filter.daerah && t.kab !== filter.daerah) return false;
-    if (filter.teks && t.teks.indexOf(filter.teks) === -1) return false;
-    return true;
-  }
-
-  function kotakStat(angka, label, garis, warnaAngka) {
-    return '<div class="stat" style="--c:' + garis + '"><b style="color:' + warnaAngka + '">' + angka +
-           '</b><span>' + label + '</span><i></i></div>';
-  }
-
-  function updateStat() {
-    var box = document.getElementById("statsBox");
-    if (typeof activeMode !== "undefined" && activeMode === "jangkauan3km") {
-      var totalJangkauan = typeof aggregateAnalysis === "function"
-        ? aggregateAnalysis(analysisCounties || [])
-        : null;
-      if (totalJangkauan) {
-        box.innerHTML = '<div class="analysis-metrics">' +
-          '<div class="analysis-metric"><span>Total luas wilayah</span><strong>' +
-            formatArea(totalJangkauan.Luas_km2) + '</strong></div>' +
-          '<div class="analysis-metric"><span>Luas dalam jangkauan</span><strong>' +
-            formatArea(totalJangkauan.Dalam_km2) + '</strong></div>' +
-          '<div class="analysis-metric is-out"><span>Luas di luar jangkauan</span><strong>' +
-            formatArea(totalJangkauan.Luar_km2) + '</strong></div>' +
-          '<div class="analysis-metric is-percent"><span>Persentase di luar jangkauan</span><strong>' +
-            formatPercent(totalJangkauan.Persen_Luar) + '</strong></div>' +
-          '</div>';
-        return;
-      }
-    }
-    var hasil = daftarTitik.filter(lolos);
-    var aktif = filter.jenis !== "semua" || filter.status !== "semua" ||
-                filter.daerah !== "" || filter.teks !== "";
-    var html = "";
-
-    if (filter.status === "semua") {
-      // tanpa filter, atau hanya filter jenis / daerah / pencarian
-      var buka = 0, tutup = 0, kosong = 0;
-      hasil.forEach(function (t) {
-        if (sedangBuka(t)) buka++;
-        else if (t.status === "Tutup" || t.status === "Segera buka") tutup++;
-        else kosong++;
-      });
-
       var judul = !aktif ? "Total" : (namaJenis() ? namaJenis() + " Ditemukan" : "Hasil Filter");
       html += '<div class="stats">' +
         kotakStat(hasil.length, judul, "#94A3B8", "#0F292E") +
@@ -1469,7 +1338,11 @@ function mulai() {
         record.valid = false;
         console.error("Nama wilayah analisis QGIS tidak valid:", properties);
       }
-      layer.bindPopup(function () { return popupAnalisis(record); }, { maxWidth: 340 });
+      layer.off("popupopen");
+      layer.unbindPopup();
+      layer.on("click", function () { if(activeMode === "kabupaten" || activeMode === "kecamatan") pilihAnalisis(record, false); });
+      layer.on("mouseover", function () { if(activeMode === "kabupaten" || activeMode === "kecamatan") { layer.setStyle({stroke:true,color:"#F5C451",weight:2.5}); layer.bringToFront(); } });
+      layer.on("mouseout", function () { layerGroup.resetStyle(layer); if(activeMode === "kabupaten") layer.setStyle({stroke:supportVisible.Batas_Wilayah,color:"#353535",weight:2.15}); if(activeMode === "kecamatan" && !supportVisible.Batas_Kecamatan) layer.setStyle({stroke:false}); });
       records.push(record);
     });
     return records;
@@ -1510,9 +1383,9 @@ function mulai() {
   function popupAnalisis(record) {
     var properties = record.properties;
     return '<div class="pop">' +
-      '<div class="pop-judul">' + esc(record.name) + '</div>' +
+      '<div class="pop-judul">' + esc(namaTampilanWilayah(record.name)) + '</div>' +
       '<div style="color:#64748b">' + record.level +
-        (record.level === "Kecamatan" ? ' · ' + esc(record.parent) : '') + '</div>' +
+        (record.level === "Kecamatan" ? ' · ' + esc(namaTampilanWilayah(record.parent)) : '') + '</div>' +
       '<table>' +
         '<tr><td>Total luas</td><td>' + formatArea(properties.Luas_km2) + '</td></tr>' +
         '<tr><td>Dalam jangkauan</td><td>' + formatArea(properties.Dalam_km2) + '</td></tr>' +
@@ -1521,33 +1394,23 @@ function mulai() {
       '</table></div>';
   }
 
-  function ringkasanAnalisis(total) {
-    if (!total) {
-      return '<div class="kosong">Atribut analisis QGIS tidak lengkap atau tidak valid.</div>';
-    }
-    return '<div class="analysis-metrics">' +
-      '<div class="analysis-metric"><span>Total luas wilayah</span><strong>' +
-        formatArea(total.Luas_km2) + '</strong></div>' +
-      '<div class="analysis-metric is-out"><span>Luas di luar jangkauan</span><strong>' +
-        formatArea(total.Luar_km2) + '</strong></div>' +
-      '<div class="analysis-metric is-percent"><span>Persentase di luar jangkauan</span><strong>' +
-        formatPercent(total.Persen_Luar) + '</strong></div>' +
-      '</div>';
+  function diagramJangkauan(total, inside) {
+    var n = Math.max(0, Math.min(100, total.Persen_Dalam));
+    var focus = inside ? total.Persen_Dalam : total.Persen_Luar;
+    return '<div class="uniform-donut"><div class="uniform-ring" role="img" aria-label="'+(inside?'Dalam':'Luar')+' jangkauan '+formatPercent(focus)+'" style="background:conic-gradient(#5BC4AE 0 '+n+'%,#e9a86c '+n+'% 100%)"><div>'+formatPercent(focus)+'</div></div><div class="uniform-donut-copy"><b style="color:#111827">Dalam: '+formatPercent(total.Persen_Dalam)+'</b><b style="color:#111827">Luar: '+formatPercent(total.Persen_Luar)+'</b><span>Radius 3 km (jarak lurus)</span></div></div>';
   }
-
-  function ringkasanDalamJangkauan(total) {
-    if (!total) {
-      return '<div class="kosong">Atribut analisis QGIS tidak lengkap atau tidak valid.</div>';
+  function uniformSummary(total, inside) {
+    if (!total) return '<div class="kosong">Atribut analisis QGIS tidak lengkap atau tidak valid.</div>';
+    var category = inside ? 'dalam' : 'luar';
+    var area = inside ? total.Dalam_km2 : total.Luar_km2;
+    var percent = inside ? total.Persen_Dalam : total.Persen_Luar;
+    function metric(label, value, unit, cls) {
+      return '<div class="analysis-metric '+cls+'"><span>'+label+'</span><strong>'+value+'</strong>'+(unit?'<small class="uniform-unit">'+unit+'</small>':'<small class="uniform-unit" aria-hidden="true">&nbsp;</small>')+'</div>';
     }
-    return '<div class="analysis-metrics is-reach">' +
-      '<div class="analysis-metric"><span>Total luas wilayah</span><strong>' +
-        formatArea(total.Luas_km2) + '</strong></div>' +
-      '<div class="analysis-metric"><span>Luas dalam jangkauan</span><strong>' +
-        formatArea(total.Dalam_km2) + '</strong></div>' +
-      '<div class="analysis-metric is-percent"><span>Persentase dalam jangkauan</span><strong>' +
-        formatPercent(total.Persen_Dalam) + '</strong></div>' +
-      '</div>';
+    return '<div class="uniform-summary '+(inside?'focus-inside':'focus-outside')+'">'+diagramJangkauan(total, inside)+'<div class="analysis-metrics">'+metric('Total luas wilayah',analysisNumberFormat.format(total.Luas_km2),'km²','')+metric('Luas '+category+' jangkauan',analysisNumberFormat.format(area),'km²','')+metric('Persentase '+category+' jangkauan',formatPercent(percent),'','is-percent')+'</div></div>';
   }
+  function ringkasanAnalisis(total) { return uniformSummary(total, false); }
+  function ringkasanDalamJangkauan(total) { return uniformSummary(total, true); }
 
   function daftarAnalisis(records, kind) {
     if (!records.length) return '<div class="kosong">Tidak ada wilayah untuk pilihan ini.</div>';
@@ -1556,10 +1419,10 @@ function mulai() {
       html += '<button type="button" class="analysis-item" data-analysis-kind="' + kind +
         '" data-analysis-index="' + record.index + '">' +
         '<span class="analysis-rank">' + (index + 1) + '</span>' +
-        '<span class="analysis-item-main"><strong>' + esc(record.name) + '</strong>' +
+        '<span class="analysis-item-main"><strong>' + esc(namaTampilanWilayah(record.name)) + '</strong>' +
         '<small>' + formatArea(record.properties.Luar_km2) + ' di luar dari ' +
           formatArea(record.properties.Luas_km2) + '</small></span>' +
-        '<span class="analysis-percent">' + formatPercent(record.properties.Persen_Luar) + '</span>' +
+        '<span class="analysis-percent">' + formatPercent(record.properties.Persen_Luar) + '<span style="display:block;width:56px;height:5px;background:#e2e8f0;border-radius:5px;margin-top:5px"><i style="display:block;height:5px;border-radius:5px;background:#e9a86c;width:' + Math.max(0,Math.min(100,record.properties.Persen_Luar)) + '%"></i></span></span>' +
         '</button>';
     });
     return html + '</div>';
@@ -1572,17 +1435,18 @@ function mulai() {
       html += '<button type="button" class="analysis-item" data-analysis-kind="kabupaten" ' +
         'data-analysis-index="' + record.index + '">' +
         '<span class="analysis-rank">' + (index + 1) + '</span>' +
-        '<span class="analysis-item-main"><strong>' + esc(record.name) + '</strong>' +
+        '<span class="analysis-item-main"><strong>' + esc(namaTampilanWilayah(record.name)) + '</strong>' +
         '<small>' + formatArea(record.properties.Dalam_km2) + ' dalam jangkauan dari ' +
           formatArea(record.properties.Luas_km2) + '</small></span>' +
-        '<span class="analysis-percent">' + formatPercent(record.properties.Persen_Dalam) + '</span>' +
+        '<span class="analysis-percent">' + formatPercent(record.properties.Persen_Dalam) + '<span style="display:block;width:56px;height:5px;background:#e2e8f0;border-radius:5px;margin-top:5px"><i style="display:block;height:5px;border-radius:5px;background:#5BC4AE;width:' + Math.max(0,Math.min(100,record.properties.Persen_Dalam)) + '%"></i></span></span>' +
         '</button>';
     });
     return html + '</div>';
   }
 
   function renderSidebarForMode(mode) {
-    var tampilkanAnalisis = mode === "kabupaten" || mode === "kecamatan" || mode === "jangkauan3km";
+    var tampilkanAnalisis = mode !== "persebaran";
+    mobileSearch.style.display = tampilkanAnalisis ? "none" : "";
     document.getElementById("facilitySidebar").hidden = tampilkanAnalisis;
     analysisSidebar.hidden = !tampilkanAnalisis;
     if (!tampilkanAnalisis) return;
@@ -1611,13 +1475,13 @@ function mulai() {
       return;
     }
 
-    if (mode === "kabupaten") {
+    if (mode === "kabupaten" || mode === "luar3km") {
       var orderedCounties = analysisCounties.slice().sort(function (a, b) {
         return b.properties.Persen_Luar - a.properties.Persen_Luar ||
           a.name.localeCompare(b.name, "id");
       }).slice(0, 5);
       analysisSidebar.innerHTML =
-        '<div class="analysis-title">Analisis kabupaten/kota</div>' +
+        '<div class="analysis-title">' + (mode === 'luar3km' ? 'Luar jangkauan 3 km' : 'Analisis kabupaten/kota') + '</div>' +
         '<div class="analysis-description">Ringkasan luas dan persentase wilayah di luar jangkauan.' +
           '<small class="analysis-note">Ringkasan seluruh kawasan mengacu pada batas kabupaten/kota.</small></div>' +
         ringkasanAnalisis(aggregateAnalysis(analysisCounties)) +
@@ -1675,12 +1539,12 @@ function mulai() {
       console.error("Wilayah analisis tidak ditemukan untuk dipusatkan:", item);
       return;
     }
-    map.fitBounds(record.layer.getBounds(), opsiBatas());
-    setTimeout(function () { record.layer.openPopup(); }, 500);
+    pilihAnalisis(record, true);
   });
 
   // ---------- 11. MODE TAMPILAN PETA ----------
   var modeLayers = {
+    Luar_Jangkauan: layer_Luar_Jangkauan_Wilayah_0,
     Titik_SPBU_Pertashop: layer_SPBUdanPertashop_6,
     Batas_Wilayah: layer_Bataswilayah_2,
     Batas_Kecamatan: layer_BatasKecamatan_3,
@@ -1714,6 +1578,7 @@ function mulai() {
         Jalan_Utama: false
       }
     },
+    luar3km: { analysis: "Luar_Jangkauan", support: {Titik_SPBU_Pertashop:false,Batas_Wilayah:true,Batas_Kecamatan:false,Jalan_Utama:false} },
     kabupaten: {
       analysis: "Batas_Wilayah_Tingkat",
       support: {
@@ -1768,63 +1633,62 @@ function mulai() {
     else if (!visible && map.hasLayer(layer)) map.removeLayer(layer);
   }
 
+  map.createPane('analysisSelectionPane');
+  map.getPane('analysisSelectionPane').style.zIndex = 440;
+  map.getPane('analysisSelectionPane').classList.add('passive-map-pane');
+  var selectionOutline = L.geoJSON(null,{pane:'analysisSelectionPane',renderer:L.svg({pane:'analysisSelectionPane'}),smoothFactor:0,interactive:false,style:{color:'#F5C451',weight:3,fill:false,interactive:false}});
+  var showAreaNames = false;
+  function refreshAreaLabels() {
+    analysisCounties.concat(analysisDistricts).forEach(function(r){
+      var field=activeMode==='jangkauan3km'?'Persen_Dalam':'Persen_Luar';
+      var label= r.layer.getTooltip();
+      if(label) label.setContent('<div class="analysis-label-percent '+''+'">'+(showAreaNames?'<strong>'+esc(namaTampilanWilayah(r.name))+'</strong><br>':'')+formatPercent(r.properties[field])+'</div>');
+    });
+    perbaruiLabelWilayah();
+  }
+  function pilihAnalisis(record, zoom) {
+    if(activeMode==='persebaran') return;
+    
+    map.closePopup(); selectionOutline.clearLayers(); selectionOutline.addData(record.layer.feature); selectionOutline.addTo(map);
+    analysisSidebar.innerHTML='<button type="button" class="reset-mini" data-analysis-back="1">← Kembali ke ringkasan</button>'+ '<div class="analysis-title" style="margin-top:14px">'+esc(namaTampilanWilayah(record.name))+'</div>'+ '<div class="analysis-description">'+esc(record.level)+'</div>'+(activeMode==='jangkauan3km'?ringkasanDalamJangkauan(record.valid?record.properties:null):ringkasanAnalisis(record.valid?record.properties:null));
+    if(window.innerWidth<=760 && !modePanelOpen) setSheetState('half');
+    if(zoom) map.flyToBounds(record.layer.getBounds(),Object.assign(opsiBatas(),{duration:0.65}));
+
+  }
+  analysisSidebar.addEventListener('click',function(e){if(e.target.closest('[data-analysis-back]')){map.removeLayer(selectionOutline);map.closePopup();renderSidebarForMode(activeMode);}});
+  layer_Luar_Jangkauan_Wilayah_0.eachLayer(function(l){l.unbindPopup();l.unbindTooltip();});
+  layer_Buffer3km_4.eachLayer(function(l){l.unbindPopup();l.off('popupopen');});
+  map.createPane('coverageBasePane');
+  map.getPane('coverageBasePane').style.zIndex=399;
+  map.getPane('coverageBasePane').style.pointerEvents='none';
+  map.createPane('coverageHitPane');
+  map.getPane('coverageHitPane').style.zIndex=418;
+  var coverageBase=L.geoJSON(null,{pane:'coverageBasePane',renderer:L.svg({pane:'coverageBasePane',padding:0.5}),interactive:false,smoothFactor:0,style:{stroke:false,fillColor:'#E5E5DF',fillOpacity:1,interactive:false}});
+  var coverageHit=L.geoJSON(null,{pane:'coverageHitPane',renderer:L.svg({pane:'coverageHitPane',padding:0.5}),smoothFactor:0,style:{stroke:false,fill:true,fillOpacity:0.001,interactive:true},onEachFeature:function(feature,layer){
+    var record=analysisCounties.find(function(r){return r.layer.feature===feature;});
+    if(record) layer.on('click',function(){pilihAnalisis(record,true);});
+  }});
+  analysisCounties.forEach(function(r){coverageBase.addData(r.layer.feature);coverageHit.addData(r.layer.feature);});
   function applyModeLayers() {
-    modeSupportKeys.forEach(function (key) {
-      var visible = supportVisible[key] || (key === "Jalan_Utama" && jalanUtamaOtomatis);
-      setLayerVisibility(modeLayers[key], visible);
+    var coverage=activeMode==='jangkauan3km'||activeMode==='luar3km';
+    setLayerVisibility(coverageBase,coverage);
+    setLayerVisibility(coverageHit,coverage);
+    modeSupportKeys.forEach(function(key){
+      var visible=supportVisible[key] || (key==='Jalan_Utama' && jalanUtamaOtomatis);
+      if(key==='Batas_Kecamatan' && activeMode==='kecamatan') visible=false;
+      if(key==='Batas_Wilayah' && activeMode==='kabupaten') visible=false;
+      setLayerVisibility(modeLayers[key],visible);
     });
-    ["Buffer_Clip", "Batas_Wilayah_Tingkat", "Batas_Kecamatan_Tingkat"].forEach(function (key) {
-      setLayerVisibility(modeLayers[key], modeDefinitions[activeMode].analysis === key);
-    });
-    if (activeMode === "jangkauan3km") {
-      layer_Persenluarjangkauanperkecamatan_0.setStyle(function (feature) {
-        var name = feature.properties && feature.properties.NAME_2
-          ? feature.properties.NAME_2.toLowerCase().replace(/[^a-z]/g, "")
-          : "";
-        var colors = {
-          "banjarmasin": "#F9A8D0",
-          "banjarbaru": "#F9D5B0",
-          "banjar": "#CDE5C2",
-          "baritokuala": "#E3D4F0",
-          "tanahlaut": "#FFF0B3"
-        };
-        return {
-          pane: "pane_Persenluarjangkauanperkecamatan_0",
-          opacity: 1,
-          color: "rgba(62,62,62,0.72)",
-          dashArray: "",
-          lineCap: "round",
-          lineJoin: "round",
-          weight: 1.2,
-          fill: true,
-          fillOpacity: 1,
-          fillColor: colors[name] || "#EEF2F3",
-          interactive: true
-        };
-      });
-      map.getPane("pane_Persenluarjangkauanperkecamatan_0").style.zIndex = 406;
-      setLayerVisibility(layer_Persenluarjangkauanperkecamatan_0, true);
-      layer_Buffer3km_4.setStyle(function () {
-        return {
-          pane: "pane_Buffer3km_4",
-          opacity: 1,
-          color: "#65FFDE",
-          dashArray: "",
-          lineCap: "round",
-          lineJoin: "round",
-          weight: 3,
-          fill: true,
-          fillOpacity: 1,
-          fillColor: "#65FFDE",
-          interactive: true
-        };
-      });
-      map.getPane("pane_Buffer3km_4").style.zIndex = 407;
-      setLayerVisibility(layer_Buffer3km_4, true);
-      layer_Buffer3km_4.bringToFront();
-    } else {
-      layer_Persenluarjangkauanperkecamatan_0.setStyle(style_Persenluarjangkauanperkecamatan_0_0);
-    }
+    ['Buffer_Clip','Luar_Jangkauan','Batas_Wilayah_Tingkat','Batas_Kecamatan_Tingkat'].forEach(function(key){setLayerVisibility(modeLayers[key],modeDefinitions[activeMode].analysis===key);});
+    layer_Buffer3km_4.setStyle({color:'#5BC4AE',weight:1,fillColor:'#5BC4AE',fillOpacity:1,interactive:false});
+    layer_Luar_Jangkauan_Wilayah_0.setStyle({color:'#B66B31',weight:1,fillColor:'#E9A86C',fillOpacity:1,interactive:false});
+    layer_Bataswilayah_2.setStyle({color:'#353535',opacity:0.92,weight:2.15,fill:false,interactive:false});
+    layer_BatasKecamatan_3.setStyle({color:'#57505A',opacity:0.85,weight:0.8,fill:false,interactive:false});
+    layer_Persenluarjangkauanperkecamatan_0.setStyle(style_Persenluarjangkauanperkecamatan_0_0);
+    layer_Persenluarjangkauanperdaerah_1.setStyle(style_Persenluarjangkauanperdaerah_1_0);
+    if(activeMode==='kabupaten') layer_Persenluarjangkauanperkecamatan_0.setStyle({stroke:supportVisible.Batas_Wilayah,color:'#353535',weight:2.15});
+    if(activeMode==='kecamatan' && !supportVisible.Batas_Kecamatan) layer_Persenluarjangkauanperdaerah_1.setStyle({stroke:false});
+    refreshAreaLabels();
   }
 
   function renderLegend() {
@@ -1832,41 +1696,20 @@ function mulai() {
     var html = "";
     var definition = modeDefinitions[activeMode];
 
-    if (activeMode === "jangkauan3km") {
-      html += '<div class="leg-section-title">Kabupaten/kota</div>' +
-        '<div class="leg-row"><span class="dot" style="background:#F9A8D0;opacity:1"></span>Banjarmasin</div>' +
-        '<div class="leg-row"><span class="dot" style="background:#F9D5B0;opacity:1"></span>Banjarbaru</div>' +
-        '<div class="leg-row"><span class="dot" style="background:#CDE5C2;opacity:1"></span>Banjar</div>' +
-        '<div class="leg-row"><span class="dot" style="background:#E3D4F0;opacity:1"></span>Barito Kuala</div>' +
-        '<div class="leg-row"><span class="dot" style="background:#FFF0B3;opacity:1"></span>Tanah Laut</div>' +
-        '<div class="leg-section-title">Jangkauan pelayanan</div>' +
-        '<div class="leg-row"><span class="dot" style="background:#65FFDE"></span>Buffer 3 km</div>';
-    } else if (definition.analysis === "Batas_Wilayah_Tingkat" || definition.analysis === "Batas_Kecamatan_Tingkat") {
-      var prefix = definition.analysis === "Batas_Wilayah_Tingkat"
-        ? "Persenluarjangkauanperkecamatan_0_"
-        : "Persenluarjangkauanperdaerah_1_";
-      var kelasPersentase = [
-        ["0200", "0–20% di luar jangkauan"],
-        ["20401", "20–40% di luar jangkauan"],
-        ["40602", "40–60% di luar jangkauan"],
-        ["60803", "60–80% di luar jangkauan"],
-        ["801004", "80–100% di luar jangkauan"]
-      ];
-      html += '<div class="leg-section-title">Persentase wilayah di luar jangkauan</div>' +
-        '<div class="leg-note">Warna semakin gelap menunjukkan tingkat keterjangkauan semakin tinggi.</div>';
-      kelasPersentase.forEach(function (kelas) {
-        html += '<div class="leg-row"><img class="leg-swatch" src="legend/' + prefix + kelas[0] +
-          '.png" alt=""><span>' + kelas[1] + '</span></div>';
-      });
+    if(activeMode==='jangkauan3km') html+='<div class="leg-row"><span class="dot" style="background:#5BC4AE"></span>Dalam radius 3 km</div>';
+    else if(activeMode==='luar3km') html+='<div class="leg-row"><span class="dot" style="background:#E9A86C"></span>Luar radius 3 km</div>';
+    else if(activeMode==='kabupaten'||activeMode==='kecamatan') {
+      html+='<div class="leg-note">Semakin gelap, semakin besar persentase luar jangkauan.</div>';
+      [['#FCE5EF','0–20%'],['#F3B6D3','&gt;20–40%'],['#E582B3','&gt;40–60%'],['#CE4C91','&gt;60–80%'],['#A32669','&gt;80–100%']].forEach(function(item){html+='<div class="leg-row"><span class="dot" style="background:'+item[0]+'"></span>'+ item[1] +'</div>';});
     }
-
-    if (map.hasLayer(modeLayers.Batas_Wilayah)) {
+    if(activeMode==='jangkauan3km'||activeMode==='luar3km') html+='<div class="leg-row"><span class="dot" style="background:#E5E5DF;border:1px solid #c8c8c0"></span>Wilayah lainnya</div>';
+    if (supportVisible.Batas_Wilayah) {
       html += '<div class="leg-row"><img class="leg-swatch" src="legend/Bataswilayah_2.png" alt="">' +
         '<span>Batas kabupaten/kota</span></div>';
     }
-    if (map.hasLayer(modeLayers.Batas_Kecamatan)) {
+    if (supportVisible.Batas_Kecamatan) {
       html += '<div class="leg-row"><img class="leg-swatch" src="legend/BatasKecamatan_3.png" alt="">' +
-        '<span>Batas kecamatan</span></div>';
+        '<span>Batas kecamatan' + (activeMode==='kecamatan'?' (putih / abu-abu adaptif)':'') + '</span></div>';
     }
     if (map.hasLayer(modeLayers.Jalan_Utama)) {
       html += '<div class="leg-row"><img class="leg-swatch" src="legend/JalanUtama_5.png" alt="">' +
@@ -1884,7 +1727,8 @@ function mulai() {
         '<div class="leg-row"><span class="dot" style="background:' + WARNA["Buka"] + '"></span>Buka</div>' +
         '<div class="leg-row"><span class="dot" style="background:' + WARNA["Segera buka"] + '"></span>Segera buka</div>' +
         '<div class="leg-row"><span class="dot" style="background:' + WARNA["Tutup"] +
-        '"></span>Tutup</div>';
+        '"></span>Tutup</div>' +
+        '<div class="leg-row"><span class="dot" style="background:' + WARNA["Tidak ada data"] + '"></span>Tidak ada data</div>';
     }
 
     legendBody.innerHTML = html || '<div class="leg-empty">Tidak ada layer pendukung aktif.</div>';
@@ -2127,10 +1971,17 @@ function mulai() {
       console.error("Mode peta tidak dikenal:", mode);
       return;
     }
+    if(mode === "luar3km" && typeof dataLuarTersedia !== "undefined" && !dataLuarTersedia) {
+      alert("File data/Luar_Jangkauan_Wilayah_0.js belum termuat. Periksa folder data.");
+      modePanelBody.querySelector('input[value="'+activeMode+'"]').checked=true; return;
+    }
     activeMode = mode;
+    map.getContainer().classList.toggle("coverage-clean-labels", mode === "jangkauan3km" || mode === "luar3km");
+    if(mode!=="persebaran") { resetFilter(); terapkanFilter(true); }
+    map.removeLayer(selectionOutline); map.closePopup();
     map.getContainer().classList.toggle(
       "map-mode-tanpa-nama-wilayah",
-      mode === "persebaran" || mode === "jangkauan3km"
+      mode === "persebaran"
     );
     map.getContainer().classList.toggle(
       "map-mode-keterjangkauan",
@@ -2173,20 +2024,24 @@ function mulai() {
         ikon(ICON.layers, 17) + '<span>Mode Tampilan Peta</span>' +
         '<span class="mode-chevron">' + ikon(ICON.chev, 14) + '</span></button>' +
       '<div class="mode-body" id="modePetaBody">' +
-        '<div class="mode-section-title">Mode analisis</div>' +
+        '<div class="mode-section-title">Persebaran fasilitas</div>' +
         '<label class="mode-option"><input type="radio" name="modePeta" value="persebaran" checked>' +
           '<span><strong>Persebaran SPBU dan Pertashop</strong>' +
-          '<small>Basemap · Titik_SPBU_Pertashop</small></span></label>' +
+          '<small>Lokasi dan informasi fasilitas pelayanan BBM.</small></span></label>' +
+        '<div class="mode-divider"></div><div class="mode-section-title">Jangkauan pelayanan</div>' +
         '<label class="mode-option"><input type="radio" name="modePeta" value="jangkauan3km">' +
-          '<span><strong>Jangkauan pelayanan 3 km</strong>' +
-          '<small>Basemap · Titik_SPBU_Pertashop · Batas_Wilayah · Buffer_Clip</small></span></label>' +
+          '<span><strong>Wilayah Dalam Jangkauan</strong>' +
+          '<small>Area dalam radius pelayanan 3 km.</small></span></label>' +
+        '<label class="mode-option"><input type="radio" name="modePeta" value="luar3km"><span><strong>Wilayah Luar Jangkauan</strong><small>Area di luar radius pelayanan 3 km.</small></span></label>' +
+        '<div class="mode-divider"></div><div class="mode-section-title">Analisis persentase</div>' +
         '<label class="mode-option"><input type="radio" name="modePeta" value="kabupaten">' +
-          '<span><strong>Persentase wilayah di luar jangkauan kabupaten/kota</strong>' +
-          '<small>Basemap · Batas_Wilayah · Batas_Wilayah_Tingkat</small></span></label>' +
+          '<span><strong>Persentase Luar Jangkauan Kabupaten/Kota</strong>' +
+          '<small>Perbandingan keterjangkauan antar kabupaten/kota.</small></span></label>' +
         '<label class="mode-option"><input type="radio" name="modePeta" value="kecamatan">' +
-          '<span><strong>Persentase wilayah di luar jangkauan kecamatan</strong>' +
-          '<small>Basemap · Batas_Wilayah · Batas_Kecamatan · Batas_Kecamatan_Tingkat</small></span></label>' +
+          '<span><strong>Persentase Luar Jangkauan Kecamatan</strong>' +
+          '<small>Analisis keterjangkauan tingkat kecamatan.</small></span></label>' +
         '<div class="mode-divider"></div>' +
+        '<label class="mode-option"><input type="checkbox" id="areaNames"><span>Tampilkan nama pada label persentase</span></label>' +
         '<div class="mode-section-title">Layer pendukung</div>' +
         '<div class="mode-support">' +
           '<label><input type="checkbox" data-support-layer="Titik_SPBU_Pertashop" checked>' +
@@ -2198,11 +2053,14 @@ function mulai() {
           '<label><input type="checkbox" data-support-layer="Jalan_Utama">' +
             '<span>Jalan utama (otomatis pada zoom ≥ 18)</span></label>' +
         '</div>' +
-        '<div class="mode-base"><span class="mode-base-check">✓</span><span>Basemap</span>' +
+        '<div class="mode-base"><span class="mode-base-check">✓</span><span>Peta Dasar</span>' +
           '<small>selalu aktif</small></div>' +
         '<div class="mode-foot">Mengganti mode tidak mengubah posisi atau zoom peta.</div>' +
+        '<div class="mode-foot"><a href="../index.html">← Beranda</a> · <a href="../index.html#informasi">Informasi &amp; keterbatasan data</a></div>' +
+        '<div class="mode-foot">Radius 3 km adalah jarak lurus. Status operasional berdasarkan jadwal, bukan real-time. Bukan layanan resmi Pertamina.</div>' +
       '</div>';
     modePanelBody = d.querySelector(".mode-body");
+    d.querySelector("#areaNames").addEventListener("change",function(){showAreaNames=this.checked;refreshAreaLabels();});
     if (window.innerWidth > 760) {
       d.classList.add("terbuka");
       d.querySelector(".mode-trigger").setAttribute("aria-expanded", "true");
@@ -2318,3 +2176,937 @@ muatCSS("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500
 muatCSS("css/MarkerCluster.css");
 if (typeof L.markerClusterGroup === "function") jalankan();
 else muatJS("js/leaflet.markercluster.js", jalankan, jalankan);
+
+
+// ============================================================
+// WEBGIS BANJAR BAKULA
+// PENYEMPURNAAN VISUAL DESKTOP & MOBILE
+// ============================================================
+
+(function () {
+  "use strict";
+
+  function upgradeVisual() {
+    const panel = document.getElementById("panel");
+    const identity = document.getElementById("identityPanel");
+
+    if (!panel || !identity) return false;
+
+    if (document.getElementById("banjar-visual-refinement")) {
+      return true;
+    }
+
+    const style = document.createElement("style");
+    style.id = "banjar-visual-refinement";
+
+    style.textContent = `
+
+    /* ========================================
+       1. DESIGN SYSTEM
+    ======================================== */
+
+    :root {
+      --primary: #0f292e;
+      --accent: #059669;
+      --accent-hover: #047857;
+      --surface: #ffffff;
+      --surface-soft: #f4f7f6;
+      --border: #e1e9e7;
+      --muted: #64748b;
+      --shadow: 0 8px 24px rgba(15,41,46,.12);
+      --radius: 16px;
+    }
+
+    html, body {
+      font-family: "Plus Jakarta Sans",
+        "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    #map {
+      padding: 0 !important;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    button {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    select:focus-visible {
+      outline: 2px solid #059669;
+      outline-offset: 2px;
+    }
+
+    /* ========================================
+       2. PANEL UTAMA
+    ======================================== */
+
+    #identityPanel,
+    #panel,
+    .mode-control,
+    .legenda {
+      background: rgba(255,255,255,.97);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    #panel {
+      border-radius: 16px;
+    }
+
+    #pBody {
+      min-height: 0;
+      scrollbar-width: thin;
+      scrollbar-color: #c6d4d1 transparent;
+    }
+
+    #pBody::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    #pBody::-webkit-scrollbar-thumb {
+      background: #c6d4d1;
+      border-radius: 10px;
+    }
+
+    .p-head h1 {
+      font-weight: 800;
+      letter-spacing: -.025em;
+    }
+
+    .p-head p {
+      font-weight: 500;
+    }
+
+    .logo {
+      border: 1px solid rgba(255,255,255,.18);
+    }
+
+    /* ========================================
+       3. SEARCH BOX
+    ======================================== */
+
+    .cari input {
+      border: 1px solid var(--border);
+      background: #f4f7f6;
+      min-height: 44px;
+      border-radius: 11px;
+      transition: all .2s ease;
+    }
+
+    .cari input:focus {
+      background: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(5,150,105,.12);
+    }
+
+    .cari input::placeholder {
+      color: #849397;
+    }
+
+    .cari svg {
+      color: #64748b;
+    }
+
+    /* ========================================
+       4. FILTER
+    ======================================== */
+
+    .lbl,
+    .analysis-select label,
+    .mode-section-title {
+      color: #52656a;
+      font-size: 10.5px;
+      letter-spacing: .07em;
+      font-weight: 800;
+    }
+
+    .seg {
+      padding: 4px;
+      border-radius: 11px;
+      background: #edf2f1;
+    }
+
+    .seg button {
+      min-height: 34px;
+      border-radius: 8px;
+      font-weight: 700;
+    }
+
+    .seg button.aktif {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: none;
+    }
+
+    .seg button:not(.aktif):hover {
+      background: rgba(255,255,255,.8);
+      color: var(--primary);
+    }
+
+    .sel select,
+    .analysis-select select {
+      border: 1px solid var(--border);
+      background-color: #f4f7f6;
+      border-radius: 11px;
+      min-height: 42px;
+    }
+
+    /* ========================================
+       5. TOMBOL GPS
+    ======================================== */
+
+    #btnTerdekat {
+      background: linear-gradient(
+        135deg,
+        #059669,
+        #047857
+      );
+      border-radius: 12px;
+      padding: 13px;
+      min-height: 48px;
+      box-shadow: 0 5px 14px rgba(5,150,105,.20);
+    }
+
+    #btnTerdekat:hover {
+      background: #047857;
+      box-shadow: 0 7px 18px rgba(5,150,105,.25);
+    }
+
+    #btnTerdekat:active {
+      transform: scale(.99);
+    }
+
+    /* ========================================
+       6. STATISTIK
+    ======================================== */
+
+    .stats {
+      gap: 8px;
+      margin-top: 16px;
+      margin-bottom: 16px;
+    }
+
+    .stat {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 7px 10px;
+      box-shadow: none;
+    }
+
+    .stat b {
+      font-size: 26px;
+      font-weight: 800;
+    }
+
+    .stat span {
+      margin-top: 7px;
+      font-size: 10px;
+      line-height: 1.4;
+    }
+
+    .stat i {
+      height: 3px;
+      border-radius: 10px;
+      margin-top: 10px;
+    }
+
+    .hero {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: none;
+    }
+
+    .hero .bar {
+      height: 7px;
+    }
+
+    /* ========================================
+       7. KARTU DAFTAR PENYALUR
+    ======================================== */
+
+    .list-head {
+      font-size: 13px;
+      color: var(--primary);
+      font-weight: 800;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    #daftar {
+      gap: 9px;
+    }
+
+    .item {
+      padding: 13px;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: #ffffff;
+      box-shadow: none;
+      transition: all .18s ease;
+    }
+
+    .item:hover {
+      border-color: #94c8b7;
+      background: #fcfefd;
+      box-shadow: 0 5px 15px rgba(15,41,46,.07);
+      transform: translateY(-1px);
+    }
+
+    .item .nm {
+      font-size: 13.5px;
+      line-height: 1.45;
+      font-weight: 800;
+      color: var(--primary);
+      overflow-wrap: anywhere;
+    }
+
+    .item .meta {
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: #64748b;
+    }
+
+    .item .r3 {
+      flex-wrap: wrap;
+      padding-top: 9px;
+      border-top: 1px solid #edf2f1;
+    }
+
+    .item .stt {
+      flex: 1 1 120px;
+    }
+
+    .item .detail-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .detail-pill {
+      background: #ffffff;
+      border: 1px solid #dbe5e2;
+      color: var(--primary);
+      border-radius: 8px;
+      min-height: 28px;
+    }
+
+    .detail-pill:hover {
+      background: #f1f7f4;
+      border-color: #94c8b7;
+    }
+
+    .rute-pill {
+      border-radius: 8px;
+      padding: 6px 10px;
+      background: #ecfdf5;
+      color: #047857 !important;
+      font-weight: 700;
+    }
+
+    .pill {
+      font-weight: 700;
+      padding: 4px 9px;
+    }
+
+    .kode {
+      background: #edf2f1;
+      color: #52656a;
+      border-radius: 5px;
+    }
+
+    /* ========================================
+       8. MODE ANALISIS
+    ======================================== */
+
+    .mode-control {
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .mode-trigger {
+      min-height: 44px;
+      padding: 12px 14px;
+      box-sizing: border-box;
+      font-weight: 800;
+    }
+
+    .mode-option {
+      margin-bottom: 3px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+    }
+
+    .mode-option:hover {
+      background: #f3f7f5;
+    }
+
+    .mode-option:has(input:checked) {
+      background: #ecfdf5;
+      border-color: #b9e5d2;
+    }
+
+    .mode-option strong {
+      font-size: 11.5px;
+      line-height: 1.45;
+    }
+
+    .mode-option small {
+      font-size: 10px;
+      color: #64748b;
+    }
+
+    .mode-body,
+    .leg-body {
+      scrollbar-width: thin;
+    }
+
+    .mode-support label {
+      border-radius: 8px;
+    }
+
+    /* ========================================
+       9. PANEL ANALISIS WILAYAH
+    ======================================== */
+
+    .analysis-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -.02em;
+    }
+
+    .analysis-description {
+      font-size: 12px;
+      line-height: 1.65;
+    }
+
+    .analysis-metric {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: none;
+    }
+
+    .analysis-metric strong {
+      font-weight: 800;
+    }
+
+    .analysis-metric.is-percent {
+      background: #f0fdf7;
+      border-color: #c5e8d8;
+    }
+
+    .analysis-item {
+      border: 1px solid var(--border);
+      box-shadow: none;
+    }
+
+    .analysis-item:hover {
+      border-color: #94c8b7;
+      box-shadow: 0 4px 12px rgba(15,41,46,.08);
+    }
+
+    .analysis-rank {
+      background: #ecfdf5;
+      color: #047857;
+    }
+
+    .analysis-list-title {
+      font-size: 12.5px;
+      line-height: 1.6;
+    }
+
+    /* ========================================
+       10. LEGENDA PETA
+    ======================================== */
+
+    .legenda {
+      border-radius: 14px;
+    }
+
+    .leg-head {
+      min-height: 42px;
+      box-sizing: border-box;
+      padding: 11px 13px;
+      font-size: 12.5px;
+    }
+
+    .leg-body {
+      padding: 3px 13px 13px;
+      gap: 9px;
+    }
+
+    .leg-row {
+      font-size: 11.5px;
+    }
+
+    .leg-section-title {
+      color: #64748b;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .leg-note {
+      line-height: 1.5;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+    }
+
+    /* ========================================
+       11. POPUP INFORMASI
+    ======================================== */
+
+    .leaflet-popup-content-wrapper {
+      border-radius: 15px;
+      border: 1px solid #e1e9e7;
+      box-shadow: 0 12px 35px rgba(15,41,46,.17);
+    }
+
+    .leaflet-popup-content {
+      overflow-wrap: anywhere;
+      margin: 15px;
+    }
+
+    .pop-judul {
+      font-size: 15px;
+      line-height: 1.4;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .pop table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+    }
+
+    .pop td {
+      padding: 7px 8px 7px 0;
+      border-bottom: 1px solid #edf2f1;
+      line-height: 1.5;
+    }
+
+    .pop td:first-child {
+      color: #64748b;
+    }
+
+    .pop .rute-pill {
+      margin-top: 13px;
+    }
+
+    /* ========================================
+       12. KONTROL PETA
+    ======================================== */
+
+    .leaflet-bar {
+      border: 1px solid var(--border) !important;
+      border-radius: 10px !important;
+      box-shadow: var(--shadow) !important;
+    }
+
+    .leaflet-bar a {
+      background: #ffffff !important;
+      color: var(--primary) !important;
+    }
+
+    .leaflet-bar a:hover {
+      color: var(--accent) !important;
+      background: #f1f7f4 !important;
+    }
+
+    .info-btn {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .info-box {
+      border: 1px solid var(--border);
+      line-height: 1.6;
+    }
+
+    /* ========================================
+       13. DESKTOP
+    ======================================== */
+
+    @media (min-width: 761px) {
+
+      #identityPanel {
+        top: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        max-width: none;
+        height: 68px;
+        border: none;
+        border-radius: 0;
+        background: #0f292e;
+        color: #ffffff;
+        z-index: 1100;
+        box-shadow: 0 3px 15px rgba(15,41,46,.15);
+      }
+
+      #identityPanel .p-head {
+        padding: 12px 20px;
+      }
+
+      #identityPanel .p-head h1 {
+        color: #ffffff;
+        font-size: 17px;
+      }
+
+      #identityPanel .p-head p {
+        color: #b9d6d0;
+      }
+
+      #panel {
+        top: 82px;
+        left: 16px;
+        bottom: 16px;
+        width: 380px;
+        padding-top: 16px;
+      }
+
+      #pillWaktu {
+        top: 16px;
+        right: 20px;
+        background: #25464b;
+        color: #ffffff;
+        box-shadow: none;
+        border: 1px solid rgba(255,255,255,.08);
+      }
+
+      #pillWaktu svg {
+        color: #a7f3d0;
+      }
+
+      body > .view-switch {
+        position: fixed;
+        z-index: 1201;
+        top: 15px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 120px;
+        margin: 0;
+        background: #25464b;
+        border: 1px solid rgba(255,255,255,.08);
+      }
+
+      body > .view-switch a,
+      body > .view-switch span {
+        color: #d9ebe7 !important;
+      }
+
+      body > .view-switch [aria-current="page"] {
+        background: #ffffff;
+        color: #0f292e !important;
+      }
+
+      body > .view-switch a:hover {
+        background: #ffffff;
+        color: #0f292e !important;
+      }
+
+      .reset-view-control,
+      .info-ctl {
+        top: 82px;
+      }
+
+      .leaflet-top.leaflet-right {
+        top: 128px;
+      }
+
+      .mode-control,
+      .legenda {
+        width: 300px;
+      }
+
+      .mode-body {
+        max-height: min(34vh, 300px);
+      }
+
+      .leg-body {
+        max-height: min(22vh, 200px);
+      }
+    }
+
+    /* ========================================
+       14. TABLET DAN LAPTOP KECIL
+    ======================================== */
+
+    @media (min-width: 761px)
+    and (max-width: 1050px) {
+
+      #panel {
+        width: 310px;
+      }
+
+      .mode-control,
+      .legenda {
+        width: 250px;
+      }
+
+      #identityPanel .p-head h1 {
+        font-size: 14px;
+      }
+
+      body > .view-switch {
+        width: 90px;
+      }
+
+      #pillWaktu {
+        font-size: 10px;
+      }
+    }
+
+    /* ========================================
+       15. TAMPILAN HP
+    ======================================== */
+
+    @media (max-width: 760px) {
+
+      #map {
+        height: 100dvh !important;
+      }
+
+      #identityPanel {
+        top: 68px;
+        right: 104px;
+        border-radius: 12px;
+      }
+
+      #identityPanel .p-head {
+        padding: 8px 10px;
+      }
+
+      #identityPanel .p-head h1 {
+        font-size: clamp(11px, 3.1vw, 14px);
+      }
+
+      #identityPanel .p-head p {
+        font-size: 10px;
+      }
+
+      #panel {
+        border-radius: 20px 20px 12px 12px;
+        box-shadow: 0 -5px 25px rgba(15,41,46,.12);
+      }
+
+      #pillWaktu {
+        top: auto;
+        bottom: 3px;
+        left: auto;
+        right: 12px;
+        z-index: 1000;
+        padding: 2px 6px;
+        font-size: 9px;
+        box-shadow: none;
+      }
+
+      .mode-control,
+      .legenda {
+        width: min(318px, calc(100vw - 24px));
+      }
+
+      .mode-option,
+      .mode-support label {
+        min-height: 34px;
+        box-sizing: border-box;
+      }
+
+      .item .nm {
+        overflow-wrap: anywhere;
+      }
+
+      .cari input {
+        min-height: 48px;
+        background: rgba(255,255,255,.98);
+      }
+
+      .leaflet-popup-content {
+        max-width: min(
+          290px,
+          calc(100vw - 54px)
+        );
+      }
+
+      .analysis-metrics {
+        gap: 7px;
+      }
+
+      .analysis-metric {
+        padding: 10px;
+      }
+
+      .analysis-metric strong {
+        font-size: 15px;
+      }
+
+      #panel[data-sheet-state="compact"]
+      #hasilTerdekat .item {
+        padding: 4px 8px;
+      }
+    }
+
+    /* ========================================
+       16. ANIMASI AKSESIBEL
+    ======================================== */
+
+    @media (prefers-reduced-motion: reduce) {
+      .item,
+      .analysis-item,
+      .seg button,
+      #panel,
+      #btnTerdekat {
+        transition: none !important;
+      }
+    }
+
+    `;
+
+    document.head.appendChild(style);
+
+    // ========================================
+    // PINDAHKAN NAVIGASI 2D / 3D
+    // ========================================
+
+    const nav = panel.querySelector(".view-switch");
+
+    function aturNavigasi() {
+      if (!nav) return;
+
+      if (window.innerWidth > 760) {
+
+        if (nav.parentElement !== document.body) {
+          document.body.appendChild(nav);
+        }
+
+      } else {
+
+        if (nav.parentElement !== panel) {
+          panel.insertBefore(
+            nav,
+            document.getElementById("pBody")
+          );
+        }
+
+      }
+    }
+
+    aturNavigasi();
+
+    window.addEventListener("resize", aturNavigasi);
+
+    // ========================================
+    // LENGKAPI LEGENDA STATUS
+    // ========================================
+
+    const legend = document.querySelector(".leg-body");
+
+    function lengkapiLegenda() {
+      if (!legend) return;
+
+      const rows = Array.from(
+        legend.querySelectorAll(".leg-row")
+      );
+
+      const adaStatusTutup = rows.some(function (row) {
+        return row.textContent.trim() === "Tutup";
+      });
+
+      const adaStatusKosong = rows.some(function (row) {
+        return row.textContent.trim() === "Tidak ada data";
+      });
+
+      if (adaStatusTutup && !adaStatusKosong) {
+        const row = document.createElement("div");
+
+        row.className = "leg-row";
+        row.innerHTML =
+          '<span class="dot" style="background:#64748b"></span>' +
+          'Tidak ada data';
+
+        legend.appendChild(row);
+      }
+    }
+
+    if (legend) {
+      lengkapiLegenda();
+
+      const observer = new MutationObserver(function () {
+        lengkapiLegenda();
+      });
+
+      observer.observe(legend, {
+        childList: true
+      });
+    }
+
+    // Refresh ukuran peta Leaflet
+
+    if (typeof map !== "undefined") {
+      map.invalidateSize({ pan: false });
+    }
+
+    console.log("WebGIS Banjar Bakula: visual berhasil diperbarui.");
+
+    return true;
+  }
+
+  // Menunggu panel utama selesai dibentuk
+  // oleh status.js asli.
+
+  if (!upgradeVisual()) {
+
+    const observer = new MutationObserver(function () {
+
+      if (upgradeVisual()) {
+        observer.disconnect();
+      }
+
+    });
+
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true
+    });
+  }
+
+})();
+
+(function(){
+  var style=document.createElement('style');
+  style.textContent=`
+  .coverage-clean-labels .css_Bataswilayah_2,.coverage-clean-labels .css_BatasKecamatan_3,.coverage-clean-labels .css_Persenluarjangkauanperkecamatan_0,.coverage-clean-labels .css_Persenluarjangkauanperdaerah_1{display:none!important}
+  #analysisSidebar .uniform-summary{--summary-accent:#0d9488;--summary-tint:#f0fdf7;--summary-border:#b9e5d6}
+  #analysisSidebar .focus-outside{--summary-accent:#9a521f;--summary-tint:#fff6ec;--summary-border:#f0d3b8}
+  #analysisSidebar .uniform-donut{display:flex;align-items:center;gap:14px;padding:12px 10px;background:#fff;border-radius:12px;min-height:106px;box-sizing:border-box}
+  #analysisSidebar .uniform-ring{width:86px;height:86px;flex:0 0 86px;border-radius:50%;display:grid;place-items:center}
+  #analysisSidebar .uniform-ring>div{width:62px;height:62px;background:white;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12px;font-variant-numeric:tabular-nums}
+  #analysisSidebar .uniform-donut-copy{display:grid;gap:5px;font-size:12px;line-height:1.35}
+  #analysisSidebar .uniform-donut-copy span{color:#475569;font-size:11px}
+  #analysisSidebar .uniform-summary .analysis-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0 18px;align-items:stretch}
+  #analysisSidebar .uniform-summary .analysis-metric{display:flex;flex-direction:column;justify-content:flex-start;min-height:108px;box-sizing:border-box;padding:10px 8px;border-radius:12px;min-width:0}
+  #analysisSidebar .uniform-summary .analysis-metric>span{font-size:10.5px;line-height:1.3;min-height:41px;overflow-wrap:normal}
+  #analysisSidebar .uniform-summary .analysis-metric>strong{font-size:clamp(13px,1.1vw,17px);line-height:1.15;letter-spacing:-.035em;margin-top:5px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+  #analysisSidebar .uniform-summary .uniform-unit{font-size:11px;line-height:1.1;color:#475569;margin-top:3px;font-weight:600}
+  #analysisSidebar .uniform-summary .is-percent{background:var(--summary-tint);border-color:var(--summary-border)}
+  #analysisSidebar .uniform-summary .is-percent>strong{color:var(--summary-accent)}
+  #analysisSidebar .analysis-item{align-items:center;min-height:62px;box-sizing:border-box}
+  #analysisSidebar .analysis-percent{font-variant-numeric:tabular-nums;flex-shrink:0;text-align:right}
+  `;document.head.appendChild(style);
+})();
+
+(function(){var st=document.createElement('style');st.textContent=`
+.css_Persenluarjangkauanperkecamatan_0 > div,.css_Persenluarjangkauanperdaerah_1 > div,.css_Persenluarjangkauanperkecamatan_0 > div.dark-area,.css_Persenluarjangkauanperdaerah_1 > div.dark-area{color:#111111!important;font-weight:800!important;-webkit-text-stroke:0!important;text-shadow:.8px 0 #fff,-.8px 0 #fff,0 .8px #fff,0 -.8px #fff,.55px .55px #fff,-.55px -.55px #fff,.55px -.55px #fff,-.55px .55px #fff!important}
+#analysisSidebar .uniform-summary .analysis-metric>strong{color:#111827!important}
+@media(min-width:761px){.leaflet-top.leaflet-right .mode-control{width:350px;max-width:calc(100vw - 24px)}.leaflet-top.leaflet-right .mode-control.terbuka .mode-body{max-height:calc(100dvh - 235px);overflow-y:auto}.leaflet-top.leaflet-right:has(.mode-control.terbuka) .legenda .leg-body{max-height:100px;overflow-y:auto}}
+.mode-control .mode-option strong{font-size:12px;line-height:1.35}.mode-control .mode-option small{font-size:11px;line-height:1.3}.mode-control .mode-section-title{letter-spacing:.055em}
+`;document.head.appendChild(st);})();
