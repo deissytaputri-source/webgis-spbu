@@ -1343,7 +1343,7 @@ function mulai() {
       }
       layer.off("popupopen");
       layer.unbindPopup();
-      layer.on("click", function () { if(activeMode === "kabupaten" || activeMode === "kecamatan") pilihAnalisis(record, false); });
+      layer.on("click", function () { if(activeMode === "kabupaten" || activeMode === "kecamatan") pilihAnalisis(record, true); });
       layer.on("mouseover", function () { if(activeMode === "kabupaten" || activeMode === "kecamatan") { layer.setStyle({stroke:true,color:"#F5C451",weight:2.5}); layer.bringToFront(); } });
       layer.on("mouseout", function () { layerGroup.resetStyle(layer); if(activeMode === "kabupaten") layer.setStyle({stroke:supportVisible.Batas_Wilayah,color:"#353535",weight:2.15}); if(activeMode === "kecamatan" && !supportVisible.Batas_Kecamatan) layer.setStyle({stroke:false}); });
       records.push(record);
