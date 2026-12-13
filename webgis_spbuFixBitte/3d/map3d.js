@@ -1384,14 +1384,14 @@ function showFuelStationPopup(feature) {
     className: "fuel-station-popup",
     closeButton: true,
     closeOnClick: true,
+    offset: 30,
     maxWidth: "min(360px, calc(100vw - 24px))"
   })
     .setLngLat(coordinatesForStation(feature))
     .setHTML(
       `<div class="fuel-popup-card">
-        <h2>${escapeHtml(properties.nama)}</h2>
-        <dl>${rows}</dl>
-        <span class="fuel-popup-status ${statusClass}">${escapeHtml(status)}</span>
+        <div class="fuel-popup-heading"><span class="fuel-popup-kicker">INFORMASI FASILITAS</span><h2>${escapeHtml(properties.nama)}</h2><span class="fuel-popup-status ${statusClass}">${escapeHtml(status)}</span></div>
+        <dl>${rows}</dl><p class="fuel-popup-note">Status berdasarkan jadwal, bukan real-time.</p>
       </div>`
     )
     .addTo(map);
@@ -1554,11 +1554,11 @@ function addFuelStationLayers() {
     type: "circle",
     source: "selectedFuelStation",
     paint: {
-      "circle-radius": 0,
+      "circle-radius": ["interpolate",["linear"],["zoom"],8,8,18,15,20,20],
       "circle-color": "#d8b975",
-      "circle-opacity": 0,
+      "circle-opacity": 0.18,
       "circle-stroke-color": "#15364b",
-      "circle-stroke-width": 0
+      "circle-stroke-width": 2
     }
   }, "fuel-station-icons");
 
@@ -1626,9 +1626,9 @@ class BanjarHomeControl {
     this.container.className = "maplibregl-ctrl maplibregl-ctrl-group";
     const button = document.createElement("button");
     button.type = "button";
-    button.title = "Kembali ke Banjar Bakula";
+    button.title = "Reset cakupan Banjar Bakula";
     button.setAttribute("aria-label", button.title);
-    button.innerHTML = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#15364b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-7 9 7v10h-6v-6H9v6H3z"/></svg>';
+    button.innerHTML = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#15364b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5 M16 3h5v5 M21 16v5h-5 M8 21H3v-5"/></svg>';
     button.style.display = "grid";
     button.style.placeItems = "center";
     button.addEventListener("click", function() {
@@ -1646,7 +1646,59 @@ class BanjarHomeControl {
   }
   onRemove() { if (this.container) this.container.remove(); }
 }
-map.addControl(new BanjarHomeControl(), "top-right");
+
+// Tombol kembali ke halaman utama
+class BanjarLandingControl {
+    onAdd() {
+        this.container = document.createElement('div');
+
+        this.container.className =
+            'maplibregl-ctrl maplibregl-ctrl-group';
+
+        const button = document.createElement('button');
+
+        button.type = 'button';
+        button.title = 'Kembali ke halaman utama';
+
+        button.setAttribute(
+            'aria-label',
+            'Kembali ke halaman utama'
+        );
+
+        button.style.cssText =
+            'display:grid;place-items:center;color:#087C65';
+
+        button.innerHTML = `
+            <svg width="16" height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true">
+                <path d="M3 10l9-7 9 7v10h-6v-6H9v6H3z"/>
+            </svg>
+        `;
+
+        button.addEventListener('click', function () {
+            window.location.href = '../index.html';
+        });
+
+        this.container.appendChild(button);
+
+        return this.container;
+    }
+
+    onRemove() {
+        if (this.container) {
+            this.container.remove();
+        }
+    }
+}
+
+map.addControl(new BanjarLandingControl(), 'top-right');
+
 
 map.addControl(new maplibregl.ScaleControl({ maxWidth: 120, unit: "metric" }), "bottom-left");
 map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-right");
@@ -1698,3 +1750,10 @@ map.once("load", function () {
 map.on("error", function (event) {
   console.error("MapLibre gagal memuat peta:", event.error || event);
 });
+
+// UI refinement without replacing the existing 3D HTML or models.
+(function(){const st=document.createElement('style');st.textContent=`
+.fuel-station-popup .maplibregl-popup-content{padding:18px!important;border-radius:18px!important;box-shadow:0 12px 36px #102f3b26!important;color:#15364b;max-height:65vh;overflow:auto}
+.fuel-popup-heading{border-bottom:1px solid #e2ebe7;padding-bottom:10px;margin-bottom:10px}.fuel-popup-kicker{display:block;color:#087c65;font-size:10px;font-weight:800;letter-spacing:.09em}.fuel-popup-heading h2{font-size:17px!important;line-height:1.25;margin:6px 18px 8px 0!important}.fuel-popup-card dl{display:grid;gap:8px;margin:0}.fuel-popup-card dl>div{display:grid;grid-template-columns:1fr 1.1fr;gap:12px;align-items:start}.fuel-popup-card dt{font-size:11px;color:#526879}.fuel-popup-card dd{font-size:12px;font-weight:700;margin:0;overflow-wrap:anywhere}.fuel-popup-note{border-top:1px solid #e2ebe7;margin:12px 0 0;padding-top:8px;font-size:10px;color:#526879}.fuel-popup-status{display:inline-block;padding:5px 9px;border-radius:20px;font-weight:700}.maplibregl-ctrl-group{border-radius:12px!important;overflow:hidden;box-shadow:0 4px 18px #102f3b20!important}.maplibregl-ctrl-group button{width:36px;height:36px}.brand-mark{flex-shrink:0}.banjar-beranda-link{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#087c65;text-decoration:none;padding:6px 10px;border-radius:8px;background:#edf7f2;white-space:nowrap}.banjar-beranda-link:hover{background:#d6eee1}.banjar-beranda-link:focus-visible{outline:2px solid #087c65}.banjar-nav-home{margin-top:8px;display:flex;justify-content:flex-start}
+@media(max-width:600px){.fuel-station-popup .maplibregl-popup-content{padding:12px!important}.fuel-popup-card dl>div{gap:6px}.banjar-beranda-link{font-size:11px}}
+`;document.head.appendChild(st);const brand=document.querySelector('.brand-mark');if(brand){const link=document.createElement('a');link.href='../index.html';link.className='banjar-beranda-link';link.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 10l9-7 9 7v10h-6v-6H9v6H3z"/></svg> Beranda';const group=document.createElement('div');group.className='banjar-nav-home';group.appendChild(link);const header=brand.parentElement;header.insertAdjacentElement('afterend',group);}})();

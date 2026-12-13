@@ -143,10 +143,10 @@
             },
             onAdd: function() {
                 var container = L.DomUtil.create('div', 'leaflet-bar leaflet-control reset-view-control');
-                var button = L.DomUtil.create('a', 'fas fa-home', container);
+                var button = L.DomUtil.create('a', 'fas fa-expand', container);
                 button.href = '#';
-                button.title = 'Kembali ke peta Banjar Bakula';
-                button.setAttribute('aria-label', 'Kembali ke peta Banjar Bakula');
+                button.title = 'Reset cakupan Banjar Bakula';
+                button.setAttribute('aria-label', 'Reset cakupan Banjar Bakula');
                 L.DomEvent.disableClickPropagation(container);
                 L.DomEvent.on(button, 'click', function(event) {
                     L.DomEvent.preventDefault(event);

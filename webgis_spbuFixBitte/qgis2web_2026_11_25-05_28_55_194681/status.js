@@ -477,7 +477,10 @@ function mulai() {
   elPanel.innerHTML =
     '<button class="sheet-handle" id="sheetHandle" type="button" aria-label="Perluas panel lokasi" aria-expanded="false"><span></span></button>' +
     '<nav class="view-switch" aria-label="Pilih tampilan peta">' +
-      '<span aria-current="page">2D</span><a href="../3d/index.html">3D</a>' +
+'<span aria-current="page">2D</span><a href="../3d/index.html">3D</a>' +
+'<a class="nav-beranda" href="../index.html" title="Kembali ke halaman utama" aria-label="Kembali ke halaman utama">' +
+'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+'<path d="M3 10l9-7 9 7v10h-6v-6H9v6H3z"/></svg> Beranda</a>' +
     '</nav>' +
     '<div id="pBody">' +
         '<div id="facilitySidebar">' +
@@ -1636,7 +1639,13 @@ function mulai() {
   map.createPane('analysisSelectionPane');
   map.getPane('analysisSelectionPane').style.zIndex = 440;
   map.getPane('analysisSelectionPane').classList.add('passive-map-pane');
-  var selectionOutline = L.geoJSON(null,{pane:'analysisSelectionPane',renderer:L.svg({pane:'analysisSelectionPane'}),smoothFactor:0,interactive:false,style:{color:'#F5C451',weight:3,fill:false,interactive:false}});
+  var selectionRenderer=L.svg({pane:'analysisSelectionPane',padding:0.5});
+  var selectionCasing=L.geoJSON(null,{pane:'analysisSelectionPane',renderer:selectionRenderer,smoothFactor:0,interactive:false,style:{color:'#353535',weight:5,opacity:1,fill:false,interactive:false}});
+  var selectionGold=L.geoJSON(null,{pane:'analysisSelectionPane',renderer:selectionRenderer,smoothFactor:0,interactive:false,style:{color:'#FFDF45',weight:2.5,opacity:1,fill:false,interactive:false}});
+  var selectionOutline=L.layerGroup([selectionCasing,selectionGold]);
+  selectionOutline.clearLayers=function(){selectionCasing.clearLayers();selectionGold.clearLayers();return this;};
+  selectionOutline.addData=function(feature){selectionCasing.addData(feature);selectionGold.addData(feature);return this;};
+  map.getPane('analysisSelectionPane').style.pointerEvents='none';
   var showAreaNames = false;
   function refreshAreaLabels() {
     analysisCounties.concat(analysisDistricts).forEach(function(r){
@@ -3110,3 +3119,64 @@ else muatJS("js/leaflet.markercluster.js", jalankan, jalankan);
 @media(min-width:761px){.leaflet-top.leaflet-right .mode-control{width:350px;max-width:calc(100vw - 24px)}.leaflet-top.leaflet-right .mode-control.terbuka .mode-body{max-height:calc(100dvh - 235px);overflow-y:auto}.leaflet-top.leaflet-right:has(.mode-control.terbuka) .legenda .leg-body{max-height:100px;overflow-y:auto}}
 .mode-control .mode-option strong{font-size:12px;line-height:1.35}.mode-control .mode-option small{font-size:11px;line-height:1.3}.mode-control .mode-section-title{letter-spacing:.055em}
 `;document.head.appendChild(st);})();
+
+// Separate, responsive right-hand controls; reserve space for legend first.
+(function(){
+ const style=document.createElement('style');style.textContent=`
+ .leaflet-top.leaflet-right .mode-control,.leaflet-top.leaflet-right .legenda{box-sizing:border-box;width:350px;max-width:calc(100vw - 24px)}
+ .leaflet-top.leaflet-right .mode-control.terbuka .mode-body{max-height:var(--mode-room,280px)!important;overflow-y:auto;overscroll-behavior:contain;min-height:0}
+ .leaflet-top.leaflet-right .legenda .leg-body{max-height:var(--legend-room,220px)!important;overflow-y:auto;overscroll-behavior:contain}
+ @media(max-width:760px){.leaflet-top.leaflet-right .mode-control,.leaflet-top.leaflet-right .legenda{width:min(350px,calc(100vw - 24px))}}
+ `;document.head.appendChild(style);
+ function init(){const m=document.querySelector('.mode-control'),l=document.querySelector('.legenda');if(!m||!l)return false;const mb=m.querySelector('.mode-body'),lb=l.querySelector('.leg-body');let pending=false;
+ function layout(){pending=false;const mapEl=m.closest('.leaflet-container');if(!mapEl)return;const bottom=Math.min(window.innerHeight,mapEl.getBoundingClientRect().bottom);const top=m.getBoundingClientRect().top;const room=Math.max(0,bottom-top-20);const mh=m.querySelector('.mode-trigger').getBoundingClientRect().height;const lh=l.querySelector('.leg-head').getBoundingClientRect().height;const gap=20;const available=Math.max(0,room-mh-lh-gap);const legendOpen=!l.classList.contains('tutup');const modeOpen=m.classList.contains('terbuka');const legendNeed=legendOpen?lb.scrollHeight:0;const legendRoom=Math.min(legendNeed,modeOpen?Math.max(0,available-Math.min(110,available*.35)):available);const modeRoom=Math.max(0,available-legendRoom);m.style.setProperty('--mode-room',modeRoom+'px');l.style.setProperty('--legend-room',legendRoom+'px');}
+ function queue(){if(!pending){pending=true;requestAnimationFrame(layout);}}
+ const mo=new MutationObserver(queue);mo.observe(m,{attributes:true,attributeFilter:['class']});mo.observe(l,{attributes:true,attributeFilter:['class']});mo.observe(lb,{childList:true,subtree:true,characterData:true});window.addEventListener('resize',queue);if(window.ResizeObserver){const ro=new ResizeObserver(queue);const mapEl=m.closest('.leaflet-container');if(mapEl)ro.observe(mapEl);}queue();return true;}
+ if(!init()){const obs=new MutationObserver(()=>{if(init())obs.disconnect();});obs.observe(document.body,{childList:true,subtree:true});}
+})();
+
+
+(function () {
+    var css = document.createElement('style');
+    css.textContent = `
+        .view-switch .nav-beranda {
+            gap: 5px;
+            flex: 1.65;
+            white-space: nowrap;
+            min-width: 0;
+        }
+
+        .view-switch .nav-beranda svg {
+            flex-shrink: 0;
+        }
+
+        .view-switch .nav-beranda:focus-visible {
+            outline: 2px solid #5BC4AE;
+            outline-offset: 2px;
+        }
+
+        @media (min-width: 761px) {
+            body > .view-switch {
+                width: 205px !important;
+            }
+
+            body > .view-switch .nav-beranda {
+                background: #087C65;
+                color: #fff !important;
+            }
+
+            body > .view-switch .nav-beranda:hover {
+                background: #fff;
+                color: #0F292E !important;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .view-switch .nav-beranda {
+                background: #E1F3EB;
+                color: #087C65 !important;
+            }
+        }
+    `;
+    document.head.appendChild(css);
+})();
