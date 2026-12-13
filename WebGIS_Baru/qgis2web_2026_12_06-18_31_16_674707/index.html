@@ -44,8 +44,9 @@
         <script src="data/Titik_SPBU_Pertashop_7.js"></script>
         <script>
         var map = L.map('map', {
-            zoomControl:false, maxZoom:28, minZoom:1
+            zoomControl:false, maxZoom:28, minZoom:1, preferCanvas:true
         }).fitBounds([[-4.110803663801142,114.26253691325002],[-3.006155748217167,115.41427462209619]]);
+        var boundaryCanvasRenderer = L.canvas({padding: 0.5});
         var hash = new L.Hash(map);
         map.attributionControl.setPrefix('<a href="https://github.com/qgis2web/qgis2web" target="_blank">qgis2web</a> &middot; <a href="https://leafletjs.com" title="A JS library for interactive maps">Leaflet</a> &middot; <a href="https://qgis.org">QGIS</a>');
         var autolinker = new Autolinker({truncate: {length: 30, location: 'smart'}});
@@ -262,6 +263,7 @@
         var layer_Batas_Wilayah_Tingkat_1 = new L.geoJson(json_Batas_Wilayah_Tingkat_1, {
             attribution: '',
             interactive: true,
+            renderer: boundaryCanvasRenderer,
             dataVar: 'json_Batas_Wilayah_Tingkat_1',
             layerName: 'layer_Batas_Wilayah_Tingkat_1',
             pane: 'pane_Batas_Wilayah_Tingkat_1',
@@ -401,6 +403,7 @@
         var layer_Batas_Kecamatan_Tingkat_2 = new L.geoJson(json_Batas_Kecamatan_Tingkat_2, {
             attribution: '',
             interactive: true,
+            renderer: boundaryCanvasRenderer,
             dataVar: 'json_Batas_Kecamatan_Tingkat_2',
             layerName: 'layer_Batas_Kecamatan_Tingkat_2',
             pane: 'pane_Batas_Kecamatan_Tingkat_2',
@@ -482,15 +485,36 @@
 			layer.bindPopup(content, { maxHeight: 400 });
         }
 
-        function style_Batas_Kecamatan_3_0() {
+        function warnaGarisKecamatan(feature) {
+            var persenLuar = feature && feature.properties
+                ? parseFloat(feature.properties['Persen_Luar'])
+                : NaN;
+            if (!isFinite(persenLuar)) {
+                return 'rgba(62,62,62,0.72)';
+            }
+            if (persenLuar <= 20) {
+                return 'rgba(111,20,64,0.82)';
+            }
+            if (persenLuar <= 40) {
+                return 'rgba(168,34,104,0.82)';
+            }
+            if (persenLuar <= 60) {
+                return 'rgba(199,101,159,0.82)';
+            }
+            if (persenLuar <= 80) {
+                return 'rgba(224,167,207,0.82)';
+            }
+            return 'rgba(245,217,231,0.82)';
+        }
+        function style_Batas_Kecamatan_3_0(feature) {
             return {
                 pane: 'pane_Batas_Kecamatan_3',
                 opacity: 1,
-                color: 'rgba(62,62,62,0.5019607843137255)',
+                color: warnaGarisKecamatan(feature),
                 dashArray: '',
-                lineCap: 'butt',
-                lineJoin: 'miter',
-                weight: 1.0, 
+                lineCap: 'round',
+                lineJoin: 'round',
+                weight: 0.8,
                 fill: true,
                 fillOpacity: 1,
                 fillColor: 'rgba(205,255,146,0.0)',
@@ -503,6 +527,7 @@
         var layer_Batas_Kecamatan_3 = new L.geoJson(json_Batas_Kecamatan_3, {
             attribution: '',
             interactive: true,
+            renderer: boundaryCanvasRenderer,
             dataVar: 'json_Batas_Kecamatan_3',
             layerName: 'layer_Batas_Kecamatan_3',
             pane: 'pane_Batas_Kecamatan_3',
@@ -579,11 +604,11 @@
             return {
                 pane: 'pane_Batas_Wilayah_4',
                 opacity: 1,
-                color: 'rgba(35,35,35,0.5019607843137255)',
+                color: 'rgba(35,35,35,0.82)',
                 dashArray: '',
-                lineCap: 'butt',
-                lineJoin: 'miter',
-                weight: 2.0, 
+                lineCap: 'round',
+                lineJoin: 'round',
+                weight: 2.2,
                 fill: true,
                 fillOpacity: 1,
                 fillColor: 'rgba(205,255,146,0.0)',
@@ -596,6 +621,7 @@
         var layer_Batas_Wilayah_4 = new L.geoJson(json_Batas_Wilayah_4, {
             attribution: '',
             interactive: true,
+            renderer: boundaryCanvasRenderer,
             dataVar: 'json_Batas_Wilayah_4',
             layerName: 'layer_Batas_Wilayah_4',
             pane: 'pane_Batas_Wilayah_4',

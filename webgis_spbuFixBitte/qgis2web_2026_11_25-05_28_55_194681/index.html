@@ -56,8 +56,9 @@
         <script>
         var initialBounds = [[-4.011827033272419,114.1113415879369],[-2.9081651484361637,115.55043012404691]];
         var map = L.map('map', {
-            zoomControl:false, maxZoom:28, minZoom:1
+            zoomControl:false, maxZoom:28, minZoom:1, preferCanvas:true
         }).fitBounds(initialBounds);
+        var boundaryCanvasRenderer = L.canvas({padding: 0.5});
         var hash = new L.Hash(map);
         map.attributionControl.setPrefix('<a href="https://github.com/qgis2web/qgis2web" target="_blank">qgis2web</a> &middot; <a href="https://leafletjs.com" title="A JS library for interactive maps">Leaflet</a> &middot; <a href="https://qgis.org">QGIS</a>');
         var autolinker = new Autolinker({truncate: {length: 30, location: 'smart'}});
@@ -514,12 +515,12 @@
         function style_Bataswilayah_2_0(feature) {
             return {
                 pane: 'pane_Bataswilayah_2',
-                opacity: 0.82,
-                color: warnaGarisBatas(feature),
+                opacity: 0.88,
+                color: '#353535',
                 dashArray: '',
-                lineCap: 'butt',
-                lineJoin: 'miter',
-                weight: 1.8,
+                lineCap: 'round',
+                lineJoin: 'round',
+                weight: 2.2,
                 fill: true,
                 fillOpacity: 1,
                 fillColor: 'rgba(205,255,146,0.0)',
@@ -527,11 +528,12 @@
             }
         }
         map.createPane('pane_Bataswilayah_2');
-        map.getPane('pane_Bataswilayah_2').style.zIndex = 402;
+        map.getPane('pane_Bataswilayah_2').style.zIndex = 404;
         map.getPane('pane_Bataswilayah_2').style['mix-blend-mode'] = 'normal';
         var layer_Bataswilayah_2 = new L.geoJson(json_Bataswilayah_2, {
             attribution: '',
             interactive: true,
+            renderer: boundaryCanvasRenderer,
             dataVar: 'json_Bataswilayah_2',
             layerName: 'layer_Bataswilayah_2',
             pane: 'pane_Bataswilayah_2',
@@ -620,9 +622,9 @@
                 opacity: 0.72,
                 color: warnaGarisBatas(feature),
                 dashArray: '',
-                lineCap: 'butt',
-                lineJoin: 'miter',
-                weight: 1.15,
+                lineCap: 'round',
+                lineJoin: 'round',
+                weight: 0.8,
                 fill: true,
                 fillOpacity: 1,
                 fillColor: 'rgba(205,255,146,0.0)',
@@ -635,6 +637,7 @@
         var layer_BatasKecamatan_3 = new L.geoJson(json_BatasKecamatan_3, {
             attribution: '',
             interactive: true,
+            renderer: boundaryCanvasRenderer,
             dataVar: 'json_BatasKecamatan_3',
             layerName: 'layer_BatasKecamatan_3',
             pane: 'pane_BatasKecamatan_3',

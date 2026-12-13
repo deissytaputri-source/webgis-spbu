@@ -197,6 +197,7 @@ function mulai() {
     border-radius: 14px; background: #EEF2F3; color: ${C.dark}; font-size: 13px; font-weight: 600; outline: none; }
   .analysis-select select:focus { background: #fff; border-color: ${C.acc}; box-shadow: 0 0 0 3px rgba(5,150,105,.15); }
   .analysis-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin: 12px 0 18px; }
+  .analysis-metrics.is-reach { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .analysis-metric { min-width: 0; padding: 12px; border: 1px solid rgba(15,41,46,.06);
     border-radius: 14px; background: #fff; box-shadow: 0 1px 2px rgba(15,41,46,.04); }
   .analysis-metric span { display: block; color: #64748b; font-size: 10.5px; font-weight: 600; line-height: 1.35; }
@@ -978,6 +979,24 @@ function mulai() {
 
   function updateStat() {
     var box = document.getElementById("statsBox");
+    if (typeof activeMode !== "undefined" && activeMode === "jangkauan3km") {
+      var totalJangkauan = typeof aggregateAnalysis === "function"
+        ? aggregateAnalysis(analysisCounties || [])
+        : null;
+      if (totalJangkauan) {
+        box.innerHTML = '<div class="analysis-metrics">' +
+          '<div class="analysis-metric"><span>Total luas wilayah</span><strong>' +
+            formatArea(totalJangkauan.Luas_km2) + '</strong></div>' +
+          '<div class="analysis-metric"><span>Luas dalam jangkauan</span><strong>' +
+            formatArea(totalJangkauan.Dalam_km2) + '</strong></div>' +
+          '<div class="analysis-metric is-out"><span>Luas di luar jangkauan</span><strong>' +
+            formatArea(totalJangkauan.Luar_km2) + '</strong></div>' +
+          '<div class="analysis-metric is-percent"><span>Persentase di luar jangkauan</span><strong>' +
+            formatPercent(totalJangkauan.Persen_Luar) + '</strong></div>' +
+          '</div>';
+        return;
+      }
+    }
     var hasil = daftarTitik.filter(lolos);
     var aktif = filter.jenis !== "semua" || filter.status !== "semua" ||
                 filter.daerah !== "" || filter.teks !== "";
@@ -1085,6 +1104,24 @@ function mulai() {
 
   function updateStat() {
     var box = document.getElementById("statsBox");
+    if (typeof activeMode !== "undefined" && activeMode === "jangkauan3km") {
+      var totalJangkauan = typeof aggregateAnalysis === "function"
+        ? aggregateAnalysis(analysisCounties || [])
+        : null;
+      if (totalJangkauan) {
+        box.innerHTML = '<div class="analysis-metrics">' +
+          '<div class="analysis-metric"><span>Total luas wilayah</span><strong>' +
+            formatArea(totalJangkauan.Luas_km2) + '</strong></div>' +
+          '<div class="analysis-metric"><span>Luas dalam jangkauan</span><strong>' +
+            formatArea(totalJangkauan.Dalam_km2) + '</strong></div>' +
+          '<div class="analysis-metric is-out"><span>Luas di luar jangkauan</span><strong>' +
+            formatArea(totalJangkauan.Luar_km2) + '</strong></div>' +
+          '<div class="analysis-metric is-percent"><span>Persentase di luar jangkauan</span><strong>' +
+            formatPercent(totalJangkauan.Persen_Luar) + '</strong></div>' +
+          '</div>';
+        return;
+      }
+    }
     var hasil = daftarTitik.filter(lolos);
     var aktif = filter.jenis !== "semua" || filter.status !== "semua" ||
                 filter.daerah !== "" || filter.teks !== "";
@@ -1403,7 +1440,7 @@ function mulai() {
   // ---------- 11. SIDEBAR ANALISIS WILAYAH ----------
   var analysisSidebar = document.getElementById("analysisSidebar");
   var selectedAnalysisCounty = "";
-  var analysisFields = ["Luas_km2", "Dalam_km2", "Luar_km2", "Persen_Luar"];
+  var analysisFields = ["Luas_km2", "Dalam_km2", "Luar_km2", "Persen_Luar", "Persen_Dalam"];
   var analysisNumberFormat = new Intl.NumberFormat("id-ID", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2
@@ -1455,7 +1492,7 @@ function mulai() {
 
   function aggregateAnalysis(records) {
     if (records.some(function (record) { return !record.valid; })) return null;
-    var total = { Luas_km2: 0, Dalam_km2: 0, Luar_km2: 0, Persen_Luar: 0 };
+    var total = { Luas_km2: 0, Dalam_km2: 0, Luar_km2: 0, Persen_Luar: 0, Persen_Dalam: 0 };
     records.forEach(function (record) {
       total.Luas_km2 += record.properties.Luas_km2;
       total.Dalam_km2 += record.properties.Dalam_km2;
@@ -1463,6 +1500,9 @@ function mulai() {
     });
     total.Persen_Luar = total.Luas_km2 > 0
       ? total.Luar_km2 / total.Luas_km2 * 100
+      : 0;
+    total.Persen_Dalam = total.Luas_km2 > 0
+      ? total.Dalam_km2 / total.Luas_km2 * 100
       : 0;
     return total;
   }
@@ -1488,12 +1528,24 @@ function mulai() {
     return '<div class="analysis-metrics">' +
       '<div class="analysis-metric"><span>Total luas wilayah</span><strong>' +
         formatArea(total.Luas_km2) + '</strong></div>' +
-      '<div class="analysis-metric"><span>Luas dalam jangkauan</span><strong>' +
-        formatArea(total.Dalam_km2) + '</strong></div>' +
       '<div class="analysis-metric is-out"><span>Luas di luar jangkauan</span><strong>' +
         formatArea(total.Luar_km2) + '</strong></div>' +
       '<div class="analysis-metric is-percent"><span>Persentase di luar jangkauan</span><strong>' +
         formatPercent(total.Persen_Luar) + '</strong></div>' +
+      '</div>';
+  }
+
+  function ringkasanDalamJangkauan(total) {
+    if (!total) {
+      return '<div class="kosong">Atribut analisis QGIS tidak lengkap atau tidak valid.</div>';
+    }
+    return '<div class="analysis-metrics is-reach">' +
+      '<div class="analysis-metric"><span>Total luas wilayah</span><strong>' +
+        formatArea(total.Luas_km2) + '</strong></div>' +
+      '<div class="analysis-metric"><span>Luas dalam jangkauan</span><strong>' +
+        formatArea(total.Dalam_km2) + '</strong></div>' +
+      '<div class="analysis-metric is-percent"><span>Persentase dalam jangkauan</span><strong>' +
+        formatPercent(total.Persen_Dalam) + '</strong></div>' +
       '</div>';
   }
 
@@ -1513,8 +1565,24 @@ function mulai() {
     return html + '</div>';
   }
 
+  function daftarDalamJangkauan(records) {
+    if (!records.length) return '<div class="kosong">Tidak ada wilayah untuk pilihan ini.</div>';
+    var html = '<div class="analysis-list">';
+    records.forEach(function (record, index) {
+      html += '<button type="button" class="analysis-item" data-analysis-kind="kabupaten" ' +
+        'data-analysis-index="' + record.index + '">' +
+        '<span class="analysis-rank">' + (index + 1) + '</span>' +
+        '<span class="analysis-item-main"><strong>' + esc(record.name) + '</strong>' +
+        '<small>' + formatArea(record.properties.Dalam_km2) + ' dalam jangkauan dari ' +
+          formatArea(record.properties.Luas_km2) + '</small></span>' +
+        '<span class="analysis-percent">' + formatPercent(record.properties.Persen_Dalam) + '</span>' +
+        '</button>';
+    });
+    return html + '</div>';
+  }
+
   function renderSidebarForMode(mode) {
-    var tampilkanAnalisis = mode === "kabupaten" || mode === "kecamatan";
+    var tampilkanAnalisis = mode === "kabupaten" || mode === "kecamatan" || mode === "jangkauan3km";
     document.getElementById("facilitySidebar").hidden = tampilkanAnalisis;
     analysisSidebar.hidden = !tampilkanAnalisis;
     if (!tampilkanAnalisis) return;
@@ -1522,6 +1590,24 @@ function mulai() {
     if (analysisCounties.concat(analysisDistricts).some(function (record) { return !record.valid; })) {
       analysisSidebar.innerHTML = '<div class="analysis-title">Analisis wilayah</div>' +
         '<div class="kosong">Atribut analisis QGIS tidak lengkap atau tidak valid.</div>';
+      return;
+    }
+
+    if (mode === "jangkauan3km") {
+      var orderedByReach = analysisCounties.slice().sort(function (a, b) {
+        var percentA = isFinite(a.properties.Persen_Dalam) ? a.properties.Persen_Dalam : 0;
+        var percentB = isFinite(b.properties.Persen_Dalam) ? b.properties.Persen_Dalam : 0;
+        return percentB - percentA || a.name.localeCompare(b.name, "id");
+      }).slice(0, 5);
+      analysisSidebar.innerHTML =
+        '<div class="analysis-title">Analisis jangkauan 3 km</div>' +
+        '<div class="analysis-description">Ringkasan luas dan persentase wilayah yang masuk radius jangkauan 3 km.' +
+          '<small class="analysis-note">Ringkasan seluruh kawasan mengacu pada batas kabupaten/kota.</small></div>' +
+        ringkasanDalamJangkauan(aggregateAnalysis(analysisCounties)) +
+        '<div class="analysis-list-title">Urutan kabupaten/kota berdasarkan persentase tertinggi wilayah dalam jangkauan' +
+          '<span>' + orderedByReach.length + ' wilayah</span></div>' +
+        '<small class="analysis-note">Diurutkan dari persentase terbesar hingga terkecil berdasarkan luas wilayah dalam radius 3 km.</small>' +
+        daftarDalamJangkauan(orderedByReach);
       return;
     }
 
@@ -1614,7 +1700,7 @@ function mulai() {
       analysis: null,
       support: {
         Titik_SPBU_Pertashop: true,
-        Batas_Wilayah: false,
+        Batas_Wilayah: true,
         Batas_Kecamatan: false,
         Jalan_Utama: false
       }
@@ -1650,7 +1736,7 @@ function mulai() {
   var activeMode = "persebaran";
   var supportVisible = {
     Titik_SPBU_Pertashop: true,
-    Batas_Wilayah: false,
+    Batas_Wilayah: true,
     Batas_Kecamatan: false,
     Jalan_Utama: false
   };
@@ -1690,6 +1776,55 @@ function mulai() {
     ["Buffer_Clip", "Batas_Wilayah_Tingkat", "Batas_Kecamatan_Tingkat"].forEach(function (key) {
       setLayerVisibility(modeLayers[key], modeDefinitions[activeMode].analysis === key);
     });
+    if (activeMode === "jangkauan3km") {
+      layer_Persenluarjangkauanperkecamatan_0.setStyle(function (feature) {
+        var name = feature.properties && feature.properties.NAME_2
+          ? feature.properties.NAME_2.toLowerCase().replace(/[^a-z]/g, "")
+          : "";
+        var colors = {
+          "banjarmasin": "#F9A8D0",
+          "banjarbaru": "#F9D5B0",
+          "banjar": "#CDE5C2",
+          "baritokuala": "#E3D4F0",
+          "tanahlaut": "#FFF0B3"
+        };
+        return {
+          pane: "pane_Persenluarjangkauanperkecamatan_0",
+          opacity: 1,
+          color: "rgba(62,62,62,0.72)",
+          dashArray: "",
+          lineCap: "round",
+          lineJoin: "round",
+          weight: 1.2,
+          fill: true,
+          fillOpacity: 1,
+          fillColor: colors[name] || "#EEF2F3",
+          interactive: true
+        };
+      });
+      map.getPane("pane_Persenluarjangkauanperkecamatan_0").style.zIndex = 406;
+      setLayerVisibility(layer_Persenluarjangkauanperkecamatan_0, true);
+      layer_Buffer3km_4.setStyle(function () {
+        return {
+          pane: "pane_Buffer3km_4",
+          opacity: 1,
+          color: "#65FFDE",
+          dashArray: "",
+          lineCap: "round",
+          lineJoin: "round",
+          weight: 3,
+          fill: true,
+          fillOpacity: 1,
+          fillColor: "#65FFDE",
+          interactive: true
+        };
+      });
+      map.getPane("pane_Buffer3km_4").style.zIndex = 407;
+      setLayerVisibility(layer_Buffer3km_4, true);
+      layer_Buffer3km_4.bringToFront();
+    } else {
+      layer_Persenluarjangkauanperkecamatan_0.setStyle(style_Persenluarjangkauanperkecamatan_0_0);
+    }
   }
 
   function renderLegend() {
@@ -1697,13 +1832,16 @@ function mulai() {
     var html = "";
     var definition = modeDefinitions[activeMode];
 
-    if (definition.analysis === "Buffer_Clip" && map.hasLayer(modeLayers.Buffer_Clip)) {
-      html += '<div class="leg-section-title">Jangkauan pelayanan</div>' +
-        '<div class="leg-row"><img class="leg-swatch" src="legend/Buffer3km_4.png" alt="">' +
-        '<span>Buffer pelayanan 3 km</span></div>';
-    }
-
-    if (definition.analysis === "Batas_Wilayah_Tingkat" || definition.analysis === "Batas_Kecamatan_Tingkat") {
+    if (activeMode === "jangkauan3km") {
+      html += '<div class="leg-section-title">Kabupaten/kota</div>' +
+        '<div class="leg-row"><span class="dot" style="background:#F9A8D0;opacity:1"></span>Banjarmasin</div>' +
+        '<div class="leg-row"><span class="dot" style="background:#F9D5B0;opacity:1"></span>Banjarbaru</div>' +
+        '<div class="leg-row"><span class="dot" style="background:#CDE5C2;opacity:1"></span>Banjar</div>' +
+        '<div class="leg-row"><span class="dot" style="background:#E3D4F0;opacity:1"></span>Barito Kuala</div>' +
+        '<div class="leg-row"><span class="dot" style="background:#FFF0B3;opacity:1"></span>Tanah Laut</div>' +
+        '<div class="leg-section-title">Jangkauan pelayanan</div>' +
+        '<div class="leg-row"><span class="dot" style="background:#65FFDE"></span>Buffer 3 km</div>';
+    } else if (definition.analysis === "Batas_Wilayah_Tingkat" || definition.analysis === "Batas_Kecamatan_Tingkat") {
       var prefix = definition.analysis === "Batas_Wilayah_Tingkat"
         ? "Persenluarjangkauanperkecamatan_0_"
         : "Persenluarjangkauanperdaerah_1_";
@@ -2011,6 +2149,7 @@ function mulai() {
       });
     }
     applyModeLayers();
+    if (typeof updateStat === "function") updateStat();
     renderLegend();
     renderSidebarForMode(mode);
   }

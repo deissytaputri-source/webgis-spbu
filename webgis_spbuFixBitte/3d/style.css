@@ -62,13 +62,14 @@ body {
   width: 46px;
   height: 46px;
   place-items: center;
-  border: 1px solid rgba(216, 185, 125, 0.58);
-  border-radius: 13px;
-  background: linear-gradient(145deg, #1d5068, #15364b);
-  color: #f0dfb8;
-  font-size: 15px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
+  border-radius: 15px;
+  background: #08775b;
+  color: #fff;
+}
+
+.brand-mark svg {
+  width: 23px;
+  height: 23px;
 }
 
 .heading-copy {
