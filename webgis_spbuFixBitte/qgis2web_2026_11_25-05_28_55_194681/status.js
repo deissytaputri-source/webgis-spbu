@@ -1646,14 +1646,141 @@ function mulai() {
   selectionOutline.clearLayers=function(){selectionCasing.clearLayers();selectionGold.clearLayers();return this;};
   selectionOutline.addData=function(feature){selectionCasing.addData(feature);selectionGold.addData(feature);return this;};
   map.getPane('analysisSelectionPane').style.pointerEvents='none';
+
   var showAreaNames = false;
-  function refreshAreaLabels() {
-    analysisCounties.concat(analysisDistricts).forEach(function(r){
-      var field=activeMode==='jangkauan3km'?'Persen_Dalam':'Persen_Luar';
-      var label= r.layer.getTooltip();
-      if(label) label.setContent('<div class="analysis-label-percent '+''+'">'+(showAreaNames?'<strong>'+esc(namaTampilanWilayah(r.name))+'</strong><br>':'')+formatPercent(r.properties[field])+'</div>');
+
+  var coverageNameLabels = L.layerGroup();
+
+  function arrangeCoverageNames() {
+    if (!map.hasLayer(coverageNameLabels)) return;
+
+    requestAnimationFrame(function () {
+      var occupied = [];
+
+      coverageNameLabels.eachLayer(function (marker) {
+        var element = marker.getElement();
+        if (!element) return;
+
+        var text = element.querySelector("span");
+        if (!text) return;
+
+        element.style.visibility = "visible";
+
+        var rect = text.getBoundingClientRect();
+
+        var overlap = occupied.some(function (other) {
+          return !(rect.right + 4 < other.left ||
+                   rect.left - 4 > other.right ||
+                   rect.bottom + 4 < other.top ||
+                   rect.top - 4 > other.bottom);
+        });
+
+        element.style.visibility = overlap
+          ? "hidden" : "visible";
+
+        if (!overlap) occupied.push(rect);
+      });
     });
+  }
+
+  map.on("zoomend moveend resize", arrangeCoverageNames);
+
+  function refreshAreaLabels() {
+
+    var isCoverage =
+      activeMode === "jangkauan3km" ||
+      activeMode === "luar3km";
+
+    var isPercentage =
+      activeMode === "kabupaten" ||
+      activeMode === "kecamatan";
+
+    // Menyesuaikan nama checkbox dengan mode aktif.
+    var checkbox = document.getElementById("areaNames");
+
+    if (checkbox) {
+      var wrapper = checkbox.closest("label");
+
+      wrapper.style.display =
+        isCoverage || isPercentage ? "" : "none";
+
+      wrapper.querySelector("span").textContent =
+        isCoverage
+          ? "Tampilkan nama wilayah"
+          : "Tampilkan nama pada label persentase";
+
+      checkbox.checked = showAreaNames;
+    }
+
+    // Membersihkan label nama dari mode sebelumnya.
+    coverageNameLabels.clearLayers();
+
+    if (map.hasLayer(coverageNameLabels)) {
+      map.removeLayer(coverageNameLabels);
+    }
+
+    // Mode jangkauan: hanya nama kabupaten/kota.
+    if (isCoverage && showAreaNames) {
+
+      analysisCounties.forEach(function (r) {
+
+        var position = r.layer.labelPoint ||
+                       r.layer.getBounds().getCenter();
+
+        var icon = L.divIcon({
+          className: "coverage-name-label",
+          iconSize: [0, 0],
+          iconAnchor: [0, 0],
+
+          html: '<span style="' +
+            'position:absolute;' +
+            'transform:translate(-50%,-50%);' +
+            'white-space:nowrap;' +
+            'pointer-events:none;' +
+            'font-size:var(--area-label-size,14px);' +
+            'font-weight:800;' +
+            'color:#111111;' +
+            'text-shadow:' +
+            '0.8px 0 #fff,-0.8px 0 #fff,' +
+            '0 0.8px #fff,0 -0.8px #fff;' +
+            '">' +
+            esc(namaTampilanWilayah(r.name)) +
+            '</span>'
+        });
+
+        L.marker(position, {
+          icon: icon,
+          pane: "tooltipPane",
+          interactive: false,
+          keyboard: false
+        }).addTo(coverageNameLabels);
+      });
+
+      coverageNameLabels.addTo(map);
+    }
+
+    // Mode persentase: persentase atau nama + persentase.
+    analysisCounties.concat(analysisDistricts)
+      .forEach(function (r) {
+
+        var label = r.layer.getTooltip();
+
+        if (label) {
+          label.setContent(
+            '<div class="analysis-label-percent">' +
+            (showAreaNames && isPercentage
+              ? '<strong>' +
+                esc(namaTampilanWilayah(r.name)) +
+                '</strong><br>'
+              : '') +
+            formatPercent(r.properties.Persen_Luar) +
+            '</div>'
+          );
+        }
+      });
+
     perbaruiLabelWilayah();
+    arrangeCoverageNames();
   }
   function pilihAnalisis(record, zoom) {
     if(activeMode==='persebaran') return;

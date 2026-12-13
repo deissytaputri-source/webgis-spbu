@@ -1697,6 +1697,7 @@ class BanjarLandingControl {
     }
 }
 
+map.addControl(new BanjarHomeControl(), 'top-right');
 map.addControl(new BanjarLandingControl(), 'top-right');
 
 
