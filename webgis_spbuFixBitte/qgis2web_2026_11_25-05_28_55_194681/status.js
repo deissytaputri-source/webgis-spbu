@@ -64,12 +64,14 @@ function mulai() {
   if (CARTO_KEY) {
     L.tileLayer("https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}.png?key=" + CARTO_KEY, {
       attribution: "&copy; OpenStreetMap contributors &copy; CARTO",
-      maxZoom: 19
+      maxNativeZoom: 19,
+      maxZoom: 28
     }).addTo(map).bringToBack();
   } else {
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution: "&copy; OpenStreetMap contributors",
-      maxZoom: 19,
+      maxNativeZoom: 19,
+      maxZoom: 28,
       className: "basemap-muted"
     }).addTo(map).bringToBack();
   }
@@ -84,10 +86,13 @@ function mulai() {
     width: 100vw !important; height: 100vh !important; }
   .leaflet-container { font-family: inherit; }
   .basemap-muted { filter: ${FILTER_BASEMAP}; }
-  .road-network-pane path {
-    filter: drop-shadow(0 0 1.2px rgba(255,255,255,.96))
-      drop-shadow(0 0 1px rgba(71,85,105,.72));
-  }
+  .road-network-pane path.leaflet-interactive {
+    filter:
+        drop-shadow(0.6px 0 0 #ffffff)
+        drop-shadow(-0.6px 0 0 #ffffff)
+        drop-shadow(0 0.6px 0 #ffffff)
+        drop-shadow(0 -0.6px 0 #ffffff);
+}
   .road-name-label {
     fill: #4b5563;
     font-family: "Plus Jakarta Sans", "Segoe UI", sans-serif;
@@ -1608,15 +1613,32 @@ function mulai() {
     Batas_Kecamatan: false,
     Jalan_Utama: false
   };
-  var zoomJalanUtamaOtomatis = 18;
-  var jalanUtamaOtomatis = map.getZoom() >= zoomJalanUtamaOtomatis;
+
   var modePanelBody = null;
   var legendBody = null;
+
+  // Gaya jalan pendukung: garis tipis, solid, tanpa glow.
+  function gayaJalanPendukung() {
+    var z = map.getZoom();
+    var scale = z < 12 ? 0.7 : z < 16 ? 1 : 1.35;
+    var styles = {
+      trunk: { color: "#243B53", weight: 2.8 },
+      primary: { color: "#243B53", weight: 2.0 },
+      secondary: { color: "#243B53", weight: 1.3 }
+    };
+    layer_JalanUtama_5.setStyle(function(feature) {
+      var st = styles[feature.properties.highway] || styles.secondary;
+      return { color: st.color, weight: st.weight * scale, opacity: 0.92,
+        dashArray: "", lineCap: "round", lineJoin: "round" };
+    });
+  }
+  gayaJalanPendukung();
 
   function setLayerVisibility(layer, visible) {
     if (visible && !map.hasLayer(layer)) {
       layer.addTo(map);
       if (layer === layer_JalanUtama_5) {
+        gayaJalanPendukung();
         var prioritasJalan = { secondary: 0, primary: 1, trunk: 2 };
         layer.getLayers().sort(function (a, b) {
           var kelasA = a.feature && a.feature.properties ? a.feature.properties.highway : "";
@@ -1810,7 +1832,7 @@ function mulai() {
     setLayerVisibility(coverageBase,coverage);
     setLayerVisibility(coverageHit,coverage);
     modeSupportKeys.forEach(function(key){
-      var visible=supportVisible[key] || (key==='Jalan_Utama' && jalanUtamaOtomatis);
+      var visible=supportVisible[key];
       if(key==='Batas_Kecamatan' && activeMode==='kecamatan') visible=false;
       if(key==='Batas_Wilayah' && activeMode==='kabupaten') visible=false;
       setLayerVisibility(modeLayers[key],visible);
@@ -1848,8 +1870,10 @@ function mulai() {
         '<span>Batas kecamatan' + (activeMode==='kecamatan'?' (putih / abu-abu adaptif)':'') + '</span></div>';
     }
     if (map.hasLayer(modeLayers.Jalan_Utama)) {
-      html += '<div class="leg-row"><img class="leg-swatch" src="legend/JalanUtama_5.png" alt="">' +
-        '<span>Jalan utama</span></div>';
+      html += '<div class="leg-section-title">Jalan utama</div>';
+      [["#243B53",2.8,"Trunk"],["#243B53",2.0,"Primary"],["#243B53",1.3,"Secondary"]].forEach(function(r) {
+        html += '<div class="leg-row"><span aria-hidden="true" style="display:inline-block;width:20px;flex:0 0 20px;border-top:'+r[1]+'px solid '+r[0]+'"></span>'+r[2]+'</div>';
+      });
     }
     if (map.hasLayer(modeLayers.Titik_SPBU_Pertashop)) {
       html += '<div class="leg-section-title">Titik SPBU dan Pertashop</div>' +
@@ -1870,13 +1894,7 @@ function mulai() {
     legendBody.innerHTML = html || '<div class="leg-empty">Tidak ada layer pendukung aktif.</div>';
   }
 
-  function perbaruiJalanUtamaOtomatis() {
-    var visible = map.getZoom() >= zoomJalanUtamaOtomatis;
-    if (visible === jalanUtamaOtomatis) return;
-    jalanUtamaOtomatis = visible;
-    applyModeLayers();
-    renderLegend();
-  }
+
 
   var elemenLabelJalan = [];
   var idLabelJalan = 0;
@@ -2139,6 +2157,7 @@ function mulai() {
     if (typeof updateStat === "function") updateStat();
     renderLegend();
     renderSidebarForMode(mode);
+    jadwalkanLabelJalan();
   }
 
   function updateSupportLayer(input) {
@@ -2150,6 +2169,7 @@ function mulai() {
     supportVisible[key] = input.checked;
     applyModeLayers();
     renderLegend();
+    jadwalkanLabelJalan();
   }
 
   var modeControl = L.control({ position: "topright" });
@@ -2187,7 +2207,7 @@ function mulai() {
           '<label><input type="checkbox" data-support-layer="Batas_Kecamatan">' +
             '<span>Batas kecamatan</span></label>' +
           '<label><input type="checkbox" data-support-layer="Jalan_Utama">' +
-            '<span>Jalan utama (otomatis pada zoom ≥ 18)</span></label>' +
+            '<span>Jalan utama</span></label>' +
         '</div>' +
         '<div class="mode-base"><span class="mode-base-check">✓</span><span>Peta Dasar</span>' +
           '<small>selalu aktif</small></div>' +
@@ -2252,7 +2272,7 @@ function mulai() {
   };
   legenda.addTo(map);
   setMapMode("persebaran");
-  map.on("zoomend", perbaruiJalanUtamaOtomatis);
+  map.on("zoomend", gayaJalanPendukung);
   map.on("zoomstart", hapusLabelJalan);
   map.on("zoomend moveend resize", jadwalkanLabelJalan);
 
