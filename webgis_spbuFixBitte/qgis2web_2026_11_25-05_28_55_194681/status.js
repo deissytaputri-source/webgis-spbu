@@ -87,7 +87,7 @@ function mulai() {
   .leaflet-container { font-family: inherit; }
   .basemap-muted { filter: ${FILTER_BASEMAP}; }
   .road-network-pane path:not(.road-name-guide) {
-    filter: drop-shadow(0.6px 0 0 #fff) drop-shadow(-0.6px 0 0 #fff) drop-shadow(0 0.6px 0 #fff) drop-shadow(0 -0.6px 0 #fff);
+  filter: none !important;
   }
   .road-name-label {
     fill: #4b5563;
@@ -1639,20 +1639,36 @@ function mulai() {
   var legendBody = null;
 
   // Gaya jalan pendukung: garis tipis, solid, tanpa glow.
-  function gayaJalanPendukung() {
+  var skalaJalanTerakhir = null;
+
+function gayaJalanPendukung() {
+    if (!map.hasLayer(layer_JalanUtama_5)) return;
+
     var z = map.getZoom();
     var scale = z < 12 ? 0.7 : z < 16 ? 1 : 1.35;
+
+    if (scale === skalaJalanTerakhir) return;
+    skalaJalanTerakhir = scale;
+
     var styles = {
       trunk: { color: "#243B53", weight: 2.8 },
       primary: { color: "#243B53", weight: 2.0 },
       secondary: { color: "#243B53", weight: 1.3 }
     };
+
     layer_JalanUtama_5.setStyle(function(feature) {
       var st = styles[feature.properties.highway] || styles.secondary;
-      return { color: st.color, weight: st.weight * scale, opacity: 0.92,
-        dashArray: "", lineCap: "round", lineJoin: "round" };
+
+      return {
+        color: st.color,
+        weight: st.weight * scale,
+        opacity: 0.92,
+        dashArray: "",
+        lineCap: "round",
+        lineJoin: "round"
+      };
     });
-  }
+}
   gayaJalanPendukung();
 
   function setLayerVisibility(layer, visible) {
