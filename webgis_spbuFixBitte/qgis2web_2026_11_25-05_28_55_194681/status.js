@@ -3307,3 +3307,102 @@ else muatJS("js/leaflet.markercluster.js", jalankan, jalankan);
     `;
     document.head.appendChild(css);
 })();
+
+// ===== NAVBAR LIGHT THEME — OPSI B =====
+
+(function () {
+    const style = document.createElement("style");
+
+    style.textContent = `
+
+        #identityPanel {
+            background: #FAFAF8 !important;
+            color: #181A1B !important;
+            border: 1px solid #DADDD9 !important;
+            box-shadow: none !important;
+        }
+
+        #identityPanel .p-head h1 {
+            color: #181A1B !important;
+        }
+
+        #identityPanel .p-head p {
+            color: #707573 !important;
+        }
+
+        #identityPanel .logo {
+            background: #087C50 !important;
+            border-radius: 9px;
+            box-shadow: none !important;
+        }
+
+        #pillWaktu {
+            background: #F5F6F3 !important;
+            color: #181A1B !important;
+            border: 1px solid #CFD6D0 !important;
+            box-shadow: none !important;
+        }
+
+        #pillWaktu svg {
+            color: #17634B !important;
+        }
+
+        .view-switch {
+            background: #FAFAF8 !important;
+            border: 1px solid #CFD6D0 !important;
+            border-radius: 16px !important;
+            box-shadow: none !important;
+        }
+
+        .view-switch a,
+        .view-switch span {
+            color: #17634B !important;
+            font-weight: 700;
+            box-shadow: none !important;
+        }
+
+        .view-switch [aria-current="page"] {
+            background: #D5EAD8 !important;
+            color: #124F3C !important;
+        }
+
+        .view-switch .nav-beranda {
+            background: transparent !important;
+            color: #17634B !important;
+            border-left: 1px solid #CFD6D0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .view-switch a:hover {
+            background: #E8F0E9 !important;
+            color: #124F3C !important;
+        }
+
+        @media (min-width: 761px) {
+
+            #identityPanel {
+                border: 0 !important;
+                border-bottom: 1px solid #DADDD9 !important;
+                border-radius: 0 !important;
+            }
+
+            #identityPanel .p-head > div:last-child {
+                border-left: 1px solid #CFD6D0;
+                padding-left: 12px;
+            }
+
+            body > .view-switch {
+                width: 235px !important;
+            }
+        }
+
+        @media (min-width: 761px) and (max-width: 1050px) {
+            body > .view-switch {
+                width: 205px !important;
+            }
+        }
+
+    `;
+
+    document.head.appendChild(style);
+})();
