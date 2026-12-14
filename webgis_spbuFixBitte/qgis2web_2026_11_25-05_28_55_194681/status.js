@@ -4,7 +4,7 @@
 // pencarian, filter, dan SPBU terdekat yang buka
 // ============================================================
 
-var layerSPBU = layer_SPBUdanPertashop_6;   // samakan dengan nama layer di index.html
+var layerSPBU = layer_SPBUdanPertashop_6;   // samakan dengan nama layer di peta2d.html
 
 var CARTO_KEY = "";                                   // opsional (kosong = pakai OSM)
 var FILTER_BASEMAP = "grayscale(35%) brightness(1.04)"; // isi "none" kalau mau warna asli
@@ -477,7 +477,7 @@ function mulai() {
   elPanel.innerHTML =
     '<button class="sheet-handle" id="sheetHandle" type="button" aria-label="Perluas panel lokasi" aria-expanded="false"><span></span></button>' +
     '<nav class="view-switch" aria-label="Pilih tampilan peta">' +
-'<span aria-current="page">2D</span><a href="../3d/index.html">3D</a>' +
+'<span aria-current="page">2D</span><a href="../3d/peta3d.html">3D</a>' +
 '<a class="nav-beranda" href="../index.html" title="Kembali ke halaman utama" aria-label="Kembali ke halaman utama">' +
 '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
 '<path d="M3 10l9-7 9 7v10h-6v-6H9v6H3z"/></svg> Beranda</a>' +
@@ -726,7 +726,7 @@ function mulai() {
     } catch (error) {
       console.warn("URL state lokasi terpilih tidak dapat diperbarui.", error);
     }
-    tautanMode3D.href = "../3d/index.html?" + params.toString();
+    tautanMode3D.href = "../3d/peta3d.html?" + params.toString();
   }
 
   function pilihFasilitas(t, diperbaruiPada) {
@@ -3429,63 +3429,17 @@ else muatJS("js/leaflet.markercluster.js", jalankan, jalankan);
     document.head.appendChild(style);
 })();
 
-
 // ===== PERBAIKAN FINAL NAVBAR =====
 (function () {
     const style = document.createElement("style");
     style.textContent = `
-        body .view-switch {
-            background: #F7F8F6 !important;
-            border: 1px solid #CFD6D0 !important;
-            gap: 4px !important;
-            padding: 4px !important;
-            box-sizing: border-box !important;
-        }
-
-        body .view-switch > a,
-        body .view-switch > span {
-            color: #124F3C !important;
-            -webkit-text-fill-color: #124F3C !important;
-            opacity: 1 !important;
-            font-weight: 700 !important;
-            text-shadow: none !important;
-            flex: 1 !important;
-            min-width: 0 !important;
-            padding: 8px 12px !important;
-            box-sizing: border-box !important;
-        }
-
-        body .view-switch > [aria-current="page"] {
-            background: #D5EAD8 !important;
-            color: #124F3C !important;
-        }
-
-        body .view-switch > a.nav-beranda {
-            background: #E8F0E9 !important;
-            color: #124F3C !important;
-            -webkit-text-fill-color: #124F3C !important;
-            flex: 1.8 !important;
-            gap: 6px !important;
-            min-width: 0 !important;
-            border-left: 1px solid #CFD6D0 !important;
-            border-radius: 8px !important;
-        }
-
-        body .view-switch > a.nav-beranda svg {
-            stroke: #124F3C !important;
-            fill: none !important;
-        }
-
-        body .view-switch > a:hover {
-            background: #C4E2CD !important;
-            color: #124F3C !important;
-        }
-
-        @media (min-width: 761px) {
-            body > .view-switch {
-                width: 250px !important;
-            }
-        }
+        body .view-switch { background: #F7F8F6 !important; border: 1px solid #CFD6D0 !important; gap: 4px !important; padding: 4px !important; box-sizing: border-box !important; }
+        body .view-switch > a, body .view-switch > span { color: #124F3C !important; -webkit-text-fill-color: #124F3C !important; opacity: 1 !important; font-weight: 700 !important; text-shadow: none !important; flex: 1 !important; min-width: 0 !important; padding: 8px 12px !important; box-sizing: border-box !important; }
+        body .view-switch > [aria-current="page"] { background: #D5EAD8 !important; color: #124F3C !important; }
+        body .view-switch > a.nav-beranda { background: #E8F0E9 !important; color: #124F3C !important; -webkit-text-fill-color: #124F3C !important; flex: 1.8 !important; gap: 6px !important; min-width: 0 !important; border-left: 1px solid #CFD6D0 !important; border-radius: 8px !important; }
+        body .view-switch > a.nav-beranda svg { stroke: #124F3C !important; fill: none !important; }
+        body .view-switch > a:hover { background: #C4E2CD !important; color: #124F3C !important; }
+        @media (min-width: 761px) { body > .view-switch { width: 250px !important; } }
     `;
     document.head.appendChild(style);
 })();

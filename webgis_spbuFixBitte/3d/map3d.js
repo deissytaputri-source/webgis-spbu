@@ -1299,7 +1299,7 @@ function updateTwoDimensionalLink(feature) {
   const link = document.querySelector('.view-switch a[href*="qgis2web"]');
   if (!link) return;
   if (!feature) {
-    link.href = "../qgis2web_2026_11_25-05_28_55_194681/index.html";
+    link.href = "../qgis2web_2026_11_25-05_28_55_194681/peta2d.html";
     return;
   }
 
@@ -1311,7 +1311,7 @@ function updateTwoDimensionalLink(feature) {
   params.set("stationLat", coordinates[1].toFixed(7));
   params.set("stationLng", coordinates[0].toFixed(7));
   params.set("stationUpdatedAt", String(selectedStationState.updatedAt));
-  link.href = "../qgis2web_2026_11_25-05_28_55_194681/index.html?" + params.toString();
+  link.href = "../qgis2web_2026_11_25-05_28_55_194681/peta2d.html?" + params.toString();
 }
 
 function updateCurrentStationUrl(feature) {
