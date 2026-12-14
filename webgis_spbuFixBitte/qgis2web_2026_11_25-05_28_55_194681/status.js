@@ -66,7 +66,7 @@ function mulai() {
     attribution: "&copy; OpenStreetMap contributors &copy; CARTO", maxNativeZoom: 19, maxZoom: 28
   }) : L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
-    maxNativeZoom: 19, maxZoom: 28, className: "basemap-muted"
+    maxNativeZoom: 18, maxZoom: 20, className: "basemap-muted"
   });
   var basemapSatelit = null;
   var basemapAktif = basemapStandar;
@@ -80,7 +80,12 @@ function mulai() {
     if (jenis === "satelit" && !basemapSatelit) {
       basemapSatelit = L.tileLayer("https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token=" + encodeURIComponent(ESRI_KEY.trim()), {
         attribution: '<a href="https://www.esri.com/">Esri</a>, Maxar, Earthstar Geographics, and the GIS User Community',
-        maxNativeZoom: 19, maxZoom: 28, referrerPolicy: "strict-origin-when-cross-origin"
+        maxNativeZoom: 18,
+        maxZoom: 28,
+        keepBuffer: 4,
+        updateWhenZooming: false,
+        updateWhenIdle: true,
+        referrerPolicy: "strict-origin-when-cross-origin"
       });
       basemapSatelit.on("tileerror", function () {
   if (basemapAktif !== basemapSatelit) return;
@@ -89,6 +94,7 @@ function mulai() {
 });
     }
     var pilihan = jenis === "satelit" ? basemapSatelit : basemapStandar;
+    map.setMaxZoom(28);
     if (pilihan !== basemapAktif) {
       map.removeLayer(basemapAktif);
       basemapAktif = pilihan;
