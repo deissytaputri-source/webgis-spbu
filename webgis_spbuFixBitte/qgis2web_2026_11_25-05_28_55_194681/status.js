@@ -3355,11 +3355,12 @@ else muatJS("js/leaflet.markercluster.js", jalankan, jalankan);
         }
 
         .view-switch a,
-        .view-switch span {
-            color: #17634B !important;
-            font-weight: 700;
-            box-shadow: none !important;
-        }
+      .view-switch span {
+          color: #17634B !important;
+          font-weight: 700 !important;
+          box-shadow: none !important;
+          opacity: 1 !important;
+      }
 
         .view-switch [aria-current="page"] {
             background: #D5EAD8 !important;
@@ -3367,11 +3368,32 @@ else muatJS("js/leaflet.markercluster.js", jalankan, jalankan);
         }
 
         .view-switch .nav-beranda {
-            background: transparent !important;
-            color: #17634B !important;
-            border-left: 1px solid #CFD6D0;
-            border-radius: 0 8px 8px 0;
-        }
+    background: #EEF4EF !important;
+    color: #17634B !important;
+    border-left: 1px solid #CFD6D0 !important;
+    border-radius: 0 14px 14px 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    padding: 0 18px !important;
+    min-width: 126px !important;
+    font-weight: 700 !important;
+    opacity: 1 !important;
+}
+
+.view-switch .nav-beranda:hover {
+    background: #DDEBE1 !important;
+    color: #124F3C !important;
+}
+
+.view-switch .nav-beranda svg,
+.view-switch .nav-beranda i {
+    color: #17634B !important;
+    fill: none !important;
+    stroke: currentColor !important;
+    opacity: 1 !important;
+}
 
         .view-switch a:hover {
             background: #E8F0E9 !important;
@@ -3404,5 +3426,66 @@ else muatJS("js/leaflet.markercluster.js", jalankan, jalankan);
 
     `;
 
+    document.head.appendChild(style);
+})();
+
+
+// ===== PERBAIKAN FINAL NAVBAR =====
+(function () {
+    const style = document.createElement("style");
+    style.textContent = `
+        body .view-switch {
+            background: #F7F8F6 !important;
+            border: 1px solid #CFD6D0 !important;
+            gap: 4px !important;
+            padding: 4px !important;
+            box-sizing: border-box !important;
+        }
+
+        body .view-switch > a,
+        body .view-switch > span {
+            color: #124F3C !important;
+            -webkit-text-fill-color: #124F3C !important;
+            opacity: 1 !important;
+            font-weight: 700 !important;
+            text-shadow: none !important;
+            flex: 1 !important;
+            min-width: 0 !important;
+            padding: 8px 12px !important;
+            box-sizing: border-box !important;
+        }
+
+        body .view-switch > [aria-current="page"] {
+            background: #D5EAD8 !important;
+            color: #124F3C !important;
+        }
+
+        body .view-switch > a.nav-beranda {
+            background: #E8F0E9 !important;
+            color: #124F3C !important;
+            -webkit-text-fill-color: #124F3C !important;
+            flex: 1.8 !important;
+            gap: 6px !important;
+            min-width: 0 !important;
+            border-left: 1px solid #CFD6D0 !important;
+            border-radius: 8px !important;
+        }
+
+        body .view-switch > a.nav-beranda svg {
+            stroke: #124F3C !important;
+            fill: none !important;
+        }
+
+        body .view-switch > a:hover {
+            background: #C4E2CD !important;
+            color: #124F3C !important;
+        }
+
+        @media (min-width: 761px) {
+            body > .view-switch {
+                width: 250px !important;
+            }
+        }
+    `;
     document.head.appendChild(style);
 })();
