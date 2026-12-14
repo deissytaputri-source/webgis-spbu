@@ -86,13 +86,9 @@ function mulai() {
     width: 100vw !important; height: 100vh !important; }
   .leaflet-container { font-family: inherit; }
   .basemap-muted { filter: ${FILTER_BASEMAP}; }
-  .road-network-pane path.leaflet-interactive {
-    filter:
-        drop-shadow(0.6px 0 0 #ffffff)
-        drop-shadow(-0.6px 0 0 #ffffff)
-        drop-shadow(0 0.6px 0 #ffffff)
-        drop-shadow(0 -0.6px 0 #ffffff);
-}
+  .road-network-pane path:not(.road-name-guide) {
+    filter: drop-shadow(0.6px 0 0 #fff) drop-shadow(-0.6px 0 0 #fff) drop-shadow(0 0.6px 0 #fff) drop-shadow(0 -0.6px 0 #fff);
+  }
   .road-name-label {
     fill: #4b5563;
     font-family: "Plus Jakarta Sans", "Segoe UI", sans-serif;
@@ -474,7 +470,7 @@ function mulai() {
   elIdentityPanel.innerHTML =
     '<div class="p-head">' +
       '<div class="logo">' + ikon(ICON.pompa, 22) + '</div>' +
-      '<div><h1>WebGIS SPBU &amp; Pertashop</h1><p>Kawasan Banjar Bakula</p></div>' +
+      '<div><h1>SIGAP Banjar</h1><p>WebGIS SPBU &amp; Pertashop · Banjar Bakula</p></div>' +
     '</div>';
   document.body.appendChild(elIdentityPanel);
 
@@ -2276,9 +2272,12 @@ function mulai() {
   map.on("zoomstart", hapusLabelJalan);
   map.on("zoomend moveend resize", jadwalkanLabelJalan);
 
-  // zoom dipindah ke kanan bawah, tepat di atas legend
-  if (map.zoomControl) map.zoomControl.setPosition("bottomright");
-  else L.control.zoom({ position: "bottomright" }).addTo(map);
+  // Gunakan kontrol zoom bawaan QGIS, bukan membuat duplikat.
+  var sigapZoom = typeof zoomControl !== "undefined" && zoomControl && zoomControl.setPosition
+    ? zoomControl : map.zoomControl;
+  if (!sigapZoom) sigapZoom = L.control.zoom({position:"bottomright"}).addTo(map);
+  else sigapZoom.setPosition("bottomright");
+  sigapZoom.getContainer().classList.add("sigap-zoom");
 
   // ---------- 12. JALANKAN ----------
   function perbarui() {
@@ -3267,18 +3266,85 @@ else muatJS("js/leaflet.markercluster.js", jalankan, jalankan);
 .mode-control .mode-option strong{font-size:12px;line-height:1.35}.mode-control .mode-option small{font-size:11px;line-height:1.3}.mode-control .mode-section-title{letter-spacing:.055em}
 `;document.head.appendChild(st);})();
 
-// Separate, responsive right-hand controls; reserve space for legend first.
+// SIGAP Banjar: panel kanan ringkas, ruang untuk legenda dan zoom.
 (function(){
- const style=document.createElement('style');style.textContent=`
+ const style=document.createElement('style');
+ style.textContent=`
  .leaflet-top.leaflet-right .mode-control,.leaflet-top.leaflet-right .legenda{box-sizing:border-box;width:350px;max-width:calc(100vw - 24px)}
- .leaflet-top.leaflet-right .mode-control.terbuka .mode-body{max-height:var(--mode-room,280px)!important;overflow-y:auto;overscroll-behavior:contain;min-height:0}
- .leaflet-top.leaflet-right .legenda .leg-body{max-height:var(--legend-room,220px)!important;overflow-y:auto;overscroll-behavior:contain}
+ .leaflet-top.leaflet-right .mode-control.terbuka{max-height:none!important}
+ .leaflet-top.leaflet-right .mode-control.terbuka .mode-body{box-sizing:border-box;max-height:var(--mode-room,240px)!important;overflow-y:auto;overscroll-behavior:contain;min-height:0}
+ .leaflet-top.leaflet-right .legenda .leg-body{box-sizing:border-box;max-height:var(--legend-room,145px)!important;overflow-y:auto;overscroll-behavior:contain;min-height:0}
+ .leaflet-bottom.leaflet-right .sigap-zoom{display:flex!important;visibility:visible!important;opacity:1!important;flex-direction:row;clear:both;margin:0 12px 8px 0!important;pointer-events:auto;overflow:hidden}
+ .sigap-zoom a{width:38px!important;height:38px!important;line-height:38px!important;font-size:22px!important;font-weight:700;background:#fff!important;color:#17634B!important;border-bottom:0!important}
+ .sigap-zoom a:first-child{border-right:1px solid #DADDD9!important;border-radius:0!important}
+ .sigap-zoom a:last-child{border-radius:0!important}
+ .sigap-zoom a.leaflet-disabled{color:#9CA3AF!important;background:#F5F5F5!important}
  @media(max-width:760px){.leaflet-top.leaflet-right .mode-control,.leaflet-top.leaflet-right .legenda{width:min(350px,calc(100vw - 24px))}}
  `;document.head.appendChild(style);
- function init(){const m=document.querySelector('.mode-control'),l=document.querySelector('.legenda');if(!m||!l)return false;const mb=m.querySelector('.mode-body'),lb=l.querySelector('.leg-body');let pending=false;
- function layout(){pending=false;const mapEl=m.closest('.leaflet-container');if(!mapEl)return;const bottom=Math.min(window.innerHeight,mapEl.getBoundingClientRect().bottom);const top=m.getBoundingClientRect().top;const room=Math.max(0,bottom-top-20);const mh=m.querySelector('.mode-trigger').getBoundingClientRect().height;const lh=l.querySelector('.leg-head').getBoundingClientRect().height;const gap=20;const available=Math.max(0,room-mh-lh-gap);const legendOpen=!l.classList.contains('tutup');const modeOpen=m.classList.contains('terbuka');const legendNeed=legendOpen?lb.scrollHeight:0;const legendRoom=Math.min(legendNeed,modeOpen?Math.max(0,available-Math.min(110,available*.35)):available);const modeRoom=Math.max(0,available-legendRoom);m.style.setProperty('--mode-room',modeRoom+'px');l.style.setProperty('--legend-room',legendRoom+'px');}
- function queue(){if(!pending){pending=true;requestAnimationFrame(layout);}}
- const mo=new MutationObserver(queue);mo.observe(m,{attributes:true,attributeFilter:['class']});mo.observe(l,{attributes:true,attributeFilter:['class']});mo.observe(lb,{childList:true,subtree:true,characterData:true});window.addEventListener('resize',queue);if(window.ResizeObserver){const ro=new ResizeObserver(queue);const mapEl=m.closest('.leaflet-container');if(mapEl)ro.observe(mapEl);}queue();return true;}
+ function init(){
+  const m=document.querySelector('.mode-control'),l=document.querySelector('.legenda'),z=document.querySelector('.sigap-zoom');
+  if(!m||!l||!z)return false;
+  const mb=m.querySelector('.mode-body'),lb=l.querySelector('.leg-body'),panel=document.getElementById('panel');let pending=false;
+  function layout(){
+   pending=false;
+   const mapEl=m.closest('.leaflet-container');if(!mapEl)return;
+   const mobile=window.innerWidth<=760;
+   const bottom=Math.min(window.innerHeight,mapEl.getBoundingClientRect().bottom,z.getBoundingClientRect().top,mobile&&panel?panel.getBoundingClientRect().top:Infinity);
+   const top=m.getBoundingClientRect().top;
+   const mh=m.querySelector('.mode-trigger').getBoundingClientRect().height;
+   const lh=l.querySelector('.leg-head').getBoundingClientRect().height;
+   const available=Math.max(0,Math.floor(bottom-top-mh-lh-32));
+   const modeOpen=m.classList.contains('terbuka'),legendOpen=!l.classList.contains('tutup');
+   
+// Tinggi panel adaptif berdasarkan ruang layar
+const modeNeed = modeOpen ? mb.scrollHeight : 0;
+const legendNeed = legendOpen ? lb.scrollHeight : 0;
+
+let modeRoom = 0;
+let legendRoom = 0;
+
+if (modeOpen && legendOpen) {
+
+    // Sisakan ruang untuk keterangan peta
+    const legendReserve = mobile ? 0.30 : 0.28;
+
+    legendRoom = Math.min(
+        legendNeed,
+        Math.floor(available * legendReserve)
+    );
+
+    modeRoom = Math.min(
+        modeNeed,
+        Math.max(0, available - legendRoom)
+    );
+
+    // Manfaatkan sisa ruang untuk legenda
+    legendRoom = Math.min(
+        legendNeed,
+        Math.max(0, available - modeRoom)
+    );
+
+} else if (modeOpen) {
+
+    modeRoom = Math.min(modeNeed, available);
+
+} else if (legendOpen) {
+
+    legendRoom = Math.min(legendNeed, available);
+
+}
+
+m.style.setProperty('--mode-room', modeRoom + 'px');
+l.style.setProperty('--legend-room', legendRoom + 'px');
+
+  }
+  function queue(){if(!pending){pending=true;requestAnimationFrame(layout);}}
+  const mo=new MutationObserver(queue);mo.observe(m,{attributes:true,attributeFilter:['class']});mo.observe(l,{attributes:true,attributeFilter:['class']});mo.observe(lb,{childList:true,subtree:true,characterData:true});
+  if(panel)mo.observe(panel,{attributes:true,attributeFilter:['data-sheet-state']});
+  window.addEventListener('resize',queue);
+  if(window.ResizeObserver){const ro=new ResizeObserver(queue);const mapEl=m.closest('.leaflet-container');if(mapEl)ro.observe(mapEl);if(panel)ro.observe(panel);const corner=z.parentElement;if(corner)ro.observe(corner);}
+  queue();return true;
+ }
  if(!init()){const obs=new MutationObserver(()=>{if(init())obs.disconnect();});obs.observe(document.body,{childList:true,subtree:true});}
 })();
 
