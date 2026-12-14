@@ -517,7 +517,7 @@ function mulai() {
   document.body.appendChild(elPanel);
 
   var sheetHandle = document.getElementById("sheetHandle");
-  var sheetState = "compact";
+  var sheetState = "closed";
   var closeSheetButton = document.createElement("button");
   closeSheetButton.type = "button";
   closeSheetButton.id = "sigapCloseSheet";
@@ -534,7 +534,7 @@ function mulai() {
   openSheetButton.textContent = "⌃ Buka panel informasi";
   document.body.appendChild(openSheetButton);
   closeSheetButton.addEventListener("click", function () { setSheetState("closed"); openSheetButton.focus({preventScroll:true}); });
-  openSheetButton.addEventListener("click", function () { setSheetState("compact"); sheetHandle.focus({preventScroll:true}); });
+  openSheetButton.addEventListener("click", function () { setSheetState("half"); sheetHandle.focus({preventScroll:true}); });
   var sheetPointerStart = null;
   var ignoreHandleClick = false;
   var modePanelOpen = false;
@@ -584,7 +584,7 @@ function mulai() {
     }
     siklusSheet();
   });
-  if (window.innerWidth <= 760) setSheetState("compact");
+  if (window.innerWidth <= 760) setSheetState("closed");
   var mobileSearch = elPanel.querySelector(".cari");
   var searchLabel = elPanel.querySelector('label[for="cari"]');
   var facilitySidebarForSearch = elPanel.querySelector("#facilitySidebar");
@@ -1092,10 +1092,10 @@ function mulai() {
   // ---------- 9. KLIK DAN HOVER PADA KARTU ----------
   // geser tujuan supaya titik tidak ketutup panel kiri / bottom sheet
   function terbang(ll, z) {
-    if (window.innerWidth <= 760) setSheetState("compact");
+    if (window.innerWidth <= 760) setSheetState("closed");
     var pusat = map.project(ll, z);
     if (window.innerWidth > 760) pusat = pusat.subtract([190, 0]);
-    else pusat = pusat.add([0, Math.round(window.innerHeight * 0.24)]);
+    else pusat = pusat.add([0, -40]);
     map.flyTo(map.unproject(pusat, z), z, { duration: 0.8 });
   }
 
@@ -1154,7 +1154,7 @@ function mulai() {
   // pencarian, segmented filter, dropdown daerah
   document.getElementById("cari").addEventListener("input", function () {
     filter.teks = this.value.toLowerCase().trim();
-    if (window.innerWidth <= 760 && sheetState === "closed") setSheetState("compact");
+    if (window.innerWidth <= 760 && sheetState === "closed") setSheetState("half");
     terapkanFilter();
   });
 
@@ -1830,7 +1830,7 @@ function mulai() {
     
     map.closePopup(); selectionOutline.clearLayers(); selectionOutline.addData(record.layer.feature); selectionOutline.addTo(map);
     analysisSidebar.innerHTML='<button type="button" class="reset-mini" data-analysis-back="1">← Kembali ke ringkasan</button>'+ '<div class="analysis-title" style="margin-top:14px">'+esc(namaTampilanWilayah(record.name))+'</div>'+ '<div class="analysis-description">'+esc(record.level)+'</div>'+(activeMode==='jangkauan3km'?ringkasanDalamJangkauan(record.valid?record.properties:null):ringkasanAnalisis(record.valid?record.properties:null));
-    if(window.innerWidth<=760 && !modePanelOpen) setSheetState('half');
+    if(window.innerWidth<=760 && !modePanelOpen) setSheetState('closed');
     if(zoom) map.flyToBounds(record.layer.getBounds(),Object.assign(opsiBatas(),{duration:0.65}));
 
   }
@@ -2263,7 +2263,7 @@ function mulai() {
     });
     Array.prototype.forEach.call(modePanelBody.querySelectorAll('input[name="modePeta"]'), function (input) {
       input.addEventListener("change", function () {
-        if (this.checked) setMapMode(this.value);
+        if (this.checked) { if (window.innerWidth <= 760) sheetStateBeforeMode = "closed"; setMapMode(this.value); }
       });
     });
     Array.prototype.forEach.call(modePanelBody.querySelectorAll("[data-support-layer]"), function (input) {
@@ -2303,6 +2303,51 @@ function mulai() {
   if (!sigapZoom) sigapZoom = L.control.zoom({position:"bottomright"}).addTo(map);
   else sigapZoom.setPosition("bottomright");
   sigapZoom.getContainer().classList.add("sigap-zoom");
+  // Map-first mobile controls. Reuse original navigation and GPS handlers.
+  var phoneMenu = document.createElement("button");
+  phoneMenu.id = "sigapPhoneMenu";
+  phoneMenu.type = "button";
+  phoneMenu.setAttribute("aria-label", "Buka navigasi");
+  phoneMenu.setAttribute("aria-expanded", "false");
+  phoneMenu.innerHTML = ikon('<path d="M4 6h16M4 12h16M4 18h16"/>', 21);
+  elIdentityPanel.appendChild(phoneMenu);
+  var phoneGPS = document.createElement("button");
+  phoneGPS.id = "sigapPhoneGPS";
+  phoneGPS.type = "button";
+  phoneGPS.title = "Gunakan lokasi saya";
+  phoneGPS.setAttribute("aria-label", phoneGPS.title);
+  phoneGPS.innerHTML = ikon(ICON.nav, 21);
+  document.body.appendChild(phoneGPS);
+  function closePhoneNav() {
+    document.body.classList.remove("sigap-nav-open");
+    phoneMenu.setAttribute("aria-expanded", "false");
+  }
+  function closeMapMenus() {
+    var m = document.querySelector(".mode-control.terbuka .mode-trigger");
+    var l = document.querySelector(".legenda:not(.tutup) .leg-head");
+    if (m) m.click();
+    if (l) l.click();
+  }
+  phoneMenu.addEventListener("click", function () {
+    var next = !document.body.classList.contains("sigap-nav-open");
+    closeMapMenus();
+    document.body.classList.toggle("sigap-nav-open", next);
+    phoneMenu.setAttribute("aria-expanded", String(next));
+  });
+  phoneGPS.addEventListener("click", function () { closePhoneNav(); closeMapMenus(); mintaLokasi(); });
+  document.querySelector(".mode-trigger").addEventListener("click", closePhoneNav);
+  document.querySelector(".leg-head").addEventListener("click", closePhoneNav);
+  document.getElementById("cari").addEventListener("focus", function () { if (window.innerWidth <= 760) { closePhoneNav(); closeMapMenus(); } });
+  map.on("click", closePhoneNav);
+  document.addEventListener("keydown", function(e) { if(e.key === "Escape" && window.innerWidth <= 760) { closePhoneNav(); closeMapMenus(); } });
+  window.addEventListener("resize", function(){ if(window.innerWidth > 760) closePhoneNav(); });
+  var phoneLegendIcon = document.createElement("span");
+  phoneLegendIcon.className = "sigap-phone-legend-icon";
+  phoneLegendIcon.innerHTML = ikon('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>', 21);
+  document.querySelector(".leg-head").prepend(phoneLegendIcon);
+  document.querySelector(".mode-trigger").setAttribute("title", "Mode peta");
+  document.querySelector(".leg-head").setAttribute("aria-label", "Legenda peta");
+
 
   // ---------- 12. JALANKAN ----------
   function perbarui() {
@@ -3670,4 +3715,44 @@ else muatJS("js/leaflet.markercluster.js", jalankan, jalankan);
     `;
 
     document.head.appendChild(style);
+})();
+// ===== SIGAP Bakula: mobile map-first =====
+(function(){
+  var style=document.createElement("style");
+  style.textContent=`
+  #sigapPhoneMenu,#sigapPhoneGPS,.sigap-phone-legend-icon{display:none;}
+  @media(max-width:760px){
+    body{--sigap-menu-top:calc(var(--sigap-top) + 58px)!important;}
+    body.sigap-facilities{--sigap-menu-top:calc(var(--sigap-top) + 108px)!important;}
+    #identityPanel{right:10px!important;height:46px!important;}
+    #identityPanel .p-head{padding-right:48px!important;}
+    #identityPanel .p-head p{font-size:9px!important;}
+    #sigapPhoneMenu,#sigapPhoneGPS{display:flex;align-items:center;justify-content:center;border:1px solid #dce5df;background:#fff;color:#17634B;border-radius:11px;width:42px;height:42px;cursor:pointer;box-shadow:0 3px 12px #0f292e18;}
+    #sigapPhoneMenu{position:absolute;right:3px;top:2px;border:0;box-shadow:none;}
+    body > .view-switch{display:none!important;top:calc(var(--sigap-top) + 52px)!important;left:auto!important;right:10px!important;width:min(245px,calc(100vw - 20px))!important;height:auto!important;flex-direction:column;z-index:1450!important;box-shadow:0 8px 24px #0f292e26;}
+    body.sigap-nav-open > .view-switch{display:flex!important;}
+    body > .view-switch > a,body > .view-switch > span{min-height:40px!important;}
+    body > .cari{top:calc(var(--sigap-top) + 52px)!important;}
+    body > .cari input{border-radius:24px!important;}
+    #map .leaflet-top.leaflet-right{left:auto!important;right:10px!important;top:var(--sigap-menu-top)!important;display:flex!important;flex-direction:column;gap:6px;align-items:flex-end;}
+    #map .leaflet-top.leaflet-right .mode-control,#map .leaflet-top.leaflet-right .legenda{width:44px!important;min-width:44px!important;flex:none!important;border-radius:12px!important;max-height:none!important;}
+    #map .mode-trigger,#map .leg-head{width:42px!important;height:42px!important;padding:0!important;justify-content:center!important;}
+    #map .mode-trigger > span,#map .mode-trigger .mode-chevron,#map .leg-head > span:not(.sigap-phone-legend-icon),#map .leg-head > svg{display:none!important;}
+    .sigap-phone-legend-icon{display:flex;color:#17634B;}
+    #map .mode-control.terbuka .mode-body,#map .legenda:not(.tutup) .leg-body{top:var(--sigap-menu-top)!important;right:62px!important;left:10px!important;max-height:calc(100dvh - var(--sigap-menu-top) - 28px)!important;}
+    #map .reset-view-control,#map .info-ctl{position:static!important;float:none!important;clear:none!important;margin:0!important;order:3;}
+    #map .reset-view-control a,#map .info-btn{width:44px!important;height:42px!important;line-height:42px!important;border-radius:12px!important;}
+    #map .info-box{right:52px!important;top:auto!important;max-width:calc(100vw - 85px)!important;}
+    #sigapPhoneGPS{position:fixed;right:10px;bottom:calc(var(--sigap-sheet-offset,58px) + 132px);z-index:1101;}
+    body:not(.sigap-facilities) #sigapPhoneGPS,body.sigap-menu-open #sigapPhoneGPS{display:none!important;}
+    #panel{max-height:calc(100dvh - var(--sigap-top) - 66px)!important;}
+    body.sigap-facilities #panel{max-height:calc(100dvh - var(--sigap-top) - 112px)!important;}
+    #sigapOpenSheet:not([hidden]){left:10px!important;transform:none!important;bottom:24px!important;min-height:42px;}
+    #map .leaflet-bottom.leaflet-right .sigap-zoom{margin-right:10px!important;}
+    #map .leaflet-control-attribution{position:fixed!important;bottom:0!important;right:0!important;}
+    @media(max-height:590px){#sigapPhoneGPS{bottom:calc(var(--sigap-sheet-offset,58px) + 112px);} #map .reset-view-control,#map .info-ctl{order:4;}}
+    body:not(.sigap-menu-open) #panel[data-sheet-state="half"] ~ #sigapPhoneGPS,body:not(.sigap-menu-open) #panel[data-sheet-state="full"] ~ #sigapPhoneGPS{display:none!important;}
+  }
+  `;
+  document.head.appendChild(style);
 })();
