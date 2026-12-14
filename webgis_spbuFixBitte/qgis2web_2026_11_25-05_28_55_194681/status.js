@@ -1908,8 +1908,7 @@ function mulai() {
         '<div class="leg-row"><span class="dot" style="background:' + WARNA["Buka"] + '"></span>Buka</div>' +
         '<div class="leg-row"><span class="dot" style="background:' + WARNA["Segera buka"] + '"></span>Segera buka</div>' +
         '<div class="leg-row"><span class="dot" style="background:' + WARNA["Tutup"] +
-        '"></span>Tutup</div>' +
-        '<div class="leg-row"><span class="dot" style="background:' + WARNA["Tidak ada data"] + '"></span>Tidak ada data</div>';
+        '"></span>Tutup</div>';
     }
 
     legendBody.innerHTML = html || '<div class="leg-empty">Tidak ada layer pendukung aktif.</div>';
@@ -3211,51 +3210,6 @@ else muatJS("js/leaflet.markercluster.js", jalankan, jalankan);
     aturNavigasi();
 
     window.addEventListener("resize", aturNavigasi);
-
-    // ========================================
-    // LENGKAPI LEGENDA STATUS
-    // ========================================
-
-    const legend = document.querySelector(".leg-body");
-
-    function lengkapiLegenda() {
-      if (!legend) return;
-
-      const rows = Array.from(
-        legend.querySelectorAll(".leg-row")
-      );
-
-      const adaStatusTutup = rows.some(function (row) {
-        return row.textContent.trim() === "Tutup";
-      });
-
-      const adaStatusKosong = rows.some(function (row) {
-        return row.textContent.trim() === "Tidak ada data";
-      });
-
-      if (adaStatusTutup && !adaStatusKosong) {
-        const row = document.createElement("div");
-
-        row.className = "leg-row";
-        row.innerHTML =
-          '<span class="dot" style="background:#64748b"></span>' +
-          'Tidak ada data';
-
-        legend.appendChild(row);
-      }
-    }
-
-    if (legend) {
-      lengkapiLegenda();
-
-      const observer = new MutationObserver(function () {
-        lengkapiLegenda();
-      });
-
-      observer.observe(legend, {
-        childList: true
-      });
-    }
 
     // Refresh ukuran peta Leaflet
 
