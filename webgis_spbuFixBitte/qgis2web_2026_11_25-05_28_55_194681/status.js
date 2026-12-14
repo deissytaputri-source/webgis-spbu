@@ -518,6 +518,23 @@ function mulai() {
 
   var sheetHandle = document.getElementById("sheetHandle");
   var sheetState = "compact";
+  var closeSheetButton = document.createElement("button");
+  closeSheetButton.type = "button";
+  closeSheetButton.id = "sigapCloseSheet";
+  closeSheetButton.setAttribute("aria-label", "Tutup panel bawah");
+  closeSheetButton.title = "Tutup panel bawah";
+  closeSheetButton.textContent = "×";
+  elPanel.insertBefore(closeSheetButton, sheetHandle.nextSibling);
+  var openSheetButton = document.createElement("button");
+  openSheetButton.type = "button";
+  openSheetButton.id = "sigapOpenSheet";
+  openSheetButton.setAttribute("aria-controls", "panel");
+  openSheetButton.setAttribute("aria-expanded", "false");
+  openSheetButton.hidden = true;
+  openSheetButton.textContent = "⌃ Buka panel informasi";
+  document.body.appendChild(openSheetButton);
+  closeSheetButton.addEventListener("click", function () { setSheetState("closed"); openSheetButton.focus({preventScroll:true}); });
+  openSheetButton.addEventListener("click", function () { setSheetState("compact"); sheetHandle.focus({preventScroll:true}); });
   var sheetPointerStart = null;
   var ignoreHandleClick = false;
   var modePanelOpen = false;
@@ -525,21 +542,25 @@ function mulai() {
   function setSheetState(state) {
     if (window.innerWidth > 760) return;
     if (modePanelOpen && state !== "compact") return;
+    if (["closed", "compact", "half", "full"].indexOf(state) === -1) return;
     sheetState = state;
     elPanel.setAttribute("data-sheet-state", state);
+    openSheetButton.hidden = state !== "closed";
+    openSheetButton.textContent = document.body.classList.contains("sigap-facilities") ? "⌃ Buka daftar lokasi" : "⌃ Buka panel analisis";
     sheetHandle.setAttribute("aria-expanded", state !== "compact" ? "true" : "false");
     sheetHandle.setAttribute("aria-label", state === "full" ? "Ciutkan panel lokasi" : "Perluas panel lokasi");
     var shortViewport = window.innerHeight <= 520;
     var sheetHeights = {
-      compact: shortViewport ? "min(240px, 50vh)" : "clamp(250px, 40dvh, 320px)",
-      half: shortViewport ? "68vh" : "62dvh",
-      full: shortViewport ? "91vh" : "88dvh"
+      closed: "0px",
+      compact: "clamp(180px, 31dvh, 260px)",
+      half: "52dvh",
+      full: "78dvh"
     };
     document.documentElement.style.setProperty("--sheet-height", sheetHeights[state]);
     window.setTimeout(function () { map.invalidateSize({ pan: false }); }, 240);
   }
   function siklusSheet() {
-    setSheetState(sheetState === "compact" ? "half" : (sheetState === "half" ? "full" : "compact"));
+    setSheetState(sheetState === "closed" ? "compact" : sheetState === "compact" ? "half" : sheetState === "half" ? "full" : "compact");
   }
   sheetHandle.addEventListener("pointerdown", function (event) {
     sheetPointerStart = event.clientY;
@@ -553,7 +574,7 @@ function mulai() {
     ignoreHandleClick = true;
     window.setTimeout(function () { ignoreHandleClick = false; }, 250);
     if (delta < 0) setSheetState(sheetState === "compact" ? "half" : "full");
-    else setSheetState(sheetState === "full" ? "half" : "compact");
+    else setSheetState(sheetState === "full" ? "half" : sheetState === "half" ? "compact" : "closed");
   });
   sheetHandle.addEventListener("pointercancel", function () { sheetPointerStart = null; });
   sheetHandle.addEventListener("click", function (event) {
@@ -579,6 +600,7 @@ function mulai() {
     tempatkanPencarian();
     if (window.innerWidth > 760) {
       elPanel.removeAttribute("data-sheet-state");
+      openSheetButton.hidden = true;
       document.documentElement.style.removeProperty("--sheet-height");
       if (modePanelOpen) {
         modePanelOpen = false;
@@ -1132,6 +1154,7 @@ function mulai() {
   // pencarian, segmented filter, dropdown daerah
   document.getElementById("cari").addEventListener("input", function () {
     filter.teks = this.value.toLowerCase().trim();
+    if (window.innerWidth <= 760 && sheetState === "closed") setSheetState("compact");
     terapkanFilter();
   });
 
@@ -1450,6 +1473,8 @@ function mulai() {
 
   function renderSidebarForMode(mode) {
     var tampilkanAnalisis = mode !== "persebaran";
+    document.body.classList.toggle("sigap-facilities", !tampilkanAnalisis);
+    openSheetButton.textContent = tampilkanAnalisis ? "⌃ Buka panel analisis" : "⌃ Buka daftar lokasi";
     mobileSearch.style.display = tampilkanAnalisis ? "none" : "";
     document.getElementById("facilitySidebar").hidden = tampilkanAnalisis;
     analysisSidebar.hidden = !tampilkanAnalisis;
@@ -2173,7 +2198,7 @@ function mulai() {
     var d = L.DomUtil.create("div", "mode-control");
     d.innerHTML =
       '<button type="button" class="mode-trigger" aria-expanded="false" aria-controls="modePetaBody">' +
-        ikon(ICON.layers, 17) + '<span>Mode Tampilan Peta</span>' +
+        ikon(ICON.layers, 17) + '<span class="sigap-mode-title"><span class="sigap-wide-label">Mode Tampilan Peta</span><span class="sigap-phone-label">Mode Peta</span></span>' +
         '<span class="mode-chevron">' + ikon(ICON.chev, 14) + '</span></button>' +
       '<div class="mode-body" id="modePetaBody">' +
         '<div class="mode-section-title">Persebaran fasilitas</div>' +
@@ -2256,7 +2281,7 @@ function mulai() {
     var d = L.DomUtil.create("div", "legenda");
     if (window.innerWidth < 760) d.classList.add("tutup");
     d.innerHTML =
-      '<div class="leg-head"><span>Keterangan Peta</span>' + ikon(ICON.chev, 14) + '</div>' +
+      '<div class="leg-head"><span><span class="sigap-wide-label">Keterangan Peta</span><span class="sigap-phone-label">Legenda</span></span>' + ikon(ICON.chev, 14) + '</div>' +
       '<div class="leg-body"></div>';
     legendBody = d.querySelector(".leg-body");
     L.DomEvent.disableClickPropagation(d);
@@ -3135,24 +3160,7 @@ else muatJS("js/leaflet.markercluster.js", jalankan, jalankan);
     const nav = panel.querySelector(".view-switch");
 
     function aturNavigasi() {
-      if (!nav) return;
-
-      if (window.innerWidth > 760) {
-
-        if (nav.parentElement !== document.body) {
-          document.body.appendChild(nav);
-        }
-
-      } else {
-
-        if (nav.parentElement !== panel) {
-          panel.insertBefore(
-            nav,
-            document.getElementById("pBody")
-          );
-        }
-
-      }
+      if (nav && nav.parentElement !== document.body) document.body.appendChild(nav);
     }
 
     aturNavigasi();
@@ -3295,48 +3303,12 @@ else muatJS("js/leaflet.markercluster.js", jalankan, jalankan);
    const lh=l.querySelector('.leg-head').getBoundingClientRect().height;
    const available=Math.max(0,Math.floor(bottom-top-mh-lh-32));
    const modeOpen=m.classList.contains('terbuka'),legendOpen=!l.classList.contains('tutup');
-   
-// Tinggi panel adaptif berdasarkan ruang layar
-const modeNeed = modeOpen ? mb.scrollHeight : 0;
-const legendNeed = legendOpen ? lb.scrollHeight : 0;
-
-let modeRoom = 0;
-let legendRoom = 0;
-
-if (modeOpen && legendOpen) {
-
-    // Sisakan ruang untuk keterangan peta
-    const legendReserve = mobile ? 0.30 : 0.28;
-
-    legendRoom = Math.min(
-        legendNeed,
-        Math.floor(available * legendReserve)
-    );
-
-    modeRoom = Math.min(
-        modeNeed,
-        Math.max(0, available - legendRoom)
-    );
-
-    // Manfaatkan sisa ruang untuk legenda
-    legendRoom = Math.min(
-        legendNeed,
-        Math.max(0, available - modeRoom)
-    );
-
-} else if (modeOpen) {
-
-    modeRoom = Math.min(modeNeed, available);
-
-} else if (legendOpen) {
-
-    legendRoom = Math.min(legendNeed, available);
-
-}
-
-m.style.setProperty('--mode-room', modeRoom + 'px');
-l.style.setProperty('--legend-room', legendRoom + 'px');
-
+   if (mobile) return;
+   const modeNeed=modeOpen?mb.scrollHeight:0,legendNeed=legendOpen?lb.scrollHeight:0;
+   let legendRoom=legendOpen?Math.min(legendNeed,modeOpen?Math.max(0,Math.floor(available*.30)):available):0;
+   let modeRoom=modeOpen?Math.min(modeNeed,Math.max(0,available-legendRoom)):0;
+   legendRoom=legendOpen?Math.min(legendNeed,Math.max(0,available-modeRoom)):0;
+   m.style.setProperty('--mode-room',modeRoom+'px');l.style.setProperty('--legend-room',legendRoom+'px');
   }
   function queue(){if(!pending){pending=true;requestAnimationFrame(layout);}}
   const mo=new MutationObserver(queue);mo.observe(m,{attributes:true,attributeFilter:['class']});mo.observe(l,{attributes:true,attributeFilter:['class']});mo.observe(lb,{childList:true,subtree:true,characterData:true});
@@ -3527,5 +3499,175 @@ l.style.setProperty('--legend-room', legendRoom + 'px');
         body .view-switch > a:hover { background: #C4E2CD !important; color: #124F3C !important; }
         @media (min-width: 761px) { body > .view-switch { width: 250px !important; } }
     `;
+    document.head.appendChild(style);
+})();
+
+// ===== SIGAP Banjar: tata letak mobile, tanpa mengubah data atau simbol =====
+(function () {
+  const style = document.createElement("style");
+  style.id = "sigap-mobile-layout";
+  style.textContent = `
+    .sigap-phone-label {display:none;}
+    #sigapCloseSheet,#sigapOpenSheet {display:none;}
+    @media (max-width:760px) {
+      #panel[data-sheet-state="closed"] {display:none!important;}
+      #panel .sheet-handle {height:36px!important;min-height:36px!important;}
+      #sigapCloseSheet {display:flex;position:absolute;top:3px;right:8px;width:34px;height:30px;align-items:center;justify-content:center;border:0;border-radius:8px;background:#edf3ef;color:#17634B;font-size:23px;line-height:1;cursor:pointer;z-index:2;}
+      #sigapOpenSheet:not([hidden]) {display:flex;position:fixed;bottom:max(22px,calc(env(safe-area-inset-bottom,0px) + 14px));left:50%;transform:translateX(-50%);align-items:center;justify-content:center;max-width:calc(100vw - 100px);white-space:nowrap;padding:11px 16px;border:1px solid #124F3C;border-radius:999px;background:#17634B;color:#fff;font-size:12px;font-weight:700;z-index:1201;box-shadow:0 3px 12px rgba(15,41,46,.16);cursor:pointer;}
+      body.sigap-menu-open #sigapOpenSheet {display:none!important;}
+    }
+    @media (max-width:760px) {
+      :root {
+        --sigap-top: max(8px, env(safe-area-inset-top, 0px));
+        --sigap-menu-top: calc(var(--sigap-top) + 104px);
+        --sigap-sheet-offset: 220px;
+      }
+      body.sigap-facilities {--sigap-menu-top: calc(var(--sigap-top) + 156px);}
+      .sigap-wide-label {display:none;}
+      .sigap-phone-label {display:inline;}
+      #identityPanel {
+        top:var(--sigap-top)!important; left:10px!important; right:96px!important;
+        width:auto!important; max-width:none!important; height:54px!important;
+        border-radius:12px!important; z-index:1300!important;
+      }
+      #identityPanel .p-head {height:100%;box-sizing:border-box;padding:7px 9px!important;gap:8px!important;}
+      #identityPanel .logo {width:34px!important;height:34px!important;flex-shrink:0;}
+      #identityPanel .p-head>div:last-child {min-width:0;}
+      #identityPanel .p-head h1 {font-size:15px!important;line-height:1.15!important;}
+      #identityPanel .p-head p {font-size:10px!important;line-height:1.25!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+      body > .view-switch {
+        position:fixed!important;top:calc(var(--sigap-top) + 60px)!important;
+        left:10px!important;right:10px!important;width:auto!important;
+        transform:none!important;margin:0!important;z-index:1300!important;
+        height:39px;display:flex!important;align-items:stretch;
+      }
+      body > .view-switch > a,body > .view-switch > span {min-height:0!important;padding:4px 8px!important;font-size:12px!important;}
+      body > .view-switch > a.nav-beranda {flex:1.6!important;}
+      body > .cari {top:calc(var(--sigap-top) + 105px)!important;left:10px!important;right:10px!important;z-index:1300!important;}
+      body > .cari input {min-height:44px!important;height:44px!important;}
+      #pillWaktu {display:none!important;}
+      .reset-view-control,.info-ctl {top:calc(var(--sigap-top) + 9px)!important;z-index:1301!important;}
+      .reset-view-control {right:53px!important;margin:0!important;}
+      .info-ctl {right:10px!important;margin:0!important;}
+      .info-box {top:40px!important;right:0!important;width:min(240px,calc(100vw - 24px))!important;}
+      #map .leaflet-top.leaflet-right {
+        top:var(--sigap-menu-top)!important;left:10px!important;right:10px!important;
+        display:flex;gap:8px;align-items:flex-start;z-index:1200!important;
+        pointer-events:none;
+      }
+      #map .leaflet-top.leaflet-right .mode-control,
+      #map .leaflet-top.leaflet-right .legenda {
+        flex:1 1 0;float:none!important;clear:none!important;width:0!important;
+        min-width:0!important;max-width:none!important;margin:0!important;
+        overflow:visible!important;backdrop-filter:none!important;
+        -webkit-backdrop-filter:none!important;pointer-events:auto;
+      }
+      #map .mode-trigger,#map .leg-head {height:43px;min-height:43px!important;padding:8px 10px!important;gap:6px!important;font-size:12px!important;white-space:nowrap;}
+      #map .mode-control.terbuka .mode-body,#map .legenda:not(.tutup) .leg-body {
+        position:fixed!important;top:calc(var(--sigap-menu-top) + 50px)!important;
+        left:10px!important;right:10px!important;width:auto!important;
+        max-height:max(70px,calc(100dvh - var(--sigap-menu-top) - 190px))!important;
+        overflow-y:auto!important;box-sizing:border-box!important;
+        background:#fff!important;border:1px solid #DDE5E0;border-radius:12px;
+        padding:10px 12px!important;box-shadow:0 8px 24px rgba(15,41,46,.14);
+        overscroll-behavior:contain;pointer-events:auto;z-index:1300;
+      }
+      #panel {
+        height:var(--sheet-height, clamp(180px,31dvh,260px))!important;
+        max-height:max(100px,calc(100dvh - var(--sigap-menu-top) - 60px))!important;
+        bottom:max(8px,env(safe-area-inset-bottom,0px))!important;
+        left:10px!important;right:10px!important;top:auto!important;
+        padding-top:0!important;z-index:1100!important;
+      }
+      #panel .sheet-handle {height:36px!important;min-height:36px!important;flex-shrink:0;margin:0 auto!important;}
+      #panel #pBody {overflow-y:auto!important;min-height:0;overscroll-behavior:contain;padding:0 12px 12px!important;}
+      #panel[data-sheet-state="compact"] #facilitySidebar .list-head {display:block;}
+      #analysisSidebar .uniform-summary .analysis-metric {min-height:92px;padding:8px 5px;}
+      #analysisSidebar .uniform-summary .analysis-metric>strong {white-space:normal;overflow-wrap:anywhere;font-size:clamp(11px,3.3vw,15px);}
+      body.sigap-menu-open #panel {visibility:hidden!important;pointer-events:none!important;}
+      #map .leaflet-bottom.leaflet-right {margin-bottom:var(--sigap-sheet-offset)!important;right:0!important;z-index:1000!important;}
+      #map .leaflet-bottom.leaflet-right .sigap-zoom {flex-direction:column!important;margin:0 10px 6px 0!important;}
+      #map .sigap-zoom a {width:36px!important;height:36px!important;line-height:36px!important;}
+      #map .sigap-zoom a:first-child {border-right:0!important;border-bottom:1px solid #DADDD9!important;}
+      #map .leaflet-control-attribution {font-size:9px!important;line-height:1.3!important;max-width:calc(100vw - 20px);white-space:normal;}
+      #map .leaflet-control-measure {margin-right:10px!important;margin-bottom:6px!important;}
+      @media (max-height:520px) {
+        #map .mode-control.terbuka .mode-body,#map .legenda:not(.tutup) .leg-body {max-height:max(70px,calc(100dvh - var(--sigap-menu-top) - 100px))!important;}
+      }
+    }
+  `;
+  document.head.appendChild(style);
+  function init() {
+    const panel=document.getElementById('panel'),m=document.querySelector('.mode-control'),l=document.querySelector('.legenda');
+    if(!panel||!m||!l)return false;
+    const mt=m.querySelector('.mode-trigger'),lt=l.querySelector('.leg-head');
+    if(!mt||!lt)return false;
+    const mq=window.matchMedia('(max-width:760px)');
+    let previousMobile=null, pending=false;
+    const mobile=()=>mq.matches;
+    function refresh() {
+      pending=false;
+      const phone=mobile(), opened=phone&&(m.classList.contains('terbuka')||!l.classList.contains('tutup'));
+      document.body.classList.toggle('sigap-menu-open',opened);
+      lt.setAttribute('aria-expanded',String(!l.classList.contains('tutup')));
+      if(phone) {
+        const mapRect=document.getElementById('map').getBoundingClientRect();
+        const closed=panel.getAttribute('data-sheet-state')==='closed';
+        const offset=opened?8:closed?58:Math.max(8,Math.ceil(mapRect.bottom-panel.getBoundingClientRect().top+5));
+        document.documentElement.style.setProperty('--sigap-sheet-offset',offset+'px');
+      }else document.documentElement.style.removeProperty('--sigap-sheet-offset');
+    }
+    function queue(){if(!pending){pending=true;requestAnimationFrame(refresh);}}
+    function resetOnBreakpoint(){
+      const phone=mobile();
+      if(phone!==previousMobile){
+        previousMobile=phone;
+        if(phone){if(m.classList.contains('terbuka'))mt.click();if(!l.classList.contains('tutup'))lt.click();}
+        else {if(!m.classList.contains('terbuka'))mt.click();if(l.classList.contains('tutup'))lt.click();}
+      }
+      queue();
+    }
+    // Only one menu can be open on a phone. Original click handlers retain sheet state.
+    mt.addEventListener('click',function(){if(mobile()&&m.classList.contains('terbuka')&&!l.classList.contains('tutup'))lt.click();queue();});
+    lt.addEventListener('click',function(){if(mobile()&&!l.classList.contains('tutup')&&m.classList.contains('terbuka'))mt.click();queue();});
+    m.addEventListener('change',function(e){if(mobile()&&e.target.matches('input[name="modePeta"]')&&m.classList.contains('terbuka'))mt.click();queue();});
+    lt.setAttribute('role','button');lt.tabIndex=0;
+    lt.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();lt.click();}});
+    const obs=new MutationObserver(queue);[m,l].forEach(el=>obs.observe(el,{attributes:true,attributeFilter:['class']}));
+    obs.observe(panel,{attributes:true,attributeFilter:['data-sheet-state']});
+    if(window.ResizeObserver){const ro=new ResizeObserver(queue);ro.observe(panel);ro.observe(document.getElementById('map'));}
+    window.addEventListener('resize',resetOnBreakpoint);
+    if(mq.addEventListener)mq.addEventListener('change',resetOnBreakpoint);
+    resetOnBreakpoint();return true;
+  }
+  if(!init()){const obs=new MutationObserver(function(){if(init())obs.disconnect();});obs.observe(document.body,{childList:true,subtree:true});}
+})();
+
+// ===== POSISI ATRIBUSI PETA MOBILE =====
+(function () {
+    const style = document.createElement("style");
+
+    style.textContent = `
+        @media (max-width: 760px) {
+
+            .leaflet-control-attribution {
+                position: fixed !important;
+                bottom: 0 !important;
+                right: 0 !important;
+                left: auto !important;
+                margin: 0 !important;
+                padding: 2px 5px !important;
+                font-size: 9px !important;
+                line-height: 1.3 !important;
+                border-radius: 4px 0 0 0 !important;
+                background: rgba(255,255,255,.92) !important;
+                box-shadow: none !important;
+                max-width: 100% !important;
+                white-space: normal !important;
+                z-index: 1300 !important;
+            }
+        }
+    `;
+
     document.head.appendChild(style);
 })();
