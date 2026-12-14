@@ -3756,3 +3756,256 @@ else muatJS("js/leaflet.markercluster.js", jalankan, jalankan);
   `;
   document.head.appendChild(style);
 })();
+
+/* ==================================================
+   SIGAP BAKULA - PERAPIAN KONTROL MOBILE
+   ================================================== */
+
+(function () {
+
+    const style = document.createElement("style");
+
+    style.textContent = `
+
+    @media (max-width: 760px) {
+
+        /* Ukuran dan jarak tombol */
+        :root {
+            --mobile-btn: 40px;
+            --mobile-gap: 8px;
+        }
+
+        /* Satu kolom kontrol di kanan */
+        #map .leaflet-top.leaflet-right {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: flex-end !important;
+            gap: var(--mobile-gap) !important;
+            right: 10px !important;
+            left: auto !important;
+            top: var(--sigap-menu-top) !important;
+        }
+
+        /* Samakan posisi seluruh kontrol */
+        #map .leaflet-top.leaflet-right > .leaflet-control,
+        #map .leaflet-top.leaflet-right > #sigapPhoneGPS {
+            margin: 0 !important;
+            float: none !important;
+            clear: none !important;
+            flex: none !important;
+            pointer-events: auto;
+            box-sizing: border-box;
+        }
+
+        /* Mode peta dan legenda */
+        #map .leaflet-top.leaflet-right .mode-control,
+        #map .leaflet-top.leaflet-right .legenda {
+            width: var(--mobile-btn) !important;
+            min-width: var(--mobile-btn) !important;
+            border-radius: 10px !important;
+        }
+
+        #map .mode-trigger,
+        #map .leg-head,
+        #map .reset-view-control a,
+        #map .info-btn,
+        #sigapPhoneGPS {
+            width: var(--mobile-btn) !important;
+            height: var(--mobile-btn) !important;
+            min-height: var(--mobile-btn) !important;
+            line-height: var(--mobile-btn) !important;
+            box-sizing: border-box !important;
+            padding: 0 !important;
+            border-radius: 10px !important;
+            align-items: center !important;
+            justify-content: center !important;
+        }
+
+        /* GPS tidak lagi menggunakan posisi fixed */
+        #sigapPhoneGPS {
+            position: static !important;
+            inset: auto !important;
+            margin: 0 !important;
+        }
+
+        /* Zoom vertikal */
+        #map .leaflet-top.leaflet-right .sigap-zoom {
+            display: flex !important;
+            flex-direction: column !important;
+            width: var(--mobile-btn) !important;
+            border-radius: 10px !important;
+            overflow: hidden !important;
+        }
+
+        #map .sigap-zoom a {
+            width: 100% !important;
+            height: var(--mobile-btn) !important;
+            line-height: var(--mobile-btn) !important;
+            font-size: 20px !important;
+            box-sizing: border-box !important;
+        }
+
+        #map .sigap-zoom a:first-child {
+            border-right: 0 !important;
+            border-bottom: 1px solid #DADDD9 !important;
+        }
+
+        /* Tombol penggaris */
+        #map .leaflet-control-measure {
+            position: relative !important;
+            min-height: var(--mobile-btn);
+        }
+
+        #map .leaflet-control-measure-toggle {
+            width: var(--mobile-btn) !important;
+            height: var(--mobile-btn) !important;
+            line-height: var(--mobile-btn) !important;
+            text-align: center !important;
+            border-radius: 10px !important;
+            box-sizing: border-box !important;
+        }
+
+        #map .leaflet-control-measure-interaction {
+            position: absolute;
+            right: calc(var(--mobile-btn) + 8px);
+            top: 0;
+            max-width: calc(100vw - 80px);
+            background: white;
+        }
+
+        /* Urutan tombol */
+        #map .mode-control { order: 1 !important; }
+        #map .legenda { order: 2 !important; }
+        #map .reset-view-control { order: 3 !important; }
+        #map .info-ctl { order: 4 !important; }
+        #sigapPhoneGPS { order: 5 !important; }
+        #map .sigap-zoom { order: 6 !important; }
+        #map .leaflet-control-measure { order: 7 !important; }
+
+        #map .info-box {
+            top: 0 !important;
+            right: 48px !important;
+        }
+
+        /* Hindari kontrol menutupi panel lokasi */
+        body.sigap-sheet-visible #sigapPhoneGPS,
+        body.sigap-sheet-visible #map .sigap-zoom,
+        body.sigap-sheet-visible #map .leaflet-control-measure {
+            display: none !important;
+        }
+
+        /* Penyesuaian HP dengan layar pendek */
+        @media (max-height: 600px) {
+            :root {
+                --mobile-btn: 34px;
+                --mobile-gap: 5px;
+            }
+        }
+
+        /* Atribusi tetap di pojok bawah */
+        #map .leaflet-control-attribution {
+            position: fixed !important;
+            bottom: 0 !important;
+            right: 0 !important;
+            margin: 0 !important;
+        }
+    }
+
+    `;
+
+    document.head.appendChild(style);
+
+    function initMobileControls() {
+
+        const corner = document.querySelector(
+            "#map .leaflet-top.leaflet-right"
+        );
+
+        const gps = document.getElementById("sigapPhoneGPS");
+        const zoom = document.querySelector(".sigap-zoom");
+        const measure = document.querySelector(
+            ".leaflet-control-measure"
+        );
+        const panel = document.getElementById("panel");
+
+        if (!corner || !gps || !zoom || !measure || !panel) {
+            return false;
+        }
+
+        const controls = [gps, zoom, measure];
+
+        // Simpan posisi asli untuk tampilan desktop
+        const origins = controls.map(function (el) {
+            const anchor = document.createComment(
+                "sigap-original-control"
+            );
+            el.parentNode.insertBefore(anchor, el);
+            return { el, anchor };
+        });
+
+        const mobile = window.matchMedia(
+            "(max-width: 760px)"
+        );
+
+        function updateSheet() {
+            document.body.classList.toggle(
+                "sigap-sheet-visible",
+                mobile.matches &&
+                panel.getAttribute("data-sheet-state") !== "closed"
+            );
+        }
+
+        function arrangeControls() {
+
+            if (mobile.matches) {
+
+                controls.forEach(function (el) {
+                    if (el.parentNode !== corner) {
+                        corner.appendChild(el);
+                    }
+                });
+
+            } else {
+
+                origins.forEach(function (item) {
+                    item.anchor.parentNode.insertBefore(
+                        item.el,
+                        item.anchor.nextSibling
+                    );
+                });
+
+            }
+
+            updateSheet();
+        }
+
+        new MutationObserver(updateSheet).observe(panel, {
+            attributes: true,
+            attributeFilter: ["data-sheet-state"]
+        });
+
+        window.addEventListener("resize", arrangeControls);
+
+        arrangeControls();
+
+        return true;
+    }
+
+    if (!initMobileControls()) {
+
+        const observer = new MutationObserver(function () {
+
+            if (initMobileControls()) {
+                observer.disconnect();
+            }
+
+        });
+
+        observer.observe(document.body, {
+            childList: true,
+            subtree: true
+        });
+
+    }
+
+})();
