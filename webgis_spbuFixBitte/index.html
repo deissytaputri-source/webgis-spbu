@@ -695,6 +695,17 @@ body{background:#F5F5F7;color:#181A1B}
 .fuel-card img,.fuelart,.member{border-radius:6px;box-shadow:none}
 footer{background:#ECECEE;color:#515154;border-top:1px solid #D2D2D7}footer>div:last-child{border-color:#D2D2D7!important}
 
+
+/* Panduan pengguna — mengikuti tema terang SIGAP Banjar */
+.guide-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);gap:48px;align-items:center}
+.guide-card{border:1px solid #CBD8D0;border-radius:8px;padding:30px;background:#E9EEEA;color:#17634B}
+.guide-card svg{width:42px;height:42px;margin-bottom:15px}
+.guide-card strong{display:block;font-size:22px;color:#181A1B;margin-bottom:8px}
+.guide-card p,.guide-note{font-size:14px;color:#515154;line-height:1.6}
+.guide-note{margin-top:14px}.guide-actions{margin-top:24px}
+.guide-actions .btn:disabled{opacity:.48;cursor:not-allowed;transform:none;background:transparent;color:#17634B}
+@media(max-width:760px){.guide-layout{grid-template-columns:1fr;gap:25px}.guide-card{padding:22px}}
+
 </style>
 </head>
 
@@ -721,6 +732,7 @@ footer{background:#ECECEE;color:#515154;border-top:1px solid #D2D2D7}footer>div:
         <a href="#tentang">Tentang</a>
         <a href="#kegunaan">Kegunaan</a>
         <a href="#peta">Peta</a>
+        <a href="#panduan">Panduan</a>
         <a href="#tim">Tim</a>
         <a href="#informasi">Informasi</a>
     </div>
@@ -1154,9 +1166,27 @@ footer{background:#ECECEE;color:#515154;border-top:1px solid #D2D2D7}footer>div:
 </div>
 </section>
 
+<section class="wrap section guide-layout" id="panduan">
+    <div>
+        <p class="eyebrow">05 / Panduan penggunaan</p>
+        <h2>Jelajahi SIGAP Banjar dengan mudah.</h2>
+        <p class="copy">Pelajari cara mencari fasilitas BBM, menggunakan peta 2D dan 3D, serta membaca hasil analisis keterjangkauan pelayanan melalui buku panduan pengguna.</p>
+        <div class="buttons guide-actions">
+            <a class="btn" href="panduan/panduan.html">Buka buku panduan ↗</a>
+            <button class="btn secondary" id="guideDownload" type="button" disabled>Unduh PDF ↓</button>
+        </div>
+        <p class="guide-note" id="guideNote" role="status">Buku panduan sedang disiapkan. Unduhan belum tersedia.</p>
+    </div>
+    <div class="guide-card">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" aria-hidden="true"><path d="M24 11C18 6 9 6 4 9v29c7-3 14-2 20 3 6-5 13-6 20-3V9c-5-3-14-3-20 2Zm0 0v30"/><path d="M10 15h8m-8 7h8m12-7h8m-8 7h8"/></svg>
+        <strong>Buku Panduan SIGAP Banjar</strong>
+        <p>Panduan langkah demi langkah untuk pengguna WebGIS · Format PDF.</p>
+    </div>
+</section>
+
 <section id="tim" class="wrap section">
 
-    <p class="eyebrow">05 / Tim pengembang</p>
+    <p class="eyebrow">06 / Tim pengembang</p>
 
     <h2>Di balik pengembangan WebGIS.</h2>
 
@@ -1195,7 +1225,7 @@ footer{background:#ECECEE;color:#515154;border-top:1px solid #D2D2D7}footer>div:
 
 <section class="wrap section notice" id="informasi">
 
-    <p class="eyebrow">06 / Informasi dan keterbatasan</p>
+    <p class="eyebrow">07 / Informasi dan keterbatasan</p>
 
     <h2>Catatan penggunaan data</h2>
 
@@ -1533,5 +1563,15 @@ footer{background:#ECECEE;color:#515154;border-top:1px solid #D2D2D7}footer>div:
 
 </script>
 
+<script src="panduan/config.js"></script>
+<script>
+(function(){
+ if(!window.SIGAP_GUIDE_READY) return;
+ const b=document.getElementById('guideDownload');
+ b.disabled=false;
+ b.addEventListener('click',function(){const a=document.createElement('a');a.href='panduan/Buku_Panduan_SIGAP_Banjar.pdf';a.download='Buku_Panduan_SIGAP_Banjar.pdf';document.body.appendChild(a);a.click();a.remove();});
+ document.getElementById('guideNote').textContent='Baca langsung melalui browser atau unduh untuk dibaca kembali.';
+})();
+</script>
 </body>
 </html>
