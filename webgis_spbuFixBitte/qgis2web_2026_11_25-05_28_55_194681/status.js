@@ -6,6 +6,7 @@
 
 var layerSPBU = layer_SPBUdanPertashop_6;   // samakan dengan nama layer di peta2d.html
 
+var ESRI_KEY = "AAPTaQWNOxJzHuDky0Mn1foeDFA..a1EauD8IxmaJB_wo0qfWZC9CmZh1x7vBissCWelXmCtXvoUcY7KGjZHM411eK1k6ytCeZ3BeGvXTANSuOes4xKTiIZa1oXNKnaKDycYm_L8g9ZxzzbprX7GdegrWz7dbVFg1r5s1PGY6c_W6_8Yb6K-dnGX4It4vK9eDdRgqCR2BOHgsrVa3UQysAhs4nGx2qUfKVljAbUtEO1W_kODyzNKgxed5egKDT-cqfbulYpVFxDhyuAW16w..AT1_mCNb2uZR"; // API key Public application, khusus basemap
 var CARTO_KEY = "";                                   // opsional (kosong = pakai OSM)
 var FILTER_BASEMAP = "grayscale(35%) brightness(1.04)"; // isi "none" kalau mau warna asli
 
@@ -61,19 +62,48 @@ function muatJS(url, sukses, gagal) {
 }
 function mulai() {
   // ---------- 1. BASEMAP ----------
-  if (CARTO_KEY) {
-    L.tileLayer("https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}.png?key=" + CARTO_KEY, {
-      attribution: "&copy; OpenStreetMap contributors &copy; CARTO",
-      maxNativeZoom: 19,
-      maxZoom: 28
-    }).addTo(map).bringToBack();
-  } else {
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: "&copy; OpenStreetMap contributors",
-      maxNativeZoom: 19,
-      maxZoom: 28,
-      className: "basemap-muted"
-    }).addTo(map).bringToBack();
+  var basemapStandar = CARTO_KEY ? L.tileLayer("https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}.png?key=" + CARTO_KEY, {
+    attribution: "&copy; OpenStreetMap contributors &copy; CARTO", maxNativeZoom: 19, maxZoom: 28
+  }) : L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
+    maxNativeZoom: 19, maxZoom: 28, className: "basemap-muted"
+  });
+  var basemapSatelit = null;
+  var basemapAktif = basemapStandar;
+  basemapStandar.addTo(map).bringToBack();
+  if (!map.attributionControl) L.control.attribution({position:"bottomright"}).addTo(map);
+  function gantiBasemap(jenis) {
+    if (jenis === "satelit" && activeMode !== "persebaran") jenis = "standar";
+    if (jenis === "satelit" && (!ESRI_KEY.trim() || ESRI_KEY === "MASUKKAN_API_KEY_DISINI")) {
+      alert("API key Esri belum diisi pada status.js."); jenis = "standar";
+    }
+    if (jenis === "satelit" && !basemapSatelit) {
+      basemapSatelit = L.tileLayer("https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token=" + encodeURIComponent(ESRI_KEY.trim()), {
+        attribution: '<a href="https://www.esri.com/">Esri</a>, Maxar, Earthstar Geographics, and the GIS User Community',
+        maxNativeZoom: 19, maxZoom: 28, referrerPolicy: "strict-origin-when-cross-origin"
+      });
+      basemapSatelit.on("tileerror", function () {
+  if (basemapAktif !== basemapSatelit) return;
+
+  console.warn("Sebagian tile citra satelit gagal dimuat.");
+});
+    }
+    var pilihan = jenis === "satelit" ? basemapSatelit : basemapStandar;
+    if (pilihan !== basemapAktif) {
+      map.removeLayer(basemapAktif);
+      basemapAktif = pilihan;
+      pilihan.addTo(map).bringToBack();
+    }
+    if (modePanelBody) modePanelBody.querySelectorAll('input[name="sigapBasemap"]').forEach(function (el) { el.checked = el.value === jenis; });
+    applyModeLayers();
+    renderLegend();
+  }
+  function syncBasemapMode() {
+    if (activeMode !== "persebaran") gantiBasemap("standar");
+    if (modePanelBody) {
+      modePanelBody.querySelector("#sigapBasemapOptions").hidden = activeMode !== "persebaran";
+      modePanelBody.querySelector("#sigapBasemapFixed").hidden = activeMode === "persebaran";
+    }
   }
 
   // ---------- 2. CSS ----------
@@ -86,8 +116,9 @@ function mulai() {
     width: 100vw !important; height: 100vh !important; }
   .leaflet-container { font-family: inherit; }
   .basemap-muted { filter: ${FILTER_BASEMAP}; }
+  #sigapBasemapOptions[hidden], #sigapBasemapFixed[hidden] { display: none !important; }
   .road-network-pane path:not(.road-name-guide) {
-  filter: none !important;
+    filter: none !important;
   }
   .road-name-label {
     fill: #4b5563;
@@ -1640,35 +1671,23 @@ function mulai() {
 
   // Gaya jalan pendukung: garis tipis, solid, tanpa glow.
   var skalaJalanTerakhir = null;
-
-function gayaJalanPendukung() {
+  function gayaJalanPendukung() {
     if (!map.hasLayer(layer_JalanUtama_5)) return;
-
     var z = map.getZoom();
     var scale = z < 12 ? 0.7 : z < 16 ? 1 : 1.35;
-
     if (scale === skalaJalanTerakhir) return;
     skalaJalanTerakhir = scale;
-
     var styles = {
-      trunk: { color: "#243B53", weight: 2.8 },
-      primary: { color: "#243B53", weight: 2.0 },
-      secondary: { color: "#243B53", weight: 1.3 }
+      trunk: { color: "#2563EB", weight: 2.8 },
+      primary: { color: "#2563EB", weight: 2.0 },
+      secondary: { color: "#2563EB", weight: 1.3 }
     };
-
     layer_JalanUtama_5.setStyle(function(feature) {
       var st = styles[feature.properties.highway] || styles.secondary;
-
-      return {
-        color: st.color,
-        weight: st.weight * scale,
-        opacity: 0.92,
-        dashArray: "",
-        lineCap: "round",
-        lineJoin: "round"
-      };
+      return { color: st.color, weight: st.weight * scale, opacity: 0.92,
+        dashArray: "", lineCap: "round", lineJoin: "round" };
     });
-}
+  }
   gayaJalanPendukung();
 
   function setLayerVisibility(layer, visible) {
@@ -1877,8 +1896,24 @@ function gayaJalanPendukung() {
     ['Buffer_Clip','Luar_Jangkauan','Batas_Wilayah_Tingkat','Batas_Kecamatan_Tingkat'].forEach(function(key){setLayerVisibility(modeLayers[key],modeDefinitions[activeMode].analysis===key);});
     layer_Buffer3km_4.setStyle({color:'#5BC4AE',weight:1,fillColor:'#5BC4AE',fillOpacity:1,interactive:false});
     layer_Luar_Jangkauan_Wilayah_0.setStyle({color:'#B66B31',weight:1,fillColor:'#E9A86C',fillOpacity:1,interactive:false});
-    layer_Bataswilayah_2.setStyle({color:'#353535',opacity:0.92,weight:2.15,fill:false,interactive:false});
-    layer_BatasKecamatan_3.setStyle({color:'#57505A',opacity:0.85,weight:0.8,fill:false,interactive:false});
+    var isSatelit = basemapSatelit !== null &&
+                basemapAktif === basemapSatelit;
+
+layer_Bataswilayah_2.setStyle({
+  color: isSatelit ? "#FFFFFF" : "#353535",
+  opacity: isSatelit ? 1 : 0.92,
+  weight: isSatelit ? 2.5 : 2.15,
+  fill: false,
+  interactive: false
+});
+
+layer_BatasKecamatan_3.setStyle({
+  color: isSatelit ? "#D1D5DB" : "#57505A",
+  opacity: isSatelit ? 1 : 0.85,
+  weight: isSatelit ? 1.2 : 0.8,
+  fill: false,
+  interactive: false
+});
     layer_Persenluarjangkauanperkecamatan_0.setStyle(style_Persenluarjangkauanperkecamatan_0_0);
     layer_Persenluarjangkauanperdaerah_1.setStyle(style_Persenluarjangkauanperdaerah_1_0);
     if(activeMode==='kabupaten') layer_Persenluarjangkauanperkecamatan_0.setStyle({stroke:supportVisible.Batas_Wilayah,color:'#353535',weight:2.15});
@@ -1898,17 +1933,30 @@ function gayaJalanPendukung() {
       [['#FCE5EF','0–20%'],['#F3B6D3','&gt;20–40%'],['#E582B3','&gt;40–60%'],['#CE4C91','&gt;60–80%'],['#A32669','&gt;80–100%']].forEach(function(item){html+='<div class="leg-row"><span class="dot" style="background:'+item[0]+'"></span>'+ item[1] +'</div>';});
     }
     if(activeMode==='jangkauan3km'||activeMode==='luar3km') html+='<div class="leg-row"><span class="dot" style="background:#E5E5DF;border:1px solid #c8c8c0"></span>Wilayah lainnya</div>';
-    if (supportVisible.Batas_Wilayah) {
-      html += '<div class="leg-row"><img class="leg-swatch" src="legend/Bataswilayah_2.png" alt="">' +
-        '<span>Batas kabupaten/kota</span></div>';
-    }
-    if (supportVisible.Batas_Kecamatan) {
-      html += '<div class="leg-row"><img class="leg-swatch" src="legend/BatasKecamatan_3.png" alt="">' +
-        '<span>Batas kecamatan' + (activeMode==='kecamatan'?' (putih / abu-abu adaptif)':'') + '</span></div>';
-    }
+    var isSatelit = basemapSatelit !== null &&
+                basemapAktif === basemapSatelit;
+
+if (supportVisible.Batas_Wilayah) {
+  html += '<div class="leg-row">' +
+    (isSatelit
+      ? '<span style="width:20px;border-top:2.5px solid white;background:#353535;box-shadow:0 0 0 3px #353535"></span>'
+      : '<img class="leg-swatch" src="legend/Bataswilayah_2.png" alt="">') +
+    '<span>Batas kabupaten/kota</span></div>';
+}
+
+if (supportVisible.Batas_Kecamatan) {
+  html += '<div class="leg-row">' +
+    (isSatelit
+      ? '<span style="width:20px;border-top:1.2px solid #D1D5DB;background:#353535;box-shadow:0 0 0 3px #353535"></span>'
+      : '<img class="leg-swatch" src="legend/BatasKecamatan_3.png" alt="">') +
+    '<span>Batas kecamatan' +
+    (activeMode === 'kecamatan'
+      ? ' (putih / abu-abu adaptif)' : '') +
+    '</span></div>';
+}
     if (map.hasLayer(modeLayers.Jalan_Utama)) {
       html += '<div class="leg-section-title">Jalan utama</div>';
-      [["#243B53",2.8,"Trunk"],["#243B53",2.0,"Primary"],["#243B53",1.3,"Secondary"]].forEach(function(r) {
+      [["#2563EB",2.8,"Trunk"],["#2563EB",2.0,"Primary"],["#2563EB",1.3,"Secondary"]].forEach(function(r) {
         html += '<div class="leg-row"><span aria-hidden="true" style="display:inline-block;width:20px;flex:0 0 20px;border-top:'+r[1]+'px solid '+r[0]+'"></span>'+r[2]+'</div>';
       });
     }
@@ -2149,11 +2197,16 @@ function gayaJalanPendukung() {
 
   var jadwalLabelJalan = null;
   function jadwalkanLabelJalan() {
-    if (jadwalLabelJalan !== null) cancelAnimationFrame(jadwalLabelJalan);
-    jadwalLabelJalan = requestAnimationFrame(function () {
+    clearTimeout(jadwalLabelJalan);
+    if (!map.hasLayer(layer_JalanUtama_5) || map.getZoom() < 20) {
+      jadwalLabelJalan = null;
+      hapusLabelJalan();
+      return;
+    }
+    jadwalLabelJalan = setTimeout(function () {
       jadwalLabelJalan = null;
       buatLabelJalan();
-    });
+    }, 350);
   }
 
   function setMapMode(mode) {
@@ -2166,6 +2219,7 @@ function gayaJalanPendukung() {
       modePanelBody.querySelector('input[value="'+activeMode+'"]').checked=true; return;
     }
     activeMode = mode;
+    syncBasemapMode();
     map.getContainer().classList.toggle("coverage-clean-labels", mode === "jangkauan3km" || mode === "luar3km");
     if(mode!=="persebaran") { resetFilter(); terapkanFilter(true); }
     map.removeLayer(selectionOutline); map.closePopup();
@@ -2245,13 +2299,19 @@ function gayaJalanPendukung() {
           '<label><input type="checkbox" data-support-layer="Jalan_Utama">' +
             '<span>Jalan utama</span></label>' +
         '</div>' +
-        '<div class="mode-base"><span class="mode-base-check">✓</span><span>Peta Dasar</span>' +
-          '<small>selalu aktif</small></div>' +
+        '<div class="mode-divider"></div><div class="mode-section-title">Peta Dasar</div>' +
+        '<div id="sigapBasemapOptions">' +
+          '<label class="mode-option"><input type="radio" name="sigapBasemap" value="standar" checked><span><strong>Peta Standar</strong><small>OpenStreetMap / CARTO</small></span></label>' +
+          '<label class="mode-option"><input type="radio" name="sigapBasemap" value="satelit"><span><strong>Citra Satelit</strong><small>Esri World Imagery · bukan real-time</small></span></label>' +
+        '</div><div id="sigapBasemapFixed" hidden><div class="mode-base"><span class="mode-base-check">✓</span><span>Peta Standar</span><small>mode analisis</small></div></div>' +
         '<div class="mode-foot">Mengganti mode tidak mengubah posisi atau zoom peta.</div>' +
         '<div class="mode-foot"><a href="../index.html">← Beranda</a> · <a href="../index.html#informasi">Informasi &amp; keterbatasan data</a></div>' +
         '<div class="mode-foot">Radius 3 km adalah jarak lurus. Status operasional berdasarkan jadwal, bukan real-time. Bukan layanan resmi Pertamina.</div>' +
       '</div>';
     modePanelBody = d.querySelector(".mode-body");
+    modePanelBody.querySelectorAll('input[name="sigapBasemap"]').forEach(function (input) {
+      input.addEventListener("change", function () { if (this.checked) gantiBasemap(this.value); });
+    });
     d.querySelector("#areaNames").addEventListener("change",function(){showAreaNames=this.checked;refreshAreaLabels();});
     if (window.innerWidth > 760) {
       d.classList.add("terbuka");
