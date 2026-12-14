@@ -470,7 +470,7 @@ function mulai() {
   elIdentityPanel.innerHTML =
     '<div class="p-head">' +
       '<div class="logo">' + ikon(ICON.pompa, 22) + '</div>' +
-      '<div><h1>SIGAP Banjar</h1><p>WebGIS SPBU &amp; Pertashop · Banjar Bakula</p></div>' +
+      '<div><h1>SIGAP Bakula</h1><p>WebGIS SPBU &amp; Pertashop · Banjar Bakula</p></div>' +
     '</div>';
   document.body.appendChild(elIdentityPanel);
 
@@ -3274,7 +3274,7 @@ else muatJS("js/leaflet.markercluster.js", jalankan, jalankan);
 .mode-control .mode-option strong{font-size:12px;line-height:1.35}.mode-control .mode-option small{font-size:11px;line-height:1.3}.mode-control .mode-section-title{letter-spacing:.055em}
 `;document.head.appendChild(st);})();
 
-// SIGAP Banjar: panel kanan ringkas, ruang untuk legenda dan zoom.
+// SIGAP Bakula: panel kanan ringkas, ruang untuk legenda dan zoom.
 (function(){
  const style=document.createElement('style');
  style.textContent=`
@@ -3502,7 +3502,7 @@ else muatJS("js/leaflet.markercluster.js", jalankan, jalankan);
     document.head.appendChild(style);
 })();
 
-// ===== SIGAP Banjar: tata letak mobile, tanpa mengubah data atau simbol =====
+// ===== SIGAP Bakula: tata letak mobile, tanpa mengubah data atau simbol =====
 (function () {
   const style = document.createElement("style");
   style.id = "sigap-mobile-layout";
