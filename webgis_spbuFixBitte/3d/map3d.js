@@ -71,6 +71,15 @@ function createOperationalStationCollection() {
 let operationalFuelStations = createOperationalStationCollection();
 
 const modeParameters = new URLSearchParams(window.location.search);
+// AKSARA_FLOW_REVISION_1
+function aksaraReadView() {
+    var raw = new URLSearchParams(window.location.search).get("aksaraView");
+    if (!raw) return null;
+    var v = raw.split(",").map(Number);
+    if (v.length !== 3 || !v.every(Number.isFinite) || Math.abs(v[0]) > 85 || Math.abs(v[1]) > 180 || v[2] < 0 || v[2] > 30) return null;
+    return {lat:v[0], lng:v[1], zoom:v[2]};
+  }
+const aksaraIncomingView = aksaraReadView();
 const requestedStationId = modeParameters.get("stationId");
 const requestedStationCode = modeParameters.get("stationCode");
 const selectedStationStorageKey = "webgis-banjar-bakula-selected-station";
@@ -110,10 +119,7 @@ function readSharedStationState() {
 }
 
 const sharedStationState = readSharedStationState();
-const useSharedStationState = sharedStationState &&
-  ((!queryStationState.stationId && !queryStationState.stationCode) ||
-    (queryStationState.updatedAt > 0 &&
-      Number(sharedStationState.updatedAt) > queryStationState.updatedAt));
+const useSharedStationState = false;
 let selectedStationState = useSharedStationState ? sharedStationState : queryStationState;
 let selectedFuelStation = null;
 if (selectedStationState.stationId || selectedStationState.stationCode) {
@@ -299,10 +305,10 @@ const heritageBlueStyle = {
 const map = new maplibregl.Map({
   container: "map",
   style: heritageBlueStyle,
-  center: selectedStationCoordinates || [114.71, -3.38],
-  zoom: selectedStationCoordinates ? stationModelMinZoom : 12.5,
-  bearing: -18,
-  pitch: 52,
+  center: aksaraIncomingView ? [aksaraIncomingView.lng,aksaraIncomingView.lat] : (selectedStationCoordinates || [114.71,-3.38]),
+  zoom: aksaraIncomingView ? Math.max(overviewMinZoomForViewport(),Math.min(20,aksaraIncomingView.zoom-1)) : (selectedStationCoordinates ? stationModelMinZoom : overviewMinZoomForViewport()),
+  bearing: 0,
+  pitch: 0,
   maxPitch: 75,
   minZoom: overviewMinZoomForViewport(),
   maxZoom: 20,
@@ -1296,22 +1302,18 @@ function refreshOperationalFuelStations() {
 }
 
 function updateTwoDimensionalLink(feature) {
-  const link = document.querySelector('.view-switch a[href*="qgis2web"]');
-  if (!link) return;
-  if (!feature) {
-    link.href = "../qgis2web_2026_11_25-05_28_55_194681/peta2d.html";
-    return;
+  const link=document.querySelector('.view-switch a[href*="qgis2web"]');
+  if(!link)return;
+  const c=map.getCenter(),u=new URL("../qgis2web_2026_11_25-05_28_55_194681/peta2d.html",window.location.href);
+  u.searchParams.set("aksaraView",[c.lat.toFixed(7),c.lng.toFixed(7),(map.getZoom()+1).toFixed(3)].join(","));
+  const station=selectedFuelStation;
+  if(station && map.getZoom()>=13 && map.getBounds().contains(coordinatesForStation(station))){
+    const p=station.properties || {},xy=coordinatesForStation(station);
+    u.searchParams.set("stationId",String(p.id));u.searchParams.set("stationCode",String(p.kode||""));
+    u.searchParams.set("stationLat",xy[1].toFixed(7));u.searchParams.set("stationLng",xy[0].toFixed(7));
+    u.searchParams.set("stationUpdatedAt",String(Date.now()));
   }
-
-  const properties = feature.properties || {};
-  const coordinates = coordinatesForStation(feature);
-  const params = new URLSearchParams(window.location.search);
-  params.set("stationId", String(properties.id));
-  params.set("stationCode", String(properties.kode || ""));
-  params.set("stationLat", coordinates[1].toFixed(7));
-  params.set("stationLng", coordinates[0].toFixed(7));
-  params.set("stationUpdatedAt", String(selectedStationState.updatedAt));
-  link.href = "../qgis2web_2026_11_25-05_28_55_194681/peta2d.html?" + params.toString();
+  link.href=u.href;
 }
 
 function updateCurrentStationUrl(feature) {
@@ -1625,7 +1627,7 @@ administrativeBoundaries.features.forEach(function(feature) {
   if (feature.geometry) extendOverviewCoordinates(feature.geometry.coordinates);
 });
 map.once("load", function () {
-  if (!selectedStationCoordinates && !overviewBounds.isEmpty()) {
+  if (!aksaraIncomingView && !selectedStationCoordinates && !overviewBounds.isEmpty()) {
     map.fitBounds(overviewBounds, {
       padding: {
         top: 35,
@@ -1723,7 +1725,13 @@ map.addControl(new BanjarLandingControl(), 'top-right');
 map.addControl(new maplibregl.ScaleControl({ maxWidth: 120, unit: "metric" }), "bottom-left");
 map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-right");
 
+map.on("moveend",function(){updateTwoDimensionalLink();});
+map.on("zoomend",function(){updateTwoDimensionalLink();});
+document.addEventListener("click",function(e){
+  if(e.target.closest && e.target.closest('.view-switch a[href*="qgis2web"]')){map.stop();updateTwoDimensionalLink();}
+},true);
 map.once("load", function () {
+  updateTwoDimensionalLink();
   map.addLayer(stationIdentityLayer, "administrative-boundary-casing");
   updateVisibleStationModels();
   if (selectedFuelStation) requestStationFootprintData(selectedFuelStation);
@@ -1758,7 +1766,7 @@ map.once("load", function () {
       );
       updateCurrentStationUrl(selectedFuelStation);
       updateTwoDimensionalLink(selectedFuelStation);
-      showFuelStationPopup(selectedFuelStation);
+      if(!aksaraIncomingView)showFuelStationPopup(selectedFuelStation);
     }
     statusMessage.hidden = true;
   }).catch(function (error) {

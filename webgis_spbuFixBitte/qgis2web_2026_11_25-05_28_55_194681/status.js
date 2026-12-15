@@ -754,6 +754,67 @@ function mulai() {
   var fasilitasTerpilih = null;
   var tautanMode3D = elPanel.querySelector(".view-switch a");
   var kunciFasilitasTerpilih = "webgis-banjar-bakula-selected-station";
+  // AKSARA_FLOW_REVISION_1: kamera dan pilihan fasilitas tidak saling menimpa.
+  // AKSARA_FLOW_REVISION_2
+  var aksaraGpsUsed = false;
+  var aksaraGpsEpoch = 0, aksaraModeEpoch = 0, aksaraPopupEpoch = 0;
+  function aksaraReadView() {
+    var raw = new URLSearchParams(window.location.search).get("aksaraView");
+    if (!raw) return null;
+    var v = raw.split(",").map(Number);
+    if (v.length !== 3 || !v.every(Number.isFinite) || Math.abs(v[0]) > 85 || Math.abs(v[1]) > 180 || v[2] < 0 || v[2] > 30) return null;
+    return {lat:v[0], lng:v[1], zoom:v[2]};
+  }
+  var aksaraIncomingView = aksaraReadView();
+  function aksaraUpdate3dLink() {
+    var c=map.getCenter(), u=new URL("../3d/peta3d.html", window.location.href);
+    u.searchParams.set("aksaraView", [c.lat.toFixed(7),c.lng.toFixed(7),map.getZoom().toFixed(3)].join(","));
+    // Pilihan fasilitas tetap dapat diteruskan ketika masih terlihat pada zoom detail.
+    if (fasilitasTerpilih && map.getZoom() >= 14 && map.getBounds().contains(fasilitasTerpilih.layer.getLatLng())) {
+      var p=fasilitasTerpilih.layer.getLatLng();
+      u.searchParams.set("stationId",String(fasilitasTerpilih.p.id));
+      u.searchParams.set("stationCode",fasilitasTerpilih.kode);
+      u.searchParams.set("stationLat",p.lat.toFixed(7));
+      u.searchParams.set("stationLng",p.lng.toFixed(7));
+      u.searchParams.set("stationUpdatedAt",String(Date.now()));
+    }
+    tautanMode3D.href=u.href;
+  }
+  map.on("moveend zoomend",aksaraUpdate3dLink);
+  tautanMode3D.addEventListener("click",function(){map.stop();aksaraUpdate3dLink();},true);
+  aksaraUpdate3dLink();
+  function aksaraOverview() {
+    map.stop();
+    var bounds = typeof initialBounds !== "undefined" ? initialBounds : layer_Bataswilayah_2.getBounds();
+    // Gunakan cakupan administrasi penuh, bukan bounds titik fasilitas.
+    // Fit administrative extent into the unobstructed map area, not behind panels.
+    var size=map.getSize(), rect=map.getContainer().getBoundingClientRect();
+    var left=24,right=24,top=28,bottom=28;
+    if(window.innerWidth>760 && size.x>500){
+      var lp=document.getElementById("panel");
+      var rp=document.querySelector(".mode-control");
+      if(lp && lp.getBoundingClientRect().width>0){
+        var lr=lp.getBoundingClientRect();
+        left=Math.max(left,Math.min(size.x*.32,lr.right-rect.left+24));
+      }
+      if(rp && rp.getBoundingClientRect().width>0){
+        var rr=rp.getBoundingClientRect();
+        right=Math.max(right,Math.min(size.x*.32,rect.right-rr.left+24));
+      }
+    }
+    map.fitBounds(bounds,{animate:false,paddingTopLeft:[left,top],paddingBottomRight:[right,bottom]});
+  }
+  function aksaraSchedulePopup(t, delay) {
+    var seq=++aksaraPopupEpoch, epoch=aksaraModeEpoch;
+    window.setTimeout(function(){
+      if(seq===aksaraPopupEpoch && epoch===aksaraModeEpoch && activeMode==="persebaran" && t && t.tampil!==false && map.hasLayer(layerSPBU)) bukaPopup(t);
+    },delay);
+  }
+  function aksaraSyncGpsLayers() {
+    var visible=typeof activeMode==="undefined" || activeMode==="persebaran";
+    [markerUser,garisUser].forEach(function(l){if(!l)return;if(visible&&!map.hasLayer(l))map.addLayer(l);else if(!visible&&map.hasLayer(l))map.removeLayer(l);});
+  }
+
 
   var semuaMarker = [];
   layerSPBU.eachLayer(function (l) { semuaMarker.push(l); });
@@ -825,7 +886,7 @@ function mulai() {
     } catch (error) {
       console.warn("URL state lokasi terpilih tidak dapat diperbarui.", error);
     }
-    tautanMode3D.href = "../3d/peta3d.html?" + params.toString();
+    aksaraUpdate3dLink();
   }
 
   function pilihFasilitas(t, diperbaruiPada) {
@@ -836,12 +897,11 @@ function mulai() {
 
   function temukanFasilitasDariUrl() {
     var params = new URLSearchParams(window.location.search);
+    // Beranda / URL tanpa pilihan eksplisit tidak memakai pilihan sesi lama.
+    if (!params.get("stationId") && !params.get("stationCode")) return null;
     var waktuUrl = Number(params.get("stationUpdatedAt")) || 0;
     var pilihanBersama = bacaPilihanBersama();
-    var pakaiPilihanBersama = pilihanBersama && (
-      (!params.get("stationId") && !params.get("stationCode")) ||
-      (waktuUrl > 0 && Number(pilihanBersama.updatedAt) > waktuUrl)
-    );
+    var pakaiPilihanBersama = false;
     var id = pakaiPilihanBersama ? pilihanBersama.stationId : params.get("stationId");
     var kode = pakaiPilihanBersama ? pilihanBersama.stationCode : params.get("stationCode");
     var waktuPilihan = pakaiPilihanBersama
@@ -1184,6 +1244,7 @@ function mulai() {
   }
 
   function bukaPopup(t) {
+    if(typeof activeMode!=="undefined" && activeMode!=="persebaran") return;
     t.layer.openPopup();
   }
 
@@ -1194,7 +1255,7 @@ function mulai() {
     var t = daftarTitik[parseInt(el.getAttribute("data-i"))];
     pilihFasilitas(t);
     terbang(t.layer.getLatLng(), 16);
-    setTimeout(function () { bukaPopup(t); }, 900);
+    aksaraSchedulePopup(t,900);
   }
 
   function sorot(e, nyala) {
@@ -1292,6 +1353,9 @@ function mulai() {
 
   function mintaLokasi() {
     if (mauCari) return;
+    if (typeof activeMode!=="undefined" && activeMode!=="persebaran") setMapMode("persebaran");
+    aksaraGpsUsed = true;
+    var requestEpoch=++aksaraGpsEpoch;
     if (window.innerWidth <= 760) setSheetState("half");
     if (window.isSecureContext === false) {
       tampilkanAcuanPeta(pesanKesalahanGeolokasi());
@@ -1305,11 +1369,11 @@ function mulai() {
     pesanErrorLokasi = "";
     document.getElementById("hasilTerdekat").innerHTML = '<div class="catatan">Meminta izin dan mencari lokasi Anda…</div>';
     navigator.geolocation.getCurrentPosition(function (position) {
-      if (!mauCari) return;
+      if (!mauCari || requestEpoch!==aksaraGpsEpoch || activeMode!=="persebaran") return;
       mauCari = false;
       hitungTerdekat(L.latLng(position.coords.latitude, position.coords.longitude), false, "", true);
     }, function (error) {
-      if (!mauCari) return;
+      if (!mauCari || requestEpoch!==aksaraGpsEpoch || activeMode!=="persebaran") return;
       tampilkanAcuanPeta(pesanKesalahanGeolokasi(error));
     }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
   }
@@ -1322,6 +1386,7 @@ function mulai() {
   });
 
   function hapusHasil() {
+    ++aksaraGpsEpoch; ++aksaraPopupEpoch; mauCari=false;
     if (markerUser) map.removeLayer(markerUser);
     if (garisUser) map.removeLayer(garisUser);
     markerUser = null;
@@ -1346,17 +1411,18 @@ function mulai() {
     pesanErrorLokasi = pesanError || "";
     daftarTitik.forEach(function (t) { t.jarak = ll.distanceTo(t.layer.getLatLng()); });
     if (!pakaiTengah) {
-      markerUser = L.circleMarker(ll, { radius: 8, color: "#fff", weight: 3, fillColor: "#2563eb", fillOpacity: 1 })
+      markerUser = L.circleMarker(ll, { interactive:false, radius: 8, color: "#fff", weight: 3, fillColor: "#2563eb", fillOpacity: 1 })
         .addTo(map).bindTooltip("Lokasi Anda");
     }
     terapkanFilter(true);
 
     var lima = renderHasilTerdekat();
+    aksaraSyncGpsLayers();
     if (!arahkanPeta || lima.length === 0) return;
     if (!pakaiTengah) {
       var tujuan = lima[0].layer.getLatLng();
       map.fitBounds(L.latLngBounds([ll, tujuan]), opsiBatas());
-      setTimeout(function () { bukaPopup(lima[0]); }, 700);
+      aksaraSchedulePopup(lima[0],700);
     }
   }
 
@@ -1394,8 +1460,9 @@ function mulai() {
     rekomendasi.forEach(function (t, n) { html += kartu(t, n + 1); });
     html += '</div>';
     hasil.innerHTML = html;
-    if (posisiUser && rekomendasi.length) {
+    if (posisiUser && rekomendasi.length && (typeof activeMode==="undefined" || activeMode==="persebaran")) {
       garisUser = L.polyline([posisiUser, rekomendasi[0].layer.getLatLng()], {
+        interactive:false,
         color: C.acc,
         weight: 3,
         dashArray: "6 6"
@@ -1970,7 +2037,7 @@ function mulai() {
   }
   function pilihAnalisis(record, zoom) {
     if(activeMode==='persebaran') return;
-    
+
     map.closePopup(); selectionOutline.clearLayers(); selectionOutline.addData(record.layer.feature); selectionOutline.addTo(map);
     analysisSidebar.innerHTML='<button type="button" class="reset-mini" data-analysis-back="1">← Kembali ke ringkasan</button>'+ '<div class="analysis-title" style="margin-top:14px">'+esc(namaTampilanWilayah(record.name))+'</div>'+ '<div class="analysis-description">'+esc(record.level)+'</div>'+(activeMode==='jangkauan3km'?ringkasanDalamJangkauan(record.valid?record.properties:null):ringkasanAnalisis(record.valid?record.properties:null));
     if(window.innerWidth<=760 && !modePanelOpen) setSheetState('closed');
@@ -2333,12 +2400,31 @@ if (supportVisible.Batas_Kecamatan) {
       modePanelBody.querySelector('input[value="'+activeMode+'"]').checked=true; return;
     }
     var previousMode = activeMode;
+    var aksaraChanged = activeMode !== mode;
+    // A fresh document eliminates old GPS popups, timers, and hit-test state.
+    // Only do this after a GPS session, not on ordinary mode changes.
+    if (aksaraChanged && aksaraGpsUsed && mode !== "persebaran") {
+      ++aksaraGpsEpoch; ++aksaraModeEpoch; ++aksaraPopupEpoch;
+      mauCari=false;
+      map.stop(); map.closePopup();
+      var fresh = new URL(window.location.pathname, window.location.origin);
+      fresh.searchParams.set("aksaraMode", mode);
+      window.location.replace(fresh.href);
+      return;
+    }
+    if (aksaraChanged) {
+      ++aksaraModeEpoch; ++aksaraPopupEpoch; ++aksaraGpsEpoch;
+      if(mauCari){mauCari=false;document.getElementById("hasilTerdekat").innerHTML="";}
+      map.stop();
+      selectedAnalysisCounty="";
+    }
     activeMode = mode;
     if (mode !== previousMode) {
     supportNames.county = (mode === 'administrasi');
     supportNames.district = false;
     }
     document.body.classList.toggle('aksara-mode-admin',mode === 'administrasi');
+    if(aksaraChanged){supportNames.county=(mode==="administrasi");supportNames.district=false;}
     syncBasemapMode();
     map.getContainer().classList.toggle("coverage-clean-labels", mode === "jangkauan3km" || mode === "luar3km");
     if(mode!=="persebaran") { resetFilter(); terapkanFilter(true); }
@@ -2365,10 +2451,27 @@ if (supportVisible.Batas_Kecamatan) {
         input.checked = supportVisible[key];
       });
     }
+    if(modePanelBody && aksaraChanged){
+      var cn=modePanelBody.querySelector('#aksaraCountyNames'),dn=modePanelBody.querySelector('#aksaraDistrictNames');
+      if(cn)cn.checked=supportNames.county;if(dn)dn.checked=supportNames.district;
+    }
     applyModeLayers();
+    aksaraSyncGpsLayers();
     if (typeof updateStat === "function") updateStat();
     renderLegend();
     renderSidebarForMode(mode);
+    if(aksaraChanged){
+      if(mode==="persebaran" && posisiAcuan) renderHasilTerdekat();
+      aksaraOverview();
+      var epoch=aksaraModeEpoch;
+      requestAnimationFrame(function(){requestAnimationFrame(function(){
+        if(epoch!==aksaraModeEpoch || activeMode!==mode)return;
+        map.invalidateSize({pan:false});
+        aksaraOverview();
+        refreshAreaLabels();
+        arrangeAdminNames();
+      });});
+    }
     jadwalkanLabelJalan();
   }
 
@@ -2430,7 +2533,7 @@ if (supportVisible.Batas_Kecamatan) {
           '<label class="mode-option"><input type="radio" name="sigapBasemap" value="standar" checked><span><strong>Peta Standar</strong><small>OpenStreetMap / CARTO</small></span></label>' +
           '<label class="mode-option"><input type="radio" name="sigapBasemap" value="satelit"><span><strong>Citra Satelit</strong><small>Esri World Imagery · bukan real-time</small></span></label>' +
         '</div><div id="sigapBasemapFixed" hidden><div class="mode-base"><span class="mode-base-check">✓</span><span>Peta Standar</span><small>mode analisis</small></div></div>' +
-        '<div class="mode-foot">Mengganti mode tidak mengubah posisi atau zoom peta.</div>' +
+        '<div class="mode-foot">Mengganti mode mengembalikan tampilan ke seluruh wilayah.</div>' +
         '<div class="mode-foot"><a href="../index.html">← Beranda</a> · <a href="../index.html#informasi">Informasi &amp; keterbatasan data</a></div>' +
         '<div class="mode-foot">Radius 3 km adalah jarak lurus. Status operasional berdasarkan jadwal, bukan real-time. Bukan layanan resmi Pertamina.</div>' +
       '</div>';
@@ -2495,7 +2598,8 @@ if (supportVisible.Batas_Kecamatan) {
     return d;
   };
   legenda.addTo(map);
-  setMapMode("persebaran");
+  var aksaraRequestedMode = new URLSearchParams(window.location.search).get("aksaraMode");
+  setMapMode(aksaraRequestedMode && Object.prototype.hasOwnProperty.call(modeDefinitions, aksaraRequestedMode) ? aksaraRequestedMode : "persebaran");
   map.on("zoomend", gayaJalanPendukung);
   map.on("zoomstart", hapusLabelJalan);
   map.on("zoomend moveend resize", jadwalkanLabelJalan);
@@ -2573,27 +2677,23 @@ if (supportVisible.Batas_Kecamatan) {
   perbarui();
   setInterval(perbarui, 60000);
 
+  var aksaraStartupEpoch=aksaraModeEpoch;
   setTimeout(function () {
-    map.invalidateSize();
-    if (fasilitasTerpilih) {
-      map.setView(fasilitasTerpilih.layer.getLatLng(), 16, { animate: false });
-      if (grup && typeof grup.zoomToShowLayer === "function") {
-        grup.zoomToShowLayer(fasilitasTerpilih.layer, function () {
-          bukaPopup(fasilitasTerpilih);
-        });
-      } else {
-        bukaPopup(fasilitasTerpilih);
-      }
-      return;
+    if(aksaraStartupEpoch!==aksaraModeEpoch)return;
+    map.invalidateSize({pan:false});
+    if(aksaraIncomingView){
+      map.setView([aksaraIncomingView.lat,aksaraIncomingView.lng],Math.max(map.getMinZoom(),Math.min(map.getMaxZoom(),aksaraIncomingView.zoom)),{animate:false});
+    } else if(fasilitasTerpilih){
+      // Explicit station deep-link still works, unlike implicit session restore.
+      var t=fasilitasTerpilih;
+      map.setView(t.layer.getLatLng(),16,{animate:false});
+      if(grup && typeof grup.zoomToShowLayer==="function")grup.zoomToShowLayer(t.layer,function(){if(aksaraStartupEpoch===aksaraModeEpoch)bukaPopup(t);});
+      else bukaPopup(t);
+    } else {
+      aksaraOverview();
     }
-    try {
-      var batas = layer_Bataswilayah_2.getBounds();
-      map.fitBounds(batas, {
-      paddingTopLeft: window.innerWidth > 760 ? [340, 25] : [20, 20],
-      paddingBottomRight: window.innerWidth > 760 ? [320, 25] : [20, 40],
-      animate: false
-    });
-    } catch (e) {}
+    aksaraUpdate3dLink();
+    refreshAreaLabels();
   }, 300);
 }
 

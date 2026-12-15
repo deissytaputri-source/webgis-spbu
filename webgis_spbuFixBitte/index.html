@@ -1569,5 +1569,25 @@ footer{background:#ECECEE;color:#515154;border-top:1px solid #D2D2D7}footer>div:
  document.getElementById('guideNote').textContent='Baca langsung melalui browser atau unduh untuk dibaca kembali.';
 })();
 </script>
+
+<!-- AKSARA_FLOW_REVISION_1: Back to Top, hanya landing page -->
+<style>
+#aksara-back-top{position:fixed;right:16px;bottom:16px;z-index:900;width:44px;height:44px;border:0;padding:0;background:transparent;display:grid;place-items:center;cursor:pointer;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s,visibility .2s;}
+#aksara-back-top.is-visible{opacity:1;visibility:visible;pointer-events:auto;}
+#aksara-back-top span{width:28px;height:28px;border-radius:50%;background:#17634d;opacity:.5;color:#fff;display:grid;place-items:center;transition:opacity .2s;}
+#aksara-back-top:hover span,#aksara-back-top:focus-visible span{opacity:1;}
+#aksara-back-top:focus-visible{outline:2px solid #17634d;outline-offset:1px;border-radius:50%;}
+@media(prefers-reduced-motion:reduce){#aksara-back-top,#aksara-back-top span{transition:none;}}
+</style>
+<button type="button" id="aksara-back-top" aria-label="Kembali ke atas" title="Kembali ke atas"><span><svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+<script>
+(function(){
+  const b=document.getElementById('aksara-back-top');
+  function refresh(){b.classList.toggle('is-visible',window.scrollY>300);}
+  window.addEventListener('scroll',refresh,{passive:true});window.addEventListener('pageshow',refresh);refresh();
+  b.addEventListener('click',function(){window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});
+})();
+</script>
+
 </body>
 </html>
