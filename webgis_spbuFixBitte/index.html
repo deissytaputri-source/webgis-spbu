@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="WebGIS persebaran dan keterjangkauan SPBU dan Pertashop di Kawasan Banjar Bakula.">
 <title>AKSARA Bakula — WebGIS SPBU &amp; Pertashop</title>
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" href="logo-aksara.png">
 
 <style>
 :root {
@@ -90,9 +90,10 @@ h3 { font-size: 20px; line-height: 1.3; }
     color: #b8cfc4;
 }
 
-.brand svg {
-    width: 37px;
-    height: 37px;
+.brand-logo {
+    width: 45px;
+    height: 45px;
+    object-fit: contain;
     flex-shrink: 0;
 }
 
@@ -715,7 +716,7 @@ footer{background:#ECECEE;color:#515154;border-top:1px solid #D2D2D7}footer>div:
 <nav class="nav" aria-label="Navigasi utama">
 
     <a class="brand" href="#beranda">
-        <svg viewBox="0 0 48 48" fill="none" style="color:#b9e8c9" aria-hidden="true"><circle cx="24" cy="24" r="20" stroke="currentColor" stroke-width="1.2" opacity=".45"/><circle cx="24" cy="24" r="15" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 3" opacity=".65"/><path d="M13 35L24 10L35 35M18 25H30" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <img src="logo-aksara.png" alt="Logo AKSARA Bakula" class="brand-logo">
 
         <span>
             AKSARA Bakula
@@ -1564,7 +1565,7 @@ footer{background:#ECECEE;color:#515154;border-top:1px solid #D2D2D7}footer>div:
  if(!window.SIGAP_GUIDE_READY) return;
  const b=document.getElementById('guideDownload');
  b.disabled=false;
- b.addEventListener('click',function(){const a=document.createElement('a');a.href='panduan/Buku_Panduan_SIGAP_Bakula.pdf';a.download='Buku_Panduan_SIGAP_Bakula.pdf';document.body.appendChild(a);a.click();a.remove();});
+ b.addEventListener('click',function(){const a=document.createElement('a');a.href='panduan/Buku_Panduan_AKSARA_Bakula.pdf';a.download='Buku_Panduan_SIGAP_Bakula.pdf';document.body.appendChild(a);a.click();a.remove();});
  document.getElementById('guideNote').textContent='Baca langsung melalui browser atau unduh untuk dibaca kembali.';
 })();
 </script>
