@@ -1,4 +1,4 @@
-# AKSARA Bakula
+﻿# AKSARA Bakula
 
 **Analisis Keterjangkauan Spasial dan Radius Akses**  
 Kawasan Banjar Bakula, Kalimantan Selatan
@@ -7,7 +7,7 @@ Kawasan Banjar Bakula, Kalimantan Selatan
 
 AKSARA Bakula merupakan WebGIS interaktif untuk memetakan persebaran SPBU dan Pertashop serta menganalisis keterjangkauan spasial fasilitas penyalur BBM. Data diolah menggunakan QGIS dan disajikan melalui peta 2D dan 3D.
 
-**[Jelajahi WebGIS](https://sigapbakula.github.io/)**
+**[Jelajahi WebGIS](https://aksarabakula.github.io/)**
 
 *Alamat publik masih menggunakan nama sebelumnya selama proses rebranding.*
 
@@ -112,3 +112,4 @@ Universitas Lambung Mangkurat · 2026
 
 AKSARA Bakula — Versi 1.1 · Desember 2026  
 Dikembangkan untuk kepentingan akademik, bukan layanan resmi Pertamina.
+
