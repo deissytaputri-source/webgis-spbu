@@ -85,8 +85,8 @@ const stationFootprintCache = new Map();
 const stationPlacementCache = new Map();
 const stationModelMinZoom = 18.5;
 const selectedStationModelMinZoom = 14;
-const desktopOverviewMinZoom = 8.5;
-const mobileOverviewMinZoom = 7.8;
+const desktopOverviewMinZoom = 7;
+const mobileOverviewMinZoom = 6;
 const overviewMinZoomForViewport = () =>
   window.innerWidth <= 760 ? mobileOverviewMinZoom : desktopOverviewMinZoom;
 const queryStationState = {
@@ -1619,6 +1619,21 @@ function extendOverviewCoordinates(coords) {
 }
 administrativeBoundaries.features.forEach(function(feature) {
   if (feature.geometry) extendOverviewCoordinates(feature.geometry.coordinates);
+});
+map.once("load", function () {
+  if (!selectedStationCoordinates && !overviewBounds.isEmpty()) {
+    map.fitBounds(overviewBounds, {
+      padding: {
+        top: 35,
+        bottom: 35,
+        left: 40,
+        right: 40
+      },
+      bearing: 0,
+      pitch: 0,
+      duration: 0
+    });
+  }
 });
 class BanjarHomeControl {
   onAdd(mapInstance) {

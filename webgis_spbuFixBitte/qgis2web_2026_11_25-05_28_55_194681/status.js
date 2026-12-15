@@ -2334,7 +2334,10 @@ if (supportVisible.Batas_Kecamatan) {
     }
     var previousMode = activeMode;
     activeMode = mode;
-    if (mode === 'administrasi' && previousMode !== 'administrasi') supportNames.county = true;
+    if (mode !== previousMode) {
+    supportNames.county = (mode === 'administrasi');
+    supportNames.district = false;
+    }
     document.body.classList.toggle('aksara-mode-admin',mode === 'administrasi');
     syncBasemapMode();
     map.getContainer().classList.toggle("coverage-clean-labels", mode === "jangkauan3km" || mode === "luar3km");
@@ -2584,8 +2587,12 @@ if (supportVisible.Batas_Kecamatan) {
       return;
     }
     try {
-      var batas = L.latLngBounds(semuaMarker.map(function (m) { return m.getLatLng(); }));
-      map.fitBounds(batas, opsiBatas());
+      var batas = layer_Bataswilayah_2.getBounds();
+      map.fitBounds(batas, {
+      paddingTopLeft: window.innerWidth > 760 ? [340, 25] : [20, 20],
+      paddingBottomRight: window.innerWidth > 760 ? [320, 25] : [20, 40],
+      animate: false
+    });
     } catch (e) {}
   }, 300);
 }

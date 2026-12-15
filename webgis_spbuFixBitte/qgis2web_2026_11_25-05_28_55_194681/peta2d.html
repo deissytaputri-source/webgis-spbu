@@ -61,7 +61,12 @@
         <script>
         var initialBounds = [[-4.011827033272419,114.1113415879369],[-2.9081651484361637,115.55043012404691]];
         var map = L.map('map', {
-            zoomControl:false, maxZoom:28, minZoom:1, preferCanvas:true
+        zoomControl:false,
+        maxZoom:28,
+        minZoom:1,
+        preferCanvas:true,
+        zoomSnap:0.25,
+        zoomDelta:0.25
         }).fitBounds(initialBounds);
         var boundaryCanvasRenderer = L.canvas({padding: 0.5, pane: "pane_Bataswilayah_2"});
         var hash = new L.Hash(map);
@@ -151,7 +156,10 @@
                 L.DomEvent.disableClickPropagation(container);
                 L.DomEvent.on(button, 'click', function(event) {
                     L.DomEvent.preventDefault(event);
-                    map.fitBounds(initialBounds);
+                    map.fitBounds(layer_Bataswilayah_2.getBounds(), {
+                    paddingTopLeft: window.innerWidth > 760 ? [340, 25] : [20, 20],
+                    paddingBottomRight: window.innerWidth > 760 ? [320, 25] : [20, 40]
+                });
                 });
                 return container;
             }
