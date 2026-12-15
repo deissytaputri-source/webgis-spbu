@@ -329,10 +329,44 @@ function mulai() {
   .map-mode-keterjangkauan .css_Bataswilayah_2 { display: none !important; }
   .map-mode-keterjangkauan .css_BatasKecamatan_3 { display: none !important; }
   .css_Persenluarjangkauanperkecamatan_0, .css_Persenluarjangkauanperdaerah_1 { text-align:center; line-height:1.12; pointer-events:none !important; background:transparent !important; border:0 !important; box-shadow:none !important; text-shadow:none !important; -webkit-text-stroke:0 !important; }
-  .css_Persenluarjangkauanperkecamatan_0 > div, .css_Persenluarjangkauanperdaerah_1 > div { font-family:Arial,sans-serif !important; font-size:var(--area-label-size,16px) !important; font-weight:900 !important; color:#15151a; text-shadow:.65px 0 #fff,-.65px 0 #fff,0 .65px #fff,0 -.65px #fff; -webkit-text-stroke:0 !important; }
-  .css_Persenluarjangkauanperkecamatan_0 > div.dark-area, .css_Persenluarjangkauanperdaerah_1 > div.dark-area { color:#fff !important; text-shadow:1px 0 #57203d,-1px 0 #57203d,0 1px #57203d,0 -1px #57203d; }
+ .css_Persenluarjangkauanperkecamatan_0 > div,
+.css_Persenluarjangkauanperdaerah_1 > div {
+  font-family: Arial, sans-serif !important;
+  font-size: var(--area-label-size,16px) !important;
+  font-weight: 900 !important;
+  color: #15151a;
+  -webkit-text-stroke: 0 !important;
+  text-shadow:
+    0 0 2px #fff,
+    1px 0 0 #fff, -1px 0 0 #fff,
+    0 1px 0 #fff, 0 -1px 0 #fff,
+    1px 1px 0 #fff, -1px 1px 0 #fff,
+    1px -1px 0 #fff, -1px -1px 0 #fff !important;
+}
+  .css_Persenluarjangkauanperkecamatan_0 > div.dark-area,
+.css_Persenluarjangkauanperdaerah_1 > div.dark-area {
+  color: #fff !important;
+  text-shadow:
+    0 0 2px #4a1833,
+    1px 0 0 #4a1833, -1px 0 0 #4a1833,
+    0 1px 0 #4a1833, 0 -1px 0 #4a1833,
+    1px 1px 0 #4a1833, -1px 1px 0 #4a1833,
+    1px -1px 0 #4a1833, -1px -1px 0 #4a1833 !important;
+}
   .css_Bataswilayah_2, .css_BatasKecamatan_3 { pointer-events:none !important; }
-  .css_Bataswilayah_2 > div, .css_BatasKecamatan_3 > div { color:#111827 !important; font-weight:900 !important; font-size:var(--area-label-size,16px) !important; -webkit-text-stroke:0 !important; text-shadow:.65px 0 #fff,-.65px 0 #fff,0 .65px #fff,0 -.65px #fff !important; }
+  .css_Bataswilayah_2 > div,
+.css_BatasKecamatan_3 > div {
+  color: #111827 !important;
+  font-weight: 900 !important;
+  font-size: var(--area-label-size,16px) !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow:
+    0 0 2px #fff,
+    1px 0 0 #fff, -1px 0 0 #fff,
+    0 1px 0 #fff, 0 -1px 0 #fff,
+    1px 1px 0 #fff, -1px 1px 0 #fff,
+    1px -1px 0 #fff, -1px -1px 0 #fff !important;
+}
   .map-kecamatan-labels-hidden .css_BatasKecamatan_3 { display:none !important; }
   .analysis-label-name,.analysis-label-percent { white-space:nowrap; display:block; font-weight:900; }
   .mode-trigger { width: 100%; display: flex; align-items: center; gap: 10px; padding: 12px 14px;
