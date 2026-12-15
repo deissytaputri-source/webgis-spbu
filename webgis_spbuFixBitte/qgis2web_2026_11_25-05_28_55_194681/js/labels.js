@@ -28,20 +28,20 @@ function resetLabels(markers) {
     var analysisLabels = [];
     var isAnalysisMode = map.getContainer().classList.contains("map-mode-keterjangkauan");
     var analysisLayer = null;
-    if (map.hasLayer(layer_Persenluarjangkauanperkecamatan_0)) {
-        analysisLayer = layer_Persenluarjangkauanperkecamatan_0;
-    } else if (map.hasLayer(layer_Persenluarjangkauanperdaerah_1)) {
-        analysisLayer = layer_Persenluarjangkauanperdaerah_1;
+    if (map.hasLayer(layer_Persenluarjangkauanperkabupatenkota_0)) {
+        analysisLayer = layer_Persenluarjangkauanperkabupatenkota_0;
+    } else if (map.hasLayer(layer_Persenluarjangkauanperkecamatan_1)) {
+        analysisLayer = layer_Persenluarjangkauanperkecamatan_1;
     }
 
     for (var j = 0; j < markers.length; j++) {
         var marker = markers[j];
-        var isAnalysisLayer = marker === layer_Persenluarjangkauanperkecamatan_0 ||
-            marker === layer_Persenluarjangkauanperdaerah_1;
+        var isAnalysisLayer = marker === layer_Persenluarjangkauanperkabupatenkota_0 ||
+            marker === layer_Persenluarjangkauanperkecamatan_1;
         if (isAnalysisLayer) {
             marker.eachLayer(function (label) {
                 if (marker === analysisLayer && label.labelPoint && label.getTooltip && label.getTooltip()) {
-                    if (marker === layer_Persenluarjangkauanperdaerah_1 && map.getZoom() < 13) {
+                    if (marker === layer_Persenluarjangkauanperkecamatan_1 && map.getZoom() < 13) {
                         addLabel(label, ++i);
                     } else {
                         analysisLabels.push(label);
@@ -111,8 +111,8 @@ function addLabel(layer, id) {
 
         // Ingest the label into labelgun itself
         var weight = 1;
-        if (label.classList.contains('css_Persenluarjangkauanperkecamatan_0')) weight = 5;
-        else if (label.classList.contains('css_Persenluarjangkauanperdaerah_1')) weight = 4;
+        if (label.classList.contains('css_Persenluarjangkauanperkabupatenkota_0')) weight = 5;
+        else if (label.classList.contains('css_Persenluarjangkauanperkecamatan_1')) weight = 4;
         else if (label.classList.contains('css_Bataswilayah_2')) weight = 3;
         else if (label.classList.contains('css_BatasKecamatan_3')) weight = 2;
         labelEngine.ingestLabel(

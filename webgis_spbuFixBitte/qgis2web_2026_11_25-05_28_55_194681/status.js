@@ -328,9 +328,9 @@ function mulai() {
   .map-mode-tanpa-nama-wilayah .css_Bataswilayah_2 { display: none !important; }
   .map-mode-keterjangkauan .css_Bataswilayah_2 { display: none !important; }
   .map-mode-keterjangkauan .css_BatasKecamatan_3 { display: none !important; }
-  .css_Persenluarjangkauanperkecamatan_0, .css_Persenluarjangkauanperdaerah_1 { text-align:center; line-height:1.12; pointer-events:none !important; background:transparent !important; border:0 !important; box-shadow:none !important; text-shadow:none !important; -webkit-text-stroke:0 !important; }
- .css_Persenluarjangkauanperkecamatan_0 > div,
-.css_Persenluarjangkauanperdaerah_1 > div {
+  .css_Persenluarjangkauanperkabupatenkota_0, .css_Persenluarjangkauanperkecamatan_1 { text-align:center; line-height:1.12; pointer-events:none !important; background:transparent !important; border:0 !important; box-shadow:none !important; text-shadow:none !important; -webkit-text-stroke:0 !important; }
+ .css_Persenluarjangkauanperkabupatenkota_0 > div,
+.css_Persenluarjangkauanperkecamatan_1 > div {
   font-family: Arial, sans-serif !important;
   font-size: var(--area-label-size,16px) !important;
   font-weight: 900 !important;
@@ -343,8 +343,8 @@ function mulai() {
     1px 1px 0 #fff, -1px 1px 0 #fff,
     1px -1px 0 #fff, -1px -1px 0 #fff !important;
 }
-  .css_Persenluarjangkauanperkecamatan_0 > div.dark-area,
-.css_Persenluarjangkauanperdaerah_1 > div.dark-area {
+  .css_Persenluarjangkauanperkabupatenkota_0 > div.dark-area,
+.css_Persenluarjangkauanperkecamatan_1 > div.dark-area {
   color: #fff !important;
   text-shadow:
     0 0 2px #4a1833,
@@ -1447,10 +1447,10 @@ function mulai() {
   }
 
   var analysisCounties = ambilRekamanAnalisis(
-    layer_Persenluarjangkauanperkecamatan_0, "NAME_2", "Kabupaten/Kota"
+    layer_Persenluarjangkauanperkabupatenkota_0, "NAME_2", "Kabupaten/Kota"
   );
   var analysisDistricts = ambilRekamanAnalisis(
-    layer_Persenluarjangkauanperdaerah_1, "NAME_3", "Kecamatan"
+    layer_Persenluarjangkauanperkecamatan_1, "NAME_3", "Kecamatan"
   );
 
   function formatArea(value) {
@@ -1649,8 +1649,8 @@ function mulai() {
     Batas_Wilayah: layer_Bataswilayah_2,
     Batas_Kecamatan: layer_BatasKecamatan_3,
     Buffer_Clip: layer_Buffer3km_4,
-    Batas_Wilayah_Tingkat: layer_Persenluarjangkauanperkecamatan_0,
-    Batas_Kecamatan_Tingkat: layer_Persenluarjangkauanperdaerah_1,
+    Batas_Wilayah_Tingkat: layer_Persenluarjangkauanperkabupatenkota_0,
+    Batas_Kecamatan_Tingkat: layer_Persenluarjangkauanperkecamatan_1,
     Jalan_Utama: layer_JalanUtama_5
   };
   var modeSupportKeys = [
@@ -1954,10 +1954,10 @@ layer_BatasKecamatan_3.setStyle({
   fill: false,
   interactive: false
 });
-    layer_Persenluarjangkauanperkecamatan_0.setStyle(style_Persenluarjangkauanperkecamatan_0_0);
-    layer_Persenluarjangkauanperdaerah_1.setStyle(style_Persenluarjangkauanperdaerah_1_0);
-    if(activeMode==='kabupaten') layer_Persenluarjangkauanperkecamatan_0.setStyle({stroke:supportVisible.Batas_Wilayah,color:'#353535',weight:2.15});
-    if(activeMode==='kecamatan' && !supportVisible.Batas_Kecamatan) layer_Persenluarjangkauanperdaerah_1.setStyle({stroke:false});
+    layer_Persenluarjangkauanperkabupatenkota_0.setStyle(style_Persenluarjangkauanperkabupatenkota_0_0);
+    layer_Persenluarjangkauanperkecamatan_1.setStyle(style_Persenluarjangkauanperkecamatan_1_0);
+    if(activeMode==='kabupaten') layer_Persenluarjangkauanperkabupatenkota_0.setStyle({stroke:supportVisible.Batas_Wilayah,color:'#353535',weight:2.15});
+    if(activeMode==='kecamatan' && !supportVisible.Batas_Kecamatan) layer_Persenluarjangkauanperkecamatan_1.setStyle({stroke:false});
     refreshAreaLabels();
   }
 
@@ -2155,8 +2155,8 @@ if (supportVisible.Batas_Kecamatan) {
     var batasPeta = map.getBounds();
     var kandidat = [];
     var selektorLabelWilayah = [
-      ".css_Persenluarjangkauanperkecamatan_0",
-      ".css_Persenluarjangkauanperdaerah_1",
+      ".css_Persenluarjangkauanperkabupatenkota_0",
+      ".css_Persenluarjangkauanperkecamatan_1",
       ".css_Bataswilayah_2",
       ".css_BatasKecamatan_3"
     ].map(function (className) {
@@ -3362,7 +3362,7 @@ else muatJS("js/leaflet.markercluster.js", jalankan, jalankan);
 (function(){
   var style=document.createElement('style');
   style.textContent=`
-  .coverage-clean-labels .css_Bataswilayah_2,.coverage-clean-labels .css_BatasKecamatan_3,.coverage-clean-labels .css_Persenluarjangkauanperkecamatan_0,.coverage-clean-labels .css_Persenluarjangkauanperdaerah_1{display:none!important}
+  .coverage-clean-labels .css_Bataswilayah_2,.coverage-clean-labels .css_BatasKecamatan_3,.coverage-clean-labels .css_Persenluarjangkauanperkabupatenkota_0,.coverage-clean-labels .css_Persenluarjangkauanperkecamatan_1{display:none!important}
   #analysisSidebar .uniform-summary{--summary-accent:#0d9488;--summary-tint:#f0fdf7;--summary-border:#b9e5d6}
   #analysisSidebar .focus-outside{--summary-accent:#9a521f;--summary-tint:#fff6ec;--summary-border:#f0d3b8}
   #analysisSidebar .uniform-donut{display:flex;align-items:center;gap:14px;padding:12px 10px;background:#fff;border-radius:12px;min-height:106px;box-sizing:border-box}
@@ -3383,7 +3383,7 @@ else muatJS("js/leaflet.markercluster.js", jalankan, jalankan);
 })();
 
 (function(){var st=document.createElement('style');st.textContent=`
-.css_Persenluarjangkauanperkecamatan_0 > div,.css_Persenluarjangkauanperdaerah_1 > div,.css_Persenluarjangkauanperkecamatan_0 > div.dark-area,.css_Persenluarjangkauanperdaerah_1 > div.dark-area{color:#111111!important;font-weight:800!important;-webkit-text-stroke:0!important;text-shadow:.8px 0 #fff,-.8px 0 #fff,0 .8px #fff,0 -.8px #fff,.55px .55px #fff,-.55px -.55px #fff,.55px -.55px #fff,-.55px .55px #fff!important}
+.css_Persenluarjangkauanperkabupatenkota_0 > div,.css_Persenluarjangkauanperkecamatan_1 > div,.css_Persenluarjangkauanperkabupatenkota_0 > div.dark-area,.css_Persenluarjangkauanperkecamatan_1 > div.dark-area{color:#111111!important;font-weight:800!important;-webkit-text-stroke:0!important;text-shadow:.8px 0 #fff,-.8px 0 #fff,0 .8px #fff,0 -.8px #fff,.55px .55px #fff,-.55px -.55px #fff,.55px -.55px #fff,-.55px .55px #fff!important}
 #analysisSidebar .uniform-summary .analysis-metric>strong{color:#111827!important}
 @media(min-width:761px){.leaflet-top.leaflet-right .mode-control{width:350px;max-width:calc(100vw - 24px)}.leaflet-top.leaflet-right .mode-control.terbuka .mode-body{max-height:calc(100dvh - 235px);overflow-y:auto}.leaflet-top.leaflet-right:has(.mode-control.terbuka) .legenda .leg-body{max-height:100px;overflow-y:auto}}
 .mode-control .mode-option strong{font-size:12px;line-height:1.35}.mode-control .mode-option small{font-size:11px;line-height:1.3}.mode-control .mode-section-title{letter-spacing:.055em}
