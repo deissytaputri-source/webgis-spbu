@@ -540,7 +540,7 @@ function mulai() {
   elIdentityPanel.id = "identityPanel";
   elIdentityPanel.innerHTML =
     '<div class="p-head">' +
-      '<div class="logo"><svg width="28" height="28" viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="20" stroke="currentColor" stroke-width="1.2" opacity=".45"/><circle cx="24" cy="24" r="15" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 3" opacity=".65"/><path d="M13 35L24 10L35 35M18 25H30" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +
+      '<div class="logo" style="background:#ffffff !important;box-shadow:none;border:0;padding:0;"><img src="../logo-aksara.png" alt="Logo AKSARA Bakula" style="width:100%;height:100%;object-fit:contain;"></div>' +
       '<div><h1>AKSARA Bakula</h1><p>WebGIS SPBU &amp; Pertashop · Banjar Bakula</p></div>' +
     '</div>';
   document.body.appendChild(elIdentityPanel);
