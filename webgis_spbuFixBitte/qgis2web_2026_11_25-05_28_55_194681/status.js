@@ -73,7 +73,7 @@ function mulai() {
   basemapStandar.addTo(map).bringToBack();
   if (!map.attributionControl) L.control.attribution({position:"bottomright"}).addTo(map);
   function gantiBasemap(jenis) {
-    if (jenis === "satelit" && activeMode !== "persebaran") jenis = "standar";
+    if (jenis === "satelit" && !modeAllowsSatellite()) jenis = "standar";
     if (jenis === "satelit" && (!ESRI_KEY.trim() || ESRI_KEY === "MASUKKAN_API_KEY_DISINI")) {
       alert("API key Esri belum diisi pada status.js."); jenis = "standar";
     }
@@ -104,11 +104,12 @@ function mulai() {
     applyModeLayers();
     renderLegend();
   }
+  function modeAllowsSatellite() { return activeMode === "persebaran" || activeMode === "administrasi"; }
   function syncBasemapMode() {
-    if (activeMode !== "persebaran") gantiBasemap("standar");
+    if (!modeAllowsSatellite()) gantiBasemap("standar");
     if (modePanelBody) {
-      modePanelBody.querySelector("#sigapBasemapOptions").hidden = activeMode !== "persebaran";
-      modePanelBody.querySelector("#sigapBasemapFixed").hidden = activeMode === "persebaran";
+      modePanelBody.querySelector("#sigapBasemapOptions").hidden = !modeAllowsSatellite();
+      modePanelBody.querySelector("#sigapBasemapFixed").hidden = modeAllowsSatellite();
     }
   }
 
@@ -325,7 +326,11 @@ function mulai() {
     box-shadow: 0 10px 28px rgba(15,41,46,.16); color: ${C.dark}; }
   .leaflet-top.leaflet-right { top: 108px; z-index: 1001; }
   .leaflet-top.leaflet-right .leaflet-control { margin-bottom: 8px; }
-  .map-mode-tanpa-nama-wilayah .css_Bataswilayah_2 { display: none !important; }
+  .css_Bataswilayah_2,.css_BatasKecamatan_3 { display:none !important; }
+  .aksara-admin-name { background:transparent; border:0; pointer-events:none!important; }
+  .aksara-admin-name span { position:absolute; transform:translate(-50%,-50%); white-space:nowrap; color:#111; font-family:Arial,sans-serif; text-shadow:1px 0 #fff,-1px 0 #fff,0 1px #fff,0 -1px #fff,1px 1px #fff,-1px -1px #fff; }
+  .aksara-admin-name.county span { font-size:13px; font-weight:800; }
+  .aksara-admin-name.district span { font-size:11px; font-weight:600; }
   .map-mode-keterjangkauan .css_Bataswilayah_2 { display: none !important; }
   .map-mode-keterjangkauan .css_BatasKecamatan_3 { display: none !important; }
   .css_Persenluarjangkauanperkabupatenkota_0, .css_Persenluarjangkauanperkecamatan_1 { text-align:center; line-height:1.12; pointer-events:none !important; background:transparent !important; border:0 !important; box-shadow:none !important; text-shadow:none !important; -webkit-text-stroke:0 !important; }
@@ -1550,6 +1555,14 @@ function mulai() {
     document.getElementById("facilitySidebar").hidden = tampilkanAnalisis;
     analysisSidebar.hidden = !tampilkanAnalisis;
     if (!tampilkanAnalisis) return;
+    if (mode === "administrasi") {
+      analysisSidebar.innerHTML = '<div class="analysis-title">Administrasi Kabupaten/Kota</div>' +
+        '<div class="analysis-description">Peta batas administrasi Banjar Bakula. Warna membedakan wilayah, bukan tingkat keterjangkauan.</div>' +
+        '<div class="analysis-list-title">5 kabupaten/kota</div>' +
+        Object.keys(adminColors).map(function(key){var item=adminColors[key];return '<div class="leg-row"><span class="dot" style="background:'+item[0]+'"></span>'+esc(item[1])+'</div>';}).join('') +
+        '<div class="analysis-description">Aktifkan nama wilayah atau batas kecamatan melalui Layer Pendukung.</div>';
+      return;
+    }
 
     if (analysisCounties.concat(analysisDistricts).some(function (record) { return !record.valid; })) {
       analysisSidebar.innerHTML = '<div class="analysis-title">Analisis wilayah</div>' +
@@ -1659,7 +1672,25 @@ function mulai() {
     "Batas_Kecamatan",
     "Jalan_Utama"
   ];
+  var adminColors = {
+    Banjar: ['#CAE3C3','Kabupaten Banjar'],
+    BaritoKuala: ['#E2D3EE','Kabupaten Barito Kuala'],
+    TanahLaut: ['#FFF0B3','Kabupaten Tanah Laut'],
+    Banjarmasin: ['#F7ACD0','Kota Banjarmasin'],
+    BanjarBaru: ['#F8D3AE','Kota Banjarbaru']
+  };
+  map.createPane('aksaraAdminPane');
+  map.getPane('aksaraAdminPane').style.zIndex = 398;
+  map.getPane('aksaraAdminPane').style.pointerEvents = 'none';
+  var adminFill = L.geoJSON(json_Bataswilayah_2, {
+    pane:'aksaraAdminPane', renderer:L.svg({pane:'aksaraAdminPane',padding:0.5}),
+    interactive:false, smoothFactor:0,
+    style:function(feature){var item=adminColors[feature.properties.NAME_2]; return {stroke:false,fill:true,fillColor:item?item[0]:'#ddd',fillOpacity:0.85,interactive:false};}
+  });
+  var supportNames = {county:false,district:false};
+  var adminNameLabels = L.layerGroup();
   var modeDefinitions = {
+    administrasi: {analysis:null,support:{Titik_SPBU_Pertashop:false,Batas_Wilayah:true,Batas_Kecamatan:true,Jalan_Utama:false}},
     persebaran: {
       analysis: null,
       support: {
@@ -1803,6 +1834,42 @@ function mulai() {
 
   map.on("zoomend moveend resize", arrangeCoverageNames);
 
+  function arrangeAdminNames() {
+    if (!map.hasLayer(adminNameLabels)) return;
+    requestAnimationFrame(function(){
+      if (!map.hasLayer(adminNameLabels)) return;
+      var occupied = [];
+      map.getContainer().querySelectorAll('.css_Persenluarjangkauanperkabupatenkota_0,.css_Persenluarjangkauanperkecamatan_1,.coverage-name-label span').forEach(function(el){
+        var style=getComputedStyle(el), r=el.getBoundingClientRect();
+        if(style.display!=='none' && style.visibility!=='hidden' && Number(style.opacity)>0 && r.width && r.height) occupied.push(r);
+      });
+      adminNameLabels.eachLayer(function(marker){
+        var el=marker.getElement(); if(!el) return;
+        var span=el.querySelector('span'); if(!span) return;
+        el.style.visibility='visible';
+        var r=span.getBoundingClientRect();
+        var collision=occupied.some(function(o){return !(r.right+3<o.left||r.left-3>o.right||r.bottom+3<o.top||r.top-3>o.bottom);});
+        el.style.visibility=collision?'hidden':'visible';
+        if(!collision) occupied.push(r);
+      });
+    });
+  }
+  function refreshSupportNames() {
+    adminNameLabels.clearLayers();
+    function add(records,kind){
+      records.forEach(function(r){
+        var point=r.layer.labelPoint || r.layer.getBounds().getCenter(); if(!point) return;
+        var name=kind==='county' && adminColors[r.name]?adminColors[r.name][1]:namaTampilanWilayah(r.name);
+        L.marker(point,{pane:'tooltipPane',interactive:false,keyboard:false,icon:L.divIcon({className:'aksara-admin-name '+kind,iconSize:[0,0],iconAnchor:[0,0],html:'<span>'+esc(name)+'</span>'})}).addTo(adminNameLabels);
+      });
+    }
+    if(supportNames.county && activeMode!=='kabupaten') add(analysisCounties,'county');
+    if(supportNames.district && activeMode!=='kecamatan') add(analysisDistricts,'district');
+    setLayerVisibility(adminNameLabels,adminNameLabels.getLayers().length>0);
+    arrangeAdminNames();
+  }
+  map.on('zoomend',refreshSupportNames);
+  map.on('moveend resize',arrangeAdminNames);
   function refreshAreaLabels() {
 
     var isCoverage =
@@ -1838,7 +1905,7 @@ function mulai() {
     }
 
     // Mode jangkauan: hanya nama kabupaten/kota.
-    if (isCoverage && showAreaNames) {
+    if (isCoverage && showAreaNames && !supportNames.county) {
 
       analysisCounties.forEach(function (r) {
 
@@ -1886,7 +1953,7 @@ function mulai() {
         if (label) {
           label.setContent(
             '<div class="analysis-label-percent">' +
-            (showAreaNames && isPercentage
+            ((showAreaNames || (r.level === "Kabupaten/Kota" ? supportNames.county : supportNames.district)) && isPercentage
               ? '<strong>' +
                 esc(namaTampilanWilayah(r.name)) +
                 '</strong><br>'
@@ -1899,6 +1966,7 @@ function mulai() {
 
     perbaruiLabelWilayah();
     arrangeCoverageNames();
+    refreshSupportNames();
   }
   function pilihAnalisis(record, zoom) {
     if(activeMode==='persebaran') return;
@@ -1925,6 +1993,8 @@ function mulai() {
   analysisCounties.forEach(function(r){coverageBase.addData(r.layer.feature);coverageHit.addData(r.layer.feature);});
   function applyModeLayers() {
     var coverage=activeMode==='jangkauan3km'||activeMode==='luar3km';
+    setLayerVisibility(adminFill,activeMode==='administrasi');
+    if(activeMode==='administrasi') adminFill.setStyle({fillOpacity:basemapSatelit && basemapAktif===basemapSatelit ? 0.40 : 0.85});
     setLayerVisibility(coverageBase,coverage);
     setLayerVisibility(coverageHit,coverage);
     modeSupportKeys.forEach(function(key){
@@ -1968,6 +2038,10 @@ layer_BatasKecamatan_3.setStyle({
 
     if(activeMode==='jangkauan3km') html+='<div class="leg-row"><span class="dot" style="background:#5BC4AE"></span>Dalam radius 3 km</div>';
     else if(activeMode==='luar3km') html+='<div class="leg-row"><span class="dot" style="background:#E9A86C"></span>Luar radius 3 km</div>';
+    else if(activeMode==='administrasi') {
+      html+='<div class="leg-note">Warna kategori administrasi, bukan persentase.</div>';
+      Object.keys(adminColors).forEach(function(key){var item=adminColors[key];html+='<div class="leg-row"><span class="dot" style="background:'+item[0]+';border:1px solid #999"></span>'+esc(item[1])+'</div>';});
+    }
     else if(activeMode==='kabupaten'||activeMode==='kecamatan') {
       html+='<div class="leg-note">Semakin gelap, semakin besar persentase luar jangkauan.</div>';
       [['#FCE5EF','0–20%'],['#F3B6D3','&gt;20–40%'],['#E582B3','&gt;40–60%'],['#CE4C91','&gt;60–80%'],['#A32669','&gt;80–100%']].forEach(function(item){html+='<div class="leg-row"><span class="dot" style="background:'+item[0]+'"></span>'+ item[1] +'</div>';});
@@ -2163,7 +2237,7 @@ if (supportVisible.Batas_Kecamatan) {
       return ".leaflet-tooltip" + className;
     }).join(",");
     var kotakTerpasang = Array.prototype.map.call(
-      map.getContainer().querySelectorAll(selektorLabelWilayah),
+      Array.prototype.filter.call(map.getContainer().querySelectorAll(selektorLabelWilayah + ",.aksara-admin-name span,.coverage-name-label span"),function(el){var r=el.getBoundingClientRect(),st=getComputedStyle(el);return r.width && r.height && st.visibility!=="hidden" && st.display!=="none" && Number(st.opacity)>0;}),
       function (label) {
         var batas = label.getBoundingClientRect();
         return {
@@ -2258,7 +2332,10 @@ if (supportVisible.Batas_Kecamatan) {
       alert("File data/Luar_Jangkauan_Wilayah_0.js belum termuat. Periksa folder data.");
       modePanelBody.querySelector('input[value="'+activeMode+'"]').checked=true; return;
     }
+    var previousMode = activeMode;
     activeMode = mode;
+    if (mode === 'administrasi' && previousMode !== 'administrasi') supportNames.county = true;
+    document.body.classList.toggle('aksara-mode-admin',mode === 'administrasi');
     syncBasemapMode();
     map.getContainer().classList.toggle("coverage-clean-labels", mode === "jangkauan3km" || mode === "luar3km");
     if(mode!=="persebaran") { resetFilter(); terapkanFilter(true); }
@@ -2278,6 +2355,8 @@ if (supportVisible.Batas_Kecamatan) {
       Array.prototype.forEach.call(modePanelBody.querySelectorAll('input[name="modePeta"]'), function (input) {
         input.checked = input.value === mode;
       });
+      modePanelBody.querySelector('#aksaraCountyNames').checked = supportNames.county;
+      modePanelBody.querySelector('#aksaraDistrictNames').checked = supportNames.district;
       modeSupportKeys.forEach(function (key) {
         var input = modePanelBody.querySelector('[data-support-layer="' + key + '"]');
         input.checked = supportVisible[key];
@@ -2326,6 +2405,8 @@ if (supportVisible.Batas_Kecamatan) {
         '<label class="mode-option"><input type="radio" name="modePeta" value="kecamatan">' +
           '<span><strong>Persentase Luar Jangkauan Kecamatan</strong>' +
           '<small>Analisis keterjangkauan tingkat kecamatan.</small></span></label>' +
+        '<div class="mode-divider"></div><div class="mode-section-title">Administrasi wilayah</div>' +
+        '<label class="mode-option"><input type="radio" name="modePeta" value="administrasi"><span><strong>Administrasi Kabupaten/Kota</strong><small>Lima warna wilayah Banjar Bakula.</small></span></label>' +
         '<div class="mode-divider"></div>' +
         '<label class="mode-option"><input type="checkbox" id="areaNames"><span>Tampilkan nama pada label persentase</span></label>' +
         '<div class="mode-section-title">Layer pendukung</div>' +
@@ -2336,6 +2417,8 @@ if (supportVisible.Batas_Kecamatan) {
             '<span>Batas kabupaten/kota</span></label>' +
           '<label><input type="checkbox" data-support-layer="Batas_Kecamatan">' +
             '<span>Batas kecamatan</span></label>' +
+          '<label><input type="checkbox" id="aksaraCountyNames"><span>Nama kabupaten/kota</span></label>' +
+          '<label><input type="checkbox" id="aksaraDistrictNames"><span>Nama kecamatan</span></label>' +
           '<label><input type="checkbox" data-support-layer="Jalan_Utama">' +
             '<span>Jalan utama</span></label>' +
         '</div>' +
@@ -2352,6 +2435,8 @@ if (supportVisible.Batas_Kecamatan) {
     modePanelBody.querySelectorAll('input[name="sigapBasemap"]').forEach(function (input) {
       input.addEventListener("change", function () { if (this.checked) gantiBasemap(this.value); });
     });
+    d.querySelector('#aksaraCountyNames').addEventListener('change',function(){supportNames.county=this.checked;refreshAreaLabels();jadwalkanLabelJalan();});
+    d.querySelector('#aksaraDistrictNames').addEventListener('change',function(){supportNames.district=this.checked;refreshAreaLabels();jadwalkanLabelJalan();});
     d.querySelector("#areaNames").addEventListener("change",function(){showAreaNames=this.checked;refreshAreaLabels();});
     if (window.innerWidth > 760) {
       d.classList.add("terbuka");
@@ -4078,4 +4163,36 @@ else muatJS("js/leaflet.markercluster.js", jalankan, jalankan);
 
     }
 
+})();
+// AKSARA: desktop compact, without browser zoom or map scaling.
+(function(){
+  var style=document.createElement('style');
+  style.textContent=`
+  @media(min-width:761px){
+    #panel{width:320px!important;left:12px;top:80px;padding-top:12px;border-radius:14px;}
+    #panel #pBody{padding:0 12px 14px;}
+    body.aksara-mode-admin #panel{bottom:auto;height:auto;max-height:calc(100dvh - 96px);}
+    body.aksara-mode-admin #panel #pBody{flex:0 1 auto;min-height:0;}
+    #analysisSidebar .analysis-title{font-size:15px;line-height:1.4;}
+    #analysisSidebar .analysis-description{font-size:12px;line-height:1.55;}
+    #analysisSidebar .leg-row{font-size:12px;line-height:1.5;}
+    #map .leaflet-top.leaflet-right .mode-control,#map .leaflet-top.leaflet-right .legenda{width:300px!important;border-radius:13px;}
+    #map .mode-trigger{padding:9px 12px;min-height:40px;font-size:13px;}
+    #map .mode-body{padding:0 10px 10px;}
+    #map .mode-option{padding:6px 7px;gap:7px;margin-bottom:2px;}
+    #map .mode-option strong{font-size:12px;line-height:1.35;}
+    #map .mode-option small{font-size:11px;line-height:1.35;}
+    #map .mode-support label{padding:5px 7px;gap:7px;font-size:12px;line-height:1.4;}
+    #map .mode-divider{margin:6px 2px;}
+    #map .leg-head{padding:9px 12px;font-size:13px;}
+    #map .leg-body{padding:0 12px 10px;gap:5px;font-size:12px;}
+    #map .leg-note{font-size:11px;}
+    #analysisSidebar .uniform-summary .analysis-metric{padding:8px 5px;min-height:96px;}
+    #analysisSidebar .uniform-summary .analysis-metric>strong{white-space:normal;overflow-wrap:anywhere;}
+  }
+  @media(min-width:761px) and (max-width:1050px){
+    #panel{width:280px!important;}
+    #map .leaflet-top.leaflet-right .mode-control,#map .leaflet-top.leaflet-right .legenda{width:260px!important;}
+  }
+  `;document.head.appendChild(style);
 })();
