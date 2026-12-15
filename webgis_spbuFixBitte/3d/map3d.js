@@ -1569,7 +1569,11 @@ function addFuelStationLayers() {
     map.getSource("fuelStations")
       .getClusterExpansionZoom(Number(feature.properties.cluster_id))
       .then(function (zoom) {
-        map.easeTo({ center: feature.geometry.coordinates, zoom });
+        map.easeTo({
+        center: feature.geometry.coordinates,
+        zoom: zoom,
+        duration: 800
+});
       })
       .catch(function (error) {
         console.error("Gagal memperbesar cluster SPBU/Pertashop:", error);
@@ -1629,9 +1633,9 @@ map.once("load", function () {
         left: 40,
         right: 40
       },
-      bearing: 0,
-      pitch: 0,
-      duration: 0
+      bearing: -18,
+      pitch: 35,
+      duration: 800
     });
   }
 });
