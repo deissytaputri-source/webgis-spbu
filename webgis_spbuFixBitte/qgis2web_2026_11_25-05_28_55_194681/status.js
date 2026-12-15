@@ -506,8 +506,8 @@ function mulai() {
   elIdentityPanel.id = "identityPanel";
   elIdentityPanel.innerHTML =
     '<div class="p-head">' +
-      '<div class="logo">' + ikon(ICON.pompa, 22) + '</div>' +
-      '<div><h1>SIGAP Bakula</h1><p>WebGIS SPBU &amp; Pertashop · Banjar Bakula</p></div>' +
+      '<div class="logo"><svg width="28" height="28" viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="20" stroke="currentColor" stroke-width="1.2" opacity=".45"/><circle cx="24" cy="24" r="15" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 3" opacity=".65"/><path d="M13 35L24 10L35 35M18 25H30" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +
+      '<div><h1>AKSARA Bakula</h1><p>WebGIS SPBU &amp; Pertashop · Banjar Bakula</p></div>' +
     '</div>';
   document.body.appendChild(elIdentityPanel);
 
@@ -3355,7 +3355,7 @@ else muatJS("js/leaflet.markercluster.js", jalankan, jalankan);
 .mode-control .mode-option strong{font-size:12px;line-height:1.35}.mode-control .mode-option small{font-size:11px;line-height:1.3}.mode-control .mode-section-title{letter-spacing:.055em}
 `;document.head.appendChild(st);})();
 
-// SIGAP Bakula: panel kanan ringkas, ruang untuk legenda dan zoom.
+// AKSARA Bakula: panel kanan ringkas, ruang untuk legenda dan zoom.
 (function(){
  const style=document.createElement('style');
  style.textContent=`
@@ -3583,7 +3583,7 @@ else muatJS("js/leaflet.markercluster.js", jalankan, jalankan);
     document.head.appendChild(style);
 })();
 
-// ===== SIGAP Bakula: tata letak mobile, tanpa mengubah data atau simbol =====
+// ===== AKSARA Bakula: tata letak mobile, tanpa mengubah data atau simbol =====
 (function () {
   const style = document.createElement("style");
   style.id = "sigap-mobile-layout";
@@ -3752,7 +3752,7 @@ else muatJS("js/leaflet.markercluster.js", jalankan, jalankan);
 
     document.head.appendChild(style);
 })();
-// ===== SIGAP Bakula: mobile map-first =====
+// ===== AKSARA Bakula: mobile map-first =====
 (function(){
   var style=document.createElement("style");
   style.textContent=`
@@ -3794,7 +3794,7 @@ else muatJS("js/leaflet.markercluster.js", jalankan, jalankan);
 })();
 
 /* ==================================================
-   SIGAP BAKULA - PERAPIAN KONTROL MOBILE
+   AKSARA BAKULA - PERAPIAN KONTROL MOBILE
    ================================================== */
 
 (function () {

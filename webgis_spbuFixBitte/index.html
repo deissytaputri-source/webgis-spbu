@@ -5,7 +5,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="WebGIS persebaran dan keterjangkauan SPBU dan Pertashop di Kawasan Banjar Bakula.">
-<title>SIGAP Bakula — WebGIS SPBU &amp; Pertashop</title>
+<title>AKSARA Bakula — WebGIS SPBU &amp; Pertashop</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 
 <style>
 :root {
@@ -696,7 +697,7 @@ body{background:#F5F5F7;color:#181A1B}
 footer{background:#ECECEE;color:#515154;border-top:1px solid #D2D2D7}footer>div:last-child{border-color:#D2D2D7!important}
 
 
-/* Panduan pengguna — mengikuti tema terang SIGAP Bakula */
+/* Panduan pengguna — mengikuti tema terang AKSARA Bakula */
 .guide-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);gap:48px;align-items:center}
 .guide-card{border:1px solid #CBD8D0;border-radius:8px;padding:30px;background:#E9EEEA;color:#17634B}
 .guide-card svg{width:42px;height:42px;margin-bottom:15px}
@@ -714,16 +715,10 @@ footer{background:#ECECEE;color:#515154;border-top:1px solid #D2D2D7}footer>div:
 <nav class="nav" aria-label="Navigasi utama">
 
     <a class="brand" href="#beranda">
-        <svg viewBox="0 0 48 48" fill="none"
-            stroke="#b9e8c9" stroke-width="2.7"
-            aria-hidden="true">
-            <rect x="8" y="6" width="21" height="35" rx="3"/>
-            <rect x="12" y="11" width="13" height="11" rx="1"/>
-            <path d="M5 42h27M29 17h5l5 5v11a4 4 0 0 0 8 0V16l-7-7"/>
-        </svg>
+        <svg viewBox="0 0 48 48" fill="none" style="color:#b9e8c9" aria-hidden="true"><circle cx="24" cy="24" r="20" stroke="currentColor" stroke-width="1.2" opacity=".45"/><circle cx="24" cy="24" r="15" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 3" opacity=".65"/><path d="M13 35L24 10L35 35M18 25H30" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
 
         <span>
-            SIGAP Bakula
+            AKSARA Bakula
             <small>WebGIS SPBU &amp; Pertashop</small>
         </span>
     </a>
@@ -746,7 +741,7 @@ footer{background:#ECECEE;color:#515154;border-top:1px solid #D2D2D7}footer>div:
 
         <div>
             <p class="eyebrow">
-                SIGAP Bakula / Kalimantan Selatan
+                AKSARA Bakula / Kalimantan Selatan
             </p>
 
             <h1>
@@ -755,7 +750,7 @@ footer{background:#ECECEE;color:#515154;border-top:1px solid #D2D2D7}footer>div:
             </h1>
 
             <p class="lead">
-                Sistem Informasi Geografis Akses Penyalur BBM.
+                Analisis Keterjangkauan Spasial dan Radius Akses.
                 Jelajahi persebaran SPBU dan Pertashop serta
                 jangkauan pelayanan BBM di Kawasan Banjar
                 Bakula melalui peta interaktif.
@@ -1169,7 +1164,7 @@ footer{background:#ECECEE;color:#515154;border-top:1px solid #D2D2D7}footer>div:
 <section class="wrap section guide-layout" id="panduan">
     <div>
         <p class="eyebrow">05 / Panduan penggunaan</p>
-        <h2>Jelajahi SIGAP Bakula dengan mudah.</h2>
+        <h2>Jelajahi AKSARA Bakula dengan mudah.</h2>
         <p class="copy">Pelajari cara mencari fasilitas BBM, menggunakan peta 2D dan 3D, serta membaca hasil analisis keterjangkauan pelayanan melalui buku panduan pengguna.</p>
         <div class="buttons guide-actions">
             <a class="btn" href="panduan/panduan.html">Buka buku panduan ↗</a>
@@ -1179,7 +1174,7 @@ footer{background:#ECECEE;color:#515154;border-top:1px solid #D2D2D7}footer>div:
     </div>
     <div class="guide-card">
         <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" aria-hidden="true"><path d="M24 11C18 6 9 6 4 9v29c7-3 14-2 20 3 6-5 13-6 20-3V9c-5-3-14-3-20 2Zm0 0v30"/><path d="M10 15h8m-8 7h8m12-7h8m-8 7h8"/></svg>
-        <strong>Buku Panduan SIGAP Bakula</strong>
+        <strong>Buku Panduan AKSARA Bakula</strong>
         <p>Panduan langkah demi langkah untuk pengguna WebGIS · Format PDF.</p>
     </div>
 </section>
@@ -1253,7 +1248,7 @@ footer{background:#ECECEE;color:#515154;border-top:1px solid #D2D2D7}footer>div:
 <footer>
 
     <div class="wrap foot">
-        <span>© 2026 SIGAP Bakula</span>
+        <span>© 2026 AKSARA Bakula</span>
         <span>
             Data spasial hasil pengolahan QGIS ·
             batas administratif GADM
@@ -1569,7 +1564,7 @@ footer{background:#ECECEE;color:#515154;border-top:1px solid #D2D2D7}footer>div:
  if(!window.SIGAP_GUIDE_READY) return;
  const b=document.getElementById('guideDownload');
  b.disabled=false;
- b.addEventListener('click',function(){const a=document.createElement('a');a.href='panduan/Buku_Panduan_SIGAP_Banjar.pdf';a.download='Buku_Panduan_SIGAP_Banjar.pdf';document.body.appendChild(a);a.click();a.remove();});
+ b.addEventListener('click',function(){const a=document.createElement('a');a.href='panduan/Buku_Panduan_SIGAP_Bakula.pdf';a.download='Buku_Panduan_SIGAP_Bakula.pdf';document.body.appendChild(a);a.click();a.remove();});
  document.getElementById('guideNote').textContent='Baca langsung melalui browser atau unduh untuk dibaca kembali.';
 })();
 </script>
