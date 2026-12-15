@@ -1948,7 +1948,7 @@ layer_Bataswilayah_2.setStyle({
 });
 
 layer_BatasKecamatan_3.setStyle({
-  color: isSatelit ? "#D1D5DB" : "#57505A",
+  color: isSatelit ? "#D1D5DB" : "#404040",
   opacity: isSatelit ? 1 : 0.85,
   weight: isSatelit ? 1.2 : 0.8,
   fill: false,
